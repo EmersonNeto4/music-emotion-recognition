@@ -1,0 +1,32 @@
+# --- Dados: NUNCA vão para o git (CC BY-NC, ~GB de media) ---
+data/*
+!data/README.md
+*.mp3
+*.wav
+*.zip
+__MACOSX/
+.DS_Store
+
+# --- Artefactos gerados (reproduzíveis a partir do código) ---
+artifacts/
+models/
+*.pkl
+*.joblib
+*.npy
+*.npz
+*.parquet
+cache/
+
+# --- Python / Jupyter ---
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+.venv/
+venv/
+env/
+.env
+
+# --- Editores ---
+.vscode/
+.idea/
+Thumbs.db

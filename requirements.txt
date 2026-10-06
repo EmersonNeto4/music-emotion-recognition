@@ -1,0 +1,26 @@
+# Python 3.10+. Fixar versões exatas quando o pipeline estabilizar (pip freeze > requirements-lock.txt)
+numpy
+pandas
+scipy
+scikit-learn>=1.4
+imbalanced-learn
+matplotlib
+seaborn
+jupyter
+nbstripout
+
+# Áudio (10.1 / 10.2)
+librosa
+soundfile
+
+# Letras (10.1 / 10.2)
+nltk
+
+# Capas (10.1 / 10.2)
+pillow
+scikit-image
+
+# Representações aprendidas (10.2) — instalar quando os modelos forem disponibilizados
+# torch
+# transformers
+# sentence-transformers
