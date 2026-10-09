@@ -2,32 +2,41 @@
 
 Emerson Neto · Gonçalo Bento · Martim Soares
 
-## Ideia geral (GitHub Flow simplificado)
+## Ideia geral: `main` ← `dev` ← branches de trabalho
 
 ```
-main ──●──────────●──────────●────────●──▶   (sempre corre; protegido)
-        \        /  \       /
-         ●──●──●     ●──●──●
-     sec/4.2-missing   sec/10a-audio
+main ──●─────────────────────────────────────────────●──▶  entrega final (5 dez)
+        \                                           /
+dev      ●────────●──────────●────────●──────────●──▶   integração do dia a dia
+          \      /  \       /  \     /
+           ●──●──●     ●──●──●    ●──●
+       sec/4.2-missing  sec/10a-audio  fix/...
 ```
+
+- **`main`**: versão entregue. Só recebe um merge de `dev`, no fim do projeto.
+- **`dev`**: onde o trabalho de todos se junta. É o branch por omissão do repositório,
+  por isso os Pull Requests abrem automaticamente contra `dev`.
+- **branches de trabalho**: saem sempre de `dev` e voltam para `dev` por Pull Request.
 
 1. **Tudo começa num issue.** Um issue por subsecção do enunciado (já criados, com milestone
    da semana). Atribui-te o issue antes de começar.
-2. **Um branch por issue**, a partir de `main` atualizado:
+2. **Um branch por issue**, a partir de `dev` atualizado:
    ```bash
-   git switch main && git pull
+   git switch dev && git pull
    git switch -c sec/4.2-missing
    ```
    Nomes: `sec/<secção>-<tema>` para trabalho do enunciado, `fix/<tema>` para correções,
    `infra/<tema>` para coisas de `src/` partilhadas.
 3. **Commits pequenos e frequentes**, mensagem no imperativo com o nº da secção:
    `4.2: classificar mecanismo de missingness da Duration`.
-4. **Push e Pull Request cedo** (pode ser *Draft*). Escreve `Fecha #12` na descrição.
+4. **Push e Pull Request para `dev` cedo** (pode ser *Draft*). Escreve `Fecha #12` na descrição.
 5. **Revisão por 1 colega** antes do merge. O revisor confirma a checklist do template,
    sobretudo: *nada foi ajustado no teste* e *o notebook corre do início ao fim*.
-6. **Squash and merge** para `main`, apaga o branch. `main` fica com 1 commit por tarefa.
+6. **Squash and merge** para `dev`, apaga o branch. `dev` fica com 1 commit por tarefa.
+7. **No fim** (semana 9): PR de `dev` para `main`, revisto pelos três depois de correr tudo
+   do início ao fim num ambiente limpo. É esse estado de `main` que se entrega.
 
-Ninguém faz push direto para `main`.
+Ninguém faz push direto para `dev` nem para `main`.
 
 ## Regras que evitam dores de cabeça
 
@@ -61,7 +70,7 @@ OneDrive e apontar com a variável `ECAC_DATA`.
 |---|---|
 | início da semana (15 min) | ver o milestone da semana, distribuir issues |
 | durante | branch → commits → PR draft |
-| até 2 dias antes do checkpoint | PRs da semana revistos e em `main` |
+| até 2 dias antes do checkpoint | PRs da semana revistos e em `dev` |
 | antes de cada checkpoint | cada um explica aos outros o que fez (a defesa é **individual** e multiplica a nota do projeto) |
 
 ## Setup (uma vez)
@@ -69,6 +78,7 @@ OneDrive e apontar com a variável `ECAC_DATA`.
 ```bash
 git clone https://github.com/EmersonNeto4/ecac-mer.git C:\dev\ecac-mer
 cd ecac-mer
+git switch dev                    # trabalha-se sempre a partir de dev
 python -m venv .venv
 .venv\Scripts\activate            # Windows   (Linux/Mac: source .venv/bin/activate)
 pip install -r requirements.txt
@@ -80,12 +90,12 @@ nbstripout --install
 ## Comandos do dia a dia
 
 ```bash
-git switch main && git pull                 # atualizar
+git switch dev && git pull                  # atualizar
 git switch -c sec/4.4-outliers              # novo trabalho
 git add -p && git commit -m "4.4: ..."      # gravar
 git push -u origin sec/4.4-outliers         # publicar → abrir PR no GitHub
-git switch main && git pull                 # depois do merge
+git switch dev && git pull                  # depois do merge
 git branch -d sec/4.4-outliers
 ```
 
-Se o teu branch ficou para trás de `main`: `git switch o-teu-branch && git merge main`.
+Se o teu branch ficou para trás de `dev`: `git switch o-teu-branch && git merge dev`.
