@@ -52,9 +52,17 @@ mesma numeração.
   pequenas com docstring. Instalado com `pip install -e .` → `import ecac`.
 - `notebooks/NN_tema.ipynb` — um por bloco do enunciado, **um dono por notebook**. Não editar
   notebooks de outra pessoa; propor a alteração ou criar um notebook/função à parte.
-- Caminhos: sempre via `ecac.config` (`ECAC`, `AUDIO`, `LYRICS`, `COVERS`, `ARTIFACTS`,
-  `FIGURES`, `TABLES`). Nunca caminhos absolutos (o grupo usa Windows; dados podem estar
-  noutra pasta via `ECAC_DATA`).
+- **Multiplataforma:** Emerson e Martim usam Windows, Gonçalo usa macOS. O código tem de
+  correr nos dois sem alterações:
+  - caminhos sempre via `ecac.config` (`ECAC`, `AUDIO`, `LYRICS`, `COVERS`, `ARTIFACTS`,
+    `FIGURES`, `TABLES`) e `pathlib` (`/`); nunca caminhos absolutos, `\\` ou `os.path` com
+    separadores escritos à mão. Os dados podem estar noutra pasta via `ECAC_DATA`;
+  - nada de comandos de shell nos notebooks (`!ls`, `!rm`…): usar Python;
+  - abrir ficheiros de texto com `encoding="utf-8"` explícito (o default no Windows não é UTF-8,
+    e as letras têm acentos e caracteres especiais);
+  - listar ficheiros com `sorted(...)`: a ordem de `glob`/`iterdir` difere entre sistemas e
+    mudaria os resultados;
+  - ao dar instruções de terminal, dar a versão Windows (PowerShell) e macOS quando diferem.
 - Resultados intermédios (dataset limpo, matrizes de features) → `artifacts/` (não versionado).
   Figuras finais → `reports/figures/`, tabelas → `reports/tables/`.
 - `data/` nunca vai para o git (CC BY-NC, GB de áudio).

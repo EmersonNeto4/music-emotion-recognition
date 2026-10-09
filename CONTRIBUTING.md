@@ -54,8 +54,9 @@ Se a entrega final for "notebook como relatório", os outputs são gerados no fi
 **Dados.** Nunca no git (ver `data/README.md`). Cada um tem a sua cópia local.
 
 **OneDrive.** Não clonem o repositório para dentro do OneDrive/Dropbox: a sincronização
-corrompe a pasta `.git`. Usem, por exemplo, `C:\dev\ecac-mer`. Os dados podem ficar no
-OneDrive e apontar com a variável `ECAC_DATA`.
+corrompe a pasta `.git`. Usem, por exemplo, `C:\dev\ecac-mer` (Windows) ou `~/dev/ecac-mer`
+(macOS; atenção ao iCloud em Documentos/Secretária). Os dados podem ficar no OneDrive/iCloud e
+apontar com a variável `ECAC_DATA`.
 
 **Um só protocolo de avaliação.** Todas as experiências usam
 `ecac.evaluation.evaluate(...)`. Mudar o protocolo = PR `infra/` revisto pelos três.
@@ -76,11 +77,12 @@ OneDrive e apontar com a variável `ECAC_DATA`.
 ## Setup (uma vez)
 
 ```bash
-git clone https://github.com/EmersonNeto4/ecac-mer.git C:\dev\ecac-mer
+git clone https://github.com/EmersonNeto4/ecac-mer.git   # numa pasta fora do OneDrive/iCloud
 cd ecac-mer
 git switch dev                    # trabalha-se sempre a partir de dev
-python -m venv .venv
-.venv\Scripts\activate            # Windows   (Linux/Mac: source .venv/bin/activate)
+python -m venv .venv               # macOS: python3 -m venv .venv
+.venv\Scripts\activate            # Windows (PowerShell)
+# source .venv/bin/activate        # macOS
 pip install -r requirements.txt
 pip install -e .                  # torna "import ecac" disponível nos notebooks
 nbstripout --install
