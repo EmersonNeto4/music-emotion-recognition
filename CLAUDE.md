@@ -1,0 +1,111 @@
+# CLAUDE.md — Projeto ECAC 2026/27 (Music Emotion Recognition)
+
+Instruções para o Claude Code neste repositório. Lidas no início de cada sessão.
+
+## Contexto
+
+Projeto de grupo (Emerson Neto, Gonçalo Bento, Martim Soares) da cadeira **Engenharia de
+Características para Aprendizagem Computacional** (LIACD, FCTUC). Entrega: 5 dez 2026, 23:59.
+
+Tarefa: prever o **quadrante emocional** (Q1–Q4 do plano valência–arousal de Russell) de cada
+música a partir de áudio (mp3 de 30 s), letra (txt), capa (jpg) e metadados (`metadata.csv`),
+numa versão **propositadamente danificada** do MERGE Bimodal Complete (1323 músicas;
+409 de teste, 914 de desenvolvimento).
+
+O classificador é **fixo: kNN**. O objeto de estudo é tudo o que vem antes dele (limpeza,
+representações, seleção/transformação, balanceamento). Cada decisão é uma hipótese, testada
+correndo o mesmo kNN com uma única coisa mudada. **A nota vem do raciocínio, não da accuracy.**
+
+O enunciado está organizado em secções numeradas (1–17) com perguntas numeradas (ex.: 4.2.3).
+O mapa notebook ↔ secção ↔ dono está em `notebooks/README.md`. Os issues do GitHub seguem a
+mesma numeração.
+
+## Regras invioláveis (violar qualquer uma anula a secção na avaliação)
+
+1. **Partição de teste.** `data/merge_ecac/test_songs.csv` (409 músicas). Separar com
+   `ecac.data.split_test` antes de qualquer análise. **Nada é ajustado (fit) nessas músicas
+   até à secção 14**: nem imputer, scaler, encoder, vocabulário (TF-IDF…), PCA/LDA, seleção,
+   SMOTE, nem escolha de hiperparâmetros. São limpas com as **mesmas regras**, ajustadas no
+   resto. Se uma tarefa pedir para olhar para o teste antes de 14, avisa e recusa.
+2. **Tudo o que aprende dos dados vai dentro do pipeline** avaliado por
+   `ecac.evaluation.evaluate` (CV aninhada; hiperparâmetros escolhidos dentro de cada fold).
+   Nunca fazer `fit`/`fit_transform` no dataset inteiro antes da CV. Reamostragem (SMOTE…)
+   usa `imblearn.pipeline.Pipeline`.
+3. **Um só protocolo.** Todas as experiências usam `ecac.evaluation.evaluate` com a grelha
+   `KNN_GRID` (k ímpar 1–31, euclidean/manhattan, uniform/distance). Não criar variantes
+   locais. Alterações ao protocolo = PR `infra/` revisto pelos três.
+4. **O alvo nunca é entrada.** `Quadrant`, `Arousal`, `Valence` (`av_values.csv`) não entram
+   como features. Colunas suspeitas de leakage estão em `docs/2.3_leakage_suspeitos.md`
+   (e as confirmadas em 3.3). Desconfiar de qualquer coluna que preveja o quadrante "bem demais".
+5. **`data/truth/` só no notebook da secção 6.** É um instrumento para medir a limpeza
+   *depois* de ela estar feita. **Não ler `truth/` nem `truth_readme.md` para decidir a
+   limpeza** (secções 2–5) — as decisões têm de vir da análise dos dados.
+6. **`data/merge_original/` só na secção 13** (condição "teto", apenas no treino).
+7. **Métrica:** macro F1 (média ± desvio entre folds), com accuracy ao lado. Com classes
+   desequilibradas (rácio ~4:1), nunca reportar só accuracy.
+8. **Sementes fixas:** usar `SEED` de `ecac.config`. Nada de `random_state=None`.
+
+## Organização do código
+
+- `src/ecac/` — código partilhado (`config.py` caminhos e SEED, `data.py` leitura e split,
+  `evaluation.py` protocolo). Código usado por mais de um notebook vai para aqui, em funções
+  pequenas com docstring. Instalado com `pip install -e .` → `import ecac`.
+- `notebooks/NN_tema.ipynb` — um por bloco do enunciado, **um dono por notebook**. Não editar
+  notebooks de outra pessoa; propor a alteração ou criar um notebook/função à parte.
+- **Multiplataforma:** Emerson e Martim usam Windows, Gonçalo usa macOS. O código tem de
+  correr nos dois sem alterações:
+  - caminhos sempre via `ecac.config` (`ECAC`, `AUDIO`, `LYRICS`, `COVERS`, `ARTIFACTS`,
+    `FIGURES`, `TABLES`) e `pathlib` (`/`); nunca caminhos absolutos, `\\` ou `os.path` com
+    separadores escritos à mão. Os dados podem estar noutra pasta via `ECAC_DATA`;
+  - nada de comandos de shell nos notebooks (`!ls`, `!rm`…): usar Python;
+  - abrir ficheiros de texto com `encoding="utf-8"` explícito (o default no Windows não é UTF-8,
+    e as letras têm acentos e caracteres especiais);
+  - listar ficheiros com `sorted(...)`: a ordem de `glob`/`iterdir` difere entre sistemas e
+    mudaria os resultados;
+  - ao dar instruções de terminal, dar a versão Windows (PowerShell) e macOS quando diferem.
+- Resultados intermédios (dataset limpo, matrizes de features) → `artifacts/` (não versionado).
+  Figuras finais → `reports/figures/`, tabelas → `reports/tables/`.
+- `data/` nunca vai para o git (CC BY-NC, GB de áudio).
+- Python 3.10+, pandas, scikit-learn ≥1.4, imbalanced-learn, librosa, matplotlib/seaborn.
+  Nova dependência → acrescentar a `requirements.txt` no mesmo commit.
+
+## Como trabalhar connosco
+
+- **Explica antes de gerar.** A defesa é individual e multiplica a nota do projeto: quem
+  pede código tem de o conseguir explicar. Para cada decisão de limpeza/feature/pipeline,
+  diz *porquê*, que alternativa foi rejeitada e o que custa (linhas, valores, informação).
+- **Cada resposta numerada precisa de evidência + a frase que a lê.** Uma figura ou tabela
+  não é resposta sem a interpretação. Ao produzir uma figura, sugere a frase que a lê, mas
+  deixa claro que a conclusão é para nós validarmos.
+- **Decisões** → propõe a linha correspondente para `docs/decisoes.md`.
+- **Não inventar resultados.** Números no relatório vêm apenas de código que corre. Se não
+  correste o código, diz que não correste.
+- Preferir o simples e justificável ao sofisticado. Se uma escolha baixa o score mas é mais
+  correta (ex.: CV artist-disjoint), mantém-na e explica.
+- Notebooks: primeira célula com `%autoreload`, `from ecac.config import *`, seed. Devem correr
+  de início ao fim (`Restart & Run All`) sem erros.
+- Língua: português (PT-PT) em comentários, markdown e mensagens; nomes de variáveis em inglês.
+
+## Git
+
+- Branches saem de **`dev`** e voltam a `dev` por Pull Request. `main` só recebe `dev` no fim.
+- Nomes: `sec/<secção>-<tema>`, `fix/<tema>`, `infra/<tema>`.
+- **Nunca** fazer push direto para `dev` ou `main`, nem `push --force`, nem reescrever
+  histórico partilhado. Não fazer commit/push sem o pedirmos.
+- Mensagens de commit: `<secção>: <o que muda>` (ex.: `4.2: imputação por coluna da Duration`).
+- `nbstripout` está ativo: os outputs dos notebooks não vão para o git.
+
+## Factos úteis do enunciado
+
+- Tabelas: `metadata.csv` (colunas e significado pretendido em `DATA_DICTIONARY.md` — a
+  realidade pode não bater certo, verificar), `av_values.csv`, `test_songs.csv`.
+  Chave entre fontes: `Audio_Song` / `Lyric_Song`; media em `audio|lyrics|album_covers/Q1..Q4/`.
+- Classes subamostradas de propósito (ver `IMBALANCE.md`, ler antes de 13).
+- Agrupar por artista: `Artist` tem grafias inconsistentes → normalizar antes de usar como
+  `groups` na CV artist-disjoint (secção 8).
+- Secção 10.1: ≥10 features por domínio (áudio: 4 grupos de melodia/harmonia/ritmo/dinâmica/
+  timbre/expressividade/textura/forma; letras: 3 de conteúdo/estilo/estrutura/semântica;
+  capa: 3 de cor/textura/composição/conteúdo). Cada feature documentada: o que mede, como,
+  parâmetros, eixo esperado (valência/arousal/nenhum).
+- Secção 12: grelha {engineered, learned, both} × {selected, PCA, LDA}, mesma dimensão por
+  célula (≥4 valores; LDA só até 3).

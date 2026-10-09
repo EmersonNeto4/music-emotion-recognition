@@ -1,0 +1,8 @@
+# Equipa Windows + macOS: normalizar fins de linha no repositório (LF) para evitar
+# diffs/conflitos falsos em que "mudam" todas as linhas de um ficheiro.
+* text=auto eol=lf
+*.bat text eol=crlf
+*.ps1 text eol=crlf
+*.png binary
+*.jpg binary
+*.mp3 binary
