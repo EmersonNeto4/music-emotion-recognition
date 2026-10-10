@@ -1,0 +1,30 @@
+coluna,conteúdo pretendido,papel,nota,exemplo em dev
+Audio_Song,ID do excerto de áudio; um por linha; nome do ficheiro em audio/<Q>/,identificador,chave para audio/ e album_covers/,MT0002007417
+Lyric_Song,ID do ficheiro de letra em lyrics/<Q>/,identificador,chave para lyrics/,MT0002007417
+Quadrant,Quadrante de Russell (Q1–Q4),alvo,,Q3
+AllMusic Id,ID da faixa no catálogo AllMusic,identificador,externo,MT0002007417
+AllMusic Extraction Date,Recolha que produziu o registo: Old ou New,administrativa,suspeita em 2.3,Old
+Artist,Artista; uma grafia por artista,identificador,grupo para a CV artist-disjoint (8),Marlene Dietrich
+Title,Título publicado,identificador,textual; serve para detetar duplicados (4.1),Falling in Love Again
+Relevance,Score do AllMusic para a pesquisa que trouxe a faixa (> 0),administrativa,suspeita em 2.3,1.0403152
+Year,"Data de edição, YYYY-MM-DD com ?? onde desconhecido",medição,,27/07/2004
+LowestYear,"Data de edição mais antiga, DD/MM/YYYY; ≤ ActualYear",medição,,1994-??-??
+Duration,Duração da faixa completa em segundos (> 0),medição,"faixa completa, não o excerto de 30 s",197.0
+Moods,"Tags de humor, vocabulário reduzido",medição (anotação),matéria-prima do alvo (2.3),"Autumnal,Bittersweet,Brooding,Detached,Gloomy,Mela"
+MoodsAll,"Tags de humor, vocabulário completo",medição (anotação),matéria-prima do alvo (2.3),"Autumnal,Bittersweet,Brooding,Detached,Elegant,Gen"
+MoodsAllWeights,"Um peso por tag de MoodsAll, mesma ordem e número",medição (anotação),matéria-prima do alvo (2.3),"6,6,6,6,7,7,7,7,7,7,8,8,9,9"
+Genres,Tags de género,medição (anotação),,Vocal
+GenreWeights,Um peso por tag de Genres,medição (anotação),,8
+Themes,Tags de tema,medição (anotação),suspeita em 2.3,"Feeling Blue,Heartache,Introspection,Rainy Day,Ref"
+ThemeWeights,Um peso por tag de Themes,medição (anotação),suspeita em 2.3,"5,6,7,8,8,9,9"
+Styles,Tags de estilo,medição (anotação),,"Cabaret,Torch Songs,Traditional Pop"
+StyleWeights,Um peso por tag de Styles,medição (anotação),,"7,8,8"
+AppearancesTrackIDs,IDs AllMusic de outras edições da mesma gravação,identificador,externo; útil em 4.1,"MT0002007417,MT0033924988"
+AppearancesAlbumIDs,ID do álbum de cada entrada de AppearancesTrackIDs,identificador,externo,"MW0000204999,MW0001114125"
+Sample,Se havia excerto de 30 s na recolha,administrativa,,1.0
+SampleURL,Endereço de onde o excerto foi descarregado,administrativa,suspeita em 2.3,http://rovimusic.rovicorp.com/playback.mp3?c=jZxZs
+ActualYear,"Ano de edição usado pelos autores; 4 dígitos, não futuro",medição,,2004
+num_Genres,Número de tags de género,medição (derivada),redundante com Genres,2.0
+num_MoodsAll,Número de tags de humor,medição (derivada),redundante com MoodsAll; suspeita em 2.3,14.0
+Arousal (av_values),"Arousal em [0, 1]",alvo,forma contínua do alvo,0.8625
+Valence (av_values),"Valência em [0, 1]",alvo,forma contínua do alvo,0.7250000000000001
