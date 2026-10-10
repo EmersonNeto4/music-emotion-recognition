@@ -30,3 +30,6 @@ env/
 .vscode/
 .idea/
 Thumbs.db
+
+# --- Instalação editável (pip install -e .) ---
+*.egg-info/
