@@ -1,5 +1,5 @@
 ## O que muda
-Fecha #<!-- nº do issue -->
+Closes #<!-- nº do issue — em inglês, senão o GitHub não fecha o issue; se o PR só faz parte dele: "Parte de #N" -->
 
 ## Secção(ões) do enunciado
 <!-- ex.: 4.2.1, 4.2.2 -->
