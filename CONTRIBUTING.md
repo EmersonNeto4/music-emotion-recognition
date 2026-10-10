@@ -29,7 +29,9 @@ dev      ●────────●──────────●──�
    `infra/<tema>` para coisas de `src/` partilhadas.
 3. **Commits pequenos e frequentes**, mensagem no imperativo com o nº da secção:
    `4.2: classificar mecanismo de missingness da Duration`.
-4. **Push e Pull Request para `dev` cedo** (pode ser *Draft*). Escreve `Fecha #12` na descrição.
+4. **Push e Pull Request para `dev` cedo** (pode ser *Draft*). Escreve `Closes #12` na descrição
+   (tem de ser em inglês: o GitHub só fecha o issue sozinho com `Closes`, `Fixes` ou `Resolves`;
+   `Fecha #12` não liga o PR ao issue). Se o PR só faz parte do issue, escreve `Parte de #12`.
 5. **Revisão por 1 colega** antes do merge. O revisor confirma a checklist do template,
    sobretudo: *nada foi ajustado no teste* e *o notebook corre do início ao fim*.
 6. **Squash and merge** para `dev`, apaga o branch. `dev` fica com 1 commit por tarefa.
