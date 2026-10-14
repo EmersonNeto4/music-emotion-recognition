@@ -1,0 +1,40 @@
+kind,classe,acao,jaccard,md5_equal,same_artist,same_title,Audio_Song_a,Artist_a,Title_a,part_a,Audio_Song_b,Artist_b,Title_b,part_b
+same_recording,(i) mesma gravação,sai a linha de dev,1.0,True,True,False,MT0003503243,Godsmack,I F****** Hate You,dev,A028,Godsmack,I Fucking Hate You,test
+same_recording,(i) mesma gravação,sai a menos completa,0.816,True,True,False,MT0011933875,Luther Vandross,Never Too Much,dev,A114-120,Luther  Vandross,Never Too Much - Remastered,dev
+same_song,"(iii) mesmo artista, sem marcador","ficam as duas, mesmo grupo",1.0,False,True,True,MT0004444570,Prince,U Got the Look,test,A005,Prince,U GOT THE LOOK,test
+same_song,"(iv) mesma canção, artista diferente","ficam as duas, mesmo grupo",1.0,False,False,True,MT0002672499,The Isley Brothers,Twist and Shout,test,A146-118,The Beatles,Twist and Shout,test
+same_song,"(iii) mesmo artista, sem marcador",sai a linha de dev,1.0,False,True,False,MT0001134958,Hank Williams,I'm So Lonesome,dev,MT0015665796,Hank  Williams,"I'm So Lonesome, I Could Cry",test
+same_song,"(iv) mesma canção, artista diferente","ficam as duas, mesmo grupo",1.0,False,False,True,MT0030289937,Louis Armstrong,Billie's Blues,dev,MT0002915967,Billie Holiday,Billie's Blues,dev
+same_song,"(iv) mesma canção, artista diferente",sai a linha de dev,1.0,False,False,True,MT0011847514,Sparks,Amateur Hour,dev,MT0007067293,Erasure,Amateur Hour,test
+same_song,"(iv) mesma canção, artista diferente",sai a linha de dev,1.0,False,False,True,MT0006421356,Karen Brooks,Faking Love,dev,MT0026905937,T.G. Sheppard,Faking Love,test
+same_song,"(iv) mesma canção, artista diferente",sai a linha de dev,1.0,False,False,True,MT0005540907,Hank Ballard & the Midnighters,Look at Little Sister,dev,MT0006540794,Hank Ballard,Look at Little Sister,test
+same_song,"(ii) mesmo artista, marcador de versão","ficam as duas, mesmo grupo",1.0,False,True,False,MT0002343207,Prince,Kiss - Remastered,dev,A105-117,Prince,kiss,dev
+same_song,"(iv) mesma canção, artista diferente","ficam as duas, mesmo grupo",0.987,False,False,True,MT0030289937,Louis Armstrong,Billie's Blues,dev,MT0034197846,Great Vocalists,Billie's Blues,dev
+same_song,"(iv) mesma canção, artista diferente","ficam as duas, mesmo grupo",0.987,False,False,True,MT0002915967,Billie Holiday,Billie's Blues,dev,MT0034197846,Great Vocalists,Billie's Blues,dev
+same_song,"(iii) mesmo artista, sem marcador","ficam as duas, mesmo grupo",0.966,False,True,False,MT0011451296,Billie Holiday,24 Hours a Day,dev,MT0014082915,Billie Holiday,Twenty Four Hours a Day,dev
+same_song,"(iv) mesma canção, artista diferente","ficam as duas, mesmo grupo",0.96,False,False,True,MT0003109823,Roy Clark,I'm With a Crowd But So Alone,dev,MT0001309422,Ernest Tubb,I'm With a Crowd But So Alone,dev
+same_song,"(ii) mesmo artista, marcador de versão",sai a linha de dev,0.957,False,True,False,MT0004692456,Madonna,Deeper and Deeper,test,MT0002294387,Madonna,Deeper and Deeper [Album Edit],dev
+same_song,"(iv) mesma canção, artista diferente","ficam as duas, mesmo grupo",0.938,False,False,True,MT0001661022,les brown,The Christmas Song,test,MT0005656534,Nat King Cole,The Christmas Song,test
+same_song,"(ii) mesmo artista, marcador de versão",sai a linha de dev,0.901,False,True,False,MT0012521149,Marvin Gaye,Stubborn Kind of Fellow [Single Version (Mono)],test,MT0011957429,Marvin Gaye,Stubborn Kind of Fellow,dev
+same_song,"(iv) mesma canção, artista diferente",sai a linha de dev,0.884,False,False,False,MT0001372070,Roger Miller,When Two Worlds Collide,test,MT0034549623,Jim Reeves,WHEN TWO WORLD COLLIDES,dev
+same_song,"(iv) mesma canção, artista diferente",sai a linha de dev,0.84,False,False,True,MT0002619035,Willie Nelson,What a Wonderful World,dev,A001,Louis Armstrong,What a Wonderful World,test
+same_song,"(ii) mesmo artista, marcador de versão","ficam as duas, mesmo grupo",0.837,False,True,False,MT0002366291,Madonna,Deeper and Deeper [Shep's Fierce Deeper Dub],test,MT0004692456,Madonna,Deeper and Deeper,test
+same_song,"(ii) mesmo artista, marcador de versão",sai a linha de dev,0.8,False,True,False,MT0002366291,Madonna,Deeper and Deeper [Shep's Fierce Deeper Dub],test,MT0002294387,Madonna,Deeper and Deeper [Album Edit],dev
+same_song,"(ii) mesmo artista, marcador de versão",sai a linha de dev,0.778,False,True,False,MT0001284282,Madonna,Like a Virgin [Extended Dance Remix],dev,MT0028241237,Madonna,Like a Virgin,test
+same_song,"(iv) mesma canção, artista diferente",sai a linha de dev,0.76,False,False,False,MT0001134958,Hank Williams,I'm So Lonesome,dev,A004,johnny cash,I'm So Lonesome I Could Cry,test
+same_song,"(iv) mesma canção, artista diferente","ficam as duas, mesmo grupo",0.76,False,False,True,A004,johnny cash,I'm So Lonesome I Could Cry,test,MT0015665796,Hank  Williams,"I'm So Lonesome, I Could Cry",test
+same_song,"(iii) mesmo artista, sem marcador",sai a linha de dev,0.722,False,True,True,MT0003965796,Gloria  Estefan,Rhythm Is Gonna Get You,test,MT0007132421,Gloria Estefan,Rhythm Is Gonna Get You,dev
+same_song,"(iv) mesma canção, artista diferente",sai a linha de dev,0.722,False,False,False,MT0002177145,Paul McCartney,Getting Closer,test,MT0010100285,The Beatles,Getting Better,dev
+same_song,"(iii) mesmo artista, sem marcador","ficam as duas, mesmo grupo",0.711,False,True,False,MT0004337195,Gene Vincent,Be-Bop-A-Lula '69,dev,MT0011767762,Gene Vincent,Be-Bop-A-Lula,dev
+same_song,"(iv) mesma canção, artista diferente","ficam as duas, mesmo grupo",0.7,False,False,True,MT0012619690,Bing Crosby,"South America, Take It Away!",dev,MT0000954088,the andrews sisters,"South America, Take It Away!",dev
+same_song,"(iv) mesma canção, artista diferente",sai a linha de dev,0.659,False,False,True,MT0001521543,Elmore James,Shake Your Moneymaker,test,MT0000146966,The Black Crowes,Shake Your Moneymaker,dev
+same_song,"(iv) mesma canção, artista diferente","ficam as duas, mesmo grupo",0.644,False,False,True,MT0033381821,Jan & Dean,Drag City,dev,MT0001795697,The Beach Boys,Drag City,dev
+same_song,"(iv) mesma canção, artista diferente",sai a linha de dev,0.639,False,False,False,MT0003603497,Gene Autry,Here Comes Santa Claus,dev,MT0000128573,Bing Crosby,Here Comes Santa Claus (Remastered),test
+same_song,"(iv) mesma canção, artista diferente","ficam as duas, mesmo grupo",0.619,False,False,True,MT0011914836,The Beatles,I Saw Her Standing There,dev,MT0013101577,Paul McCartney,I Saw Her Standing There,dev
+same_song,"(iv) mesma canção, artista diferente","ficam as duas, mesmo grupo",0.549,False,False,False,MT0006036535,Kansas City Five,Love Me or Leave Me,dev,MT0005294278,Billie Holiday,Love Me or Leave Me (Breakdown),dev
+same_song,"(ii) mesmo artista, marcador de versão",sai a linha de dev,0.503,False,True,False,MT0000271454,Ray Charles,"What'd I Say, Pts. 1 & 2",dev,MT0000245808,Ray Charles,"What'd I Say, Pt. 1",test
+same_song,"(iii) mesmo artista, sem marcador","ficam as duas, mesmo grupo",0.478,False,True,False,MT0009968194,GARTH BROOKS,Beer Run (B-Double E-Double Are You In?),dev,MT0002894033,GARTH BROOKS,Beer Run,dev
+same_song,"(iv) mesma canção, artista diferente","ficam as duas, mesmo grupo",0.473,False,False,True,MT0006492385,Billie Holiday,Foolin' Myself,dev,MT0010815151,Buck Clayton,Foolin' Myself,dev
+same_song,"(iv) mesma canção, artista diferente",sai a linha de dev,0.414,False,False,True,MT0001673884,Jon Hendricks,Since I Fell for You,test,MT0012658386,Buddy Johnson,Since I Fell for You,dev
+same_song,"(iv) mesma canção, artista diferente",sai a linha de dev,0.394,False,False,True,MT0001523435,Billie Holiday,I Gotta Right to Sing the Blues,test,MT0004184616,Ella Fitzgerald,I Gotta Right to Sing the Blues,dev
+same_song,"(iv) mesma canção, artista diferente","ficam as duas, mesmo grupo",0.365,False,False,True,MT0010705334,Prince,I Feel for You,dev,MT0013104929,Chaka Khan,I Feel for You,dev
