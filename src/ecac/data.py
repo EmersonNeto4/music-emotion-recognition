@@ -5,7 +5,7 @@ nem scaler, nem imputação, nem vocabulário, nem seleção, nem hiperparâmetr
 """
 import pandas as pd
 
-from .config import ECAC
+from .config import ARTIFACTS, ECAC
 
 
 def load_metadata(path=None) -> pd.DataFrame:
@@ -40,3 +40,17 @@ def split_test(df: pd.DataFrame, id_col: str = "Audio_Song"):
     ids = test_ids()
     is_test = df[id_col].isin(ids)
     return df.loc[~is_test].copy(), df.loc[is_test].copy()
+
+
+def load_clean_metadata(path=None) -> pd.DataFrame:
+    """Metadados depois de 4.1: sem duplicados, com `group` (grupo da CV artist-disjoint).
+
+    Lê `artifacts/metadata_dedup.csv`, escrito por `notebooks/03_duplicates.ipynb`. Tudo como
+    texto, como em `load_metadata`; só `group` é inteiro. Contém dev **e** teste: separar com
+    `split_test` antes de qualquer análise.
+    """
+    path = path or ARTIFACTS / "metadata_dedup.csv"
+    if not path.exists():
+        raise FileNotFoundError(f"{path} não existe: correr notebooks/03_duplicates.ipynb")
+    df = pd.read_csv(path, dtype=str, keep_default_na=False)
+    return df.assign(group=df.group.astype(int))

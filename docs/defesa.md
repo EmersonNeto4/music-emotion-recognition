@@ -131,6 +131,57 @@ costuma ser conhecido. Ficam sob vigilância: em 15.3 confirma-se que o modelo n
 
 ---
 
+## 4.1 — Duplicados (notebook 03)
+
+**Como distinguem uma linha repetida, uma gravação repetida e uma canção repetida?**
+Três níveis, com evidência diferente. *Linha*: todas as colunas iguais (25). *Gravação*: o mp3 tem
+os mesmos bytes (MD5), mesmo com IDs diferentes. *Canção*: a letra é a mesma (Jaccard de
+shingles de 3 palavras), mesmo que a gravação seja outra (remaster, edit, cover). Evidência:
+`src/ecac/duplicates.py`, decisões #10–#12.
+
+**As quatro evidências concordam? Qual estabelece "mesma gravação"?**
+Não concordam, e cada uma serve para uma coisa. O **MD5 do áudio** estabelece a mesma gravação; a
+**letra** estabelece a mesma canção. O ID não chega (o mesmo ficheiro aparece como `A…` e `MT…`;
+o `AllMusic Id` só repete o sentinela `not_found`) e artista+título falha com `- Remastered` ou
+censura (`F******`).
+
+**Porque não usaram a semelhança de áudio?**
+Dos 101 pares com cos ≥ 0,90, só 3 são pares firmes; 98 não têm letra parecida nem MD5 igual e 91
+deles partilham género (32 % em pares aleatórios). As características (chroma, MFCC) captam o tipo
+de música, não a identidade da gravação. Limite: o
+áudio só existe para 1042 das 1323 músicas (as 281 sem mp3 são todas Q3).
+
+**Um remix ou uma versão ao vivo é duplicado?**
+Não é duplicado de gravação: o áudio é outro. Mas é a mesma canção e, em dev, as versões partilham
+quadrante (15 de 15), por isso são vizinhos "cábula". Mantém-se e fica **no mesmo grupo** da CV. Apagar perderia dados; o problema é de
+avaliação (o vizinho "cábula" entre treino e validação) e resolve-se no protocolo.
+
+**Há músicas dos dois lados da fronteira do teste? O que faz ao score?**
+19 pares (1 gravação, 18 canções). Saem 17 músicas de dev (decisão #14; falta a revisão do grupo no PR). O vizinho mais próximo de uma música
+de teste no treino é a sua própria versão, com o mesmo quadrante: o score de teste sai inflacionado.
+Sem mexer na partição, retira-se do **dev** a música que tem versão no teste. O efeito no score
+mede-se em 14 (pontuar o teste com e sem estas músicas).
+
+**Porque o grupo da CV é artista ∪ canção e não só artista?**
+Há covers com artistas diferentes (Isley Brothers/Beatles, *Twist and Shout*): agrupar por artista
+não os separa: em dev, com A, 10 dos 14 pares de canção/gravação podem cair em folds diferentes;
+com B, nenhum. B é superconjunto de A, logo continua artist-disjoint como pede o enunciado.
+Custo: o maior grupo passa de 17 a 24 músicas e os folds ficam tão equilibrados como com A
+(179–180 músicas; desvio máximo de classe 0,008). Evidência: decisão #16.
+
+**Comparar dev com teste para achar gémeos não viola a regra do teste?**
+Só se **detetam pares** (MD5, letra, artista+título): nada é ajustado e o `Quadrant` não entra. A
+única padronização (da pista de áudio) usa média e desvio de dev. O que se faz com o resultado
+(retirar do dev, #14) está registado e é validado pelo grupo. Para dizer algo sobre quadrantes de
+pares só se usaram pares inteiramente em dev.
+
+**Qual é o ponto fraco dos limiares?**
+São meus, escolhidos a olhar para a lista de pares, e não estão calibrados com verdade (não há
+conjunto de duplicados conhecidos: as 25 linhas repetidas partilham o mesmo ficheiro, a distância
+é trivialmente 0). Em 6 só se pode medir se `truth/` marcar duplicados.
+
+---
+
 ## Visão geral: as quatro fontes e as fases
 
 - **Metadata:** as colunas já existem → perceber, limpar, escolher quais ficam (secções 2–4).
@@ -147,3 +198,5 @@ costuma ser conhecido. Ficam sob vigilância: em 15.3 confirma-se que o modelo n
 - [ ] Hipótese do mecanismo da `Relevance` (3.3).
 - [x] ~~Descartar `Themes`/`ThemeWeights` ou manter e verificar em 15.3~~ → descartar (2026-10-10).
 - [ ] O que fazer às 281 músicas Q3 sem áudio (4.2 / 4.5).
+- [ ] Letras trocadas? *Getting Closer* (McCartney) e *Getting Better* (Beatles) têm Jaccard 0,72 → 4.3.
+- [ ] **4.1:** validar com Gonçalo e Martim o grupo da CV (opção B, decisão #16) e a retirada do dev das versões de músicas de teste (#14).
