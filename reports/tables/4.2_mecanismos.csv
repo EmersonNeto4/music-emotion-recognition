@@ -1,0 +1,22 @@
+coluna,% em falta,mecanismo,feature,evidência
+num_MoodsAll,98.9,— (quase vazia),False,preenchida em 10 linhas: sem amostra para classificar; descartada (decisão #9)
+num_Genres,98.9,— (quase vazia),False,preenchida em 10 linhas: sem amostra para classificar; descartada (decisão #9)
+LowestYear,34.5,"MAR (recolha, bloco sem datas) + MNAR provável",True,100 % em New e no bloco sem datas; no resto depende do quadrante mesmo controlando o ano (p 1e-4): Q1 36 % vs Q2 16 %
+Duration,30.1,MAR (ano),True,"falta mais nas músicas antigas (p 6e-4); a dependência do quadrante (p 0,04) desaparece controlando o ano (p 0,58): Q4 é o quadrante mais antigo"
+ActualYear,24.7,MAR (bloco sem datas) + MCAR,True,"falta sempre que falta Year (42/42); nas outras 152 linhas não depende do quadrante (p 0,66)"
+Relevance,17.4,MAR (recolha) + MCAR,False,"100 % em New; em Old 10 %, sem relação com quadrante (p 0,94), ano (p 0,91) ou falta de outras colunas (|phi| ≤ 0,05)"
+ThemeWeights,16.3,MNAR provável,False,falta exatamente com Themes (phi 1)
+Themes,16.3,MNAR provável,False,"depende do quadrante (Q2 31 % vs Q3 6 %, p 7e-10), mesmo controlando o ano (p 6e-10)"
+Genres,13.7,MNAR provável,True,"depende do quadrante (Q4 21 % vs Q1 6 %, p 2e-5), não do ano (p 0,78) nem da falta de outras colunas (|phi| ≤ 0,16); em 102 de 123 o GenreWeights ficou: o género existia"
+Year,12.5,"MAR (recolha, bloco sem datas)",True,"100 % em New; em Old só falta no bloco sem datas (phi 0,91 com Appearances)"
+AppearancesTrackIDs,11.7,"MAR (recolha, bloco sem datas)",False,"100 % em New; em Old falta com Year (phi 0,91)"
+AppearancesAlbumIDs,11.7,"MAR (recolha, bloco sem datas)",False,falta exatamente com AppearancesTrackIDs (phi 1)
+Styles,8.8,MAR (recolha),True,"1 % em Old vs 100 % em New; em Old não depende do quadrante (p 0,25)"
+StyleWeights,8.8,MAR (recolha),True,falta exatamente com Styles (phi 1)
+SampleURL,8.4,MAR (recolha),False,"0,6 % em Old, 100 % em New"
+Sample,7.8,MAR (recolha),False,"0 % em Old, 100 % em New"
+Moods,7.8,MAR (recolha),False,"0 % em Old, 100 % em New"
+MoodsAllWeights,2.6,MAR (recolha),False,"0 % em Old, 33 % em New"
+GenreWeights,2.3,MAR (recolha),True,"0,4 % em Old vs 26 % em New"
+MoodsAll,2.2,MAR (recolha),False,"0 % em Old, 29 % em New"
+AllMusic Id,0.4,MAR (recolha),False,os 4 `not_found` são todos de New
