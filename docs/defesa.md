@@ -18,10 +18,13 @@ cada conversão (`pd.to_numeric(..., errors="coerce")`) é explícita e conta o 
 - Custo: cada notebook converte as colunas de que precisa.
 - Evidência: `src/ecac/data.py` (docstring de `load_metadata`), decisão #2.
 
-**Porque é que o `read_csv` falhava?**
-O ficheiro está alinhado em colunas (`", "` + espaços). O espaço antes das aspas impedia o pandas
-de reconhecer as listas de tags entre aspas e partia-as nas vírgulas. Corrigido com
-`skipinitialspace=True` + `rstrip` do padding.
+**Porque é que no início liam o CSV com `skipinitialspace` + `rstrip`, e porque deixaram?**
+A nossa cópia local do `metadata.csv` tinha sido reescrita com as colunas alinhadas por espaços
+(12,9 MB; o original tem 1,2 MB). Escrevemos o leitor para esse formato. O `ecac.check_data` mostrou
+que a cópia não era a do enunciado; com o original, um `read_csv` simples chega. Tirar o `strip`
+importa: apagava 44 defeitos reais (espaços a mais nas pontas em 24 `Artist` e 20 `Title`), que são
+precisamente o que 4.1.5 e 4.3 têm de encontrar. Evidência: decisão #23.
+- Lição (a mesma de #22): verificar a cópia dos dados antes de interpretar o que se vê.
 
 ---
 
@@ -102,7 +105,7 @@ proporções das classes (o F1 esperado de cada classe é a sua proporção; a m
 Sozinha dá macro F1 0.83 — tanto quanto o melhor resultado publicado (0.82) com áudio + letra e uma
 rede neuronal. Uma coluna de metadados não pode legitimamente fazer isso.
 
-**Porque é que `Artist` prevê bem (0.46) e não é leakage?**
+**Porque é que `Artist` prevê bem (0.44) e não é leakage?**
 Com CV estratificada, músicas do mesmo artista caem no treino e no teste, e um artista tende a ter
 músicas de um mesmo quadrante. É um efeito de grupo, não do alvo; a secção 8 mede-o.
 

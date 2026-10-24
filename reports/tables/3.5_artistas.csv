@@ -1,8 +1,8 @@
 ,tal como está,normalização simples
-artistas em dev,644.0,617.0
+artistas em dev,655.0,617.0
 músicas/artista (mediana),1.0,1.0
 máx músicas de um artista,17.0,17.0
-artistas com 1 música,506.0,470.0
-músicas em artistas com ≥2,408.0,444.0
-músicas de teste com artista em dev,205.0,223.0
-% do teste,50.1,54.5
+artistas com 1 música,524.0,470.0
+músicas em artistas com ≥2,390.0,444.0
+músicas de teste com artista em dev,200.0,223.0
+% do teste,48.9,54.5
