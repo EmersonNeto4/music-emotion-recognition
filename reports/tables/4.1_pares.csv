@@ -1,14 +1,14 @@
 kind,classe,acao,jaccard,md5_equal,same_artist,same_title,Audio_Song_a,Artist_a,Title_a,part_a,Audio_Song_b,Artist_b,Title_b,part_b
 same_recording,(i) mesma gravação,sai a linha de dev,1.0,True,True,False,MT0003503243,Godsmack,I F****** Hate You,dev,A028,Godsmack,I Fucking Hate You,test
 same_recording,(i) mesma gravação,sai a menos completa,0.816,True,True,False,MT0011933875,Luther Vandross,Never Too Much,dev,A114-120,Luther  Vandross,Never Too Much - Remastered,dev
-same_song,"(iii) mesmo artista, sem marcador","ficam as duas, mesmo grupo",1.0,False,True,True,MT0004444570,Prince,U Got the Look,test,A005,Prince,U GOT THE LOOK,test
+same_song,"(iii) mesmo artista, sem marcador","ficam as duas, mesmo grupo",1.0,False,True,True,MT0004444570,Prince ,U Got the Look,test,A005,Prince ,U GOT THE LOOK,test
 same_song,"(iv) mesma canção, artista diferente","ficam as duas, mesmo grupo",1.0,False,False,True,MT0002672499,The Isley Brothers,Twist and Shout,test,A146-118,The Beatles,Twist and Shout,test
 same_song,"(iii) mesmo artista, sem marcador",sai a linha de dev,1.0,False,True,False,MT0001134958,Hank Williams,I'm So Lonesome,dev,MT0015665796,Hank  Williams,"I'm So Lonesome, I Could Cry",test
 same_song,"(iv) mesma canção, artista diferente","ficam as duas, mesmo grupo",1.0,False,False,True,MT0030289937,Louis Armstrong,Billie's Blues,dev,MT0002915967,Billie Holiday,Billie's Blues,dev
 same_song,"(iv) mesma canção, artista diferente",sai a linha de dev,1.0,False,False,True,MT0011847514,Sparks,Amateur Hour,dev,MT0007067293,Erasure,Amateur Hour,test
 same_song,"(iv) mesma canção, artista diferente",sai a linha de dev,1.0,False,False,True,MT0006421356,Karen Brooks,Faking Love,dev,MT0026905937,T.G. Sheppard,Faking Love,test
-same_song,"(iv) mesma canção, artista diferente",sai a linha de dev,1.0,False,False,True,MT0005540907,Hank Ballard & the Midnighters,Look at Little Sister,dev,MT0006540794,Hank Ballard,Look at Little Sister,test
-same_song,"(ii) mesmo artista, marcador de versão","ficam as duas, mesmo grupo",1.0,False,True,False,MT0002343207,Prince,Kiss - Remastered,dev,A105-117,Prince,kiss,dev
+same_song,"(iv) mesma canção, artista diferente",sai a linha de dev,1.0,False,False,True,MT0005540907,Hank Ballard & the Midnighters,Look at Little Sister,dev,MT0006540794,Hank Ballard, Look at Little Sister,test
+same_song,"(ii) mesmo artista, marcador de versão","ficam as duas, mesmo grupo",1.0,False,True,False,MT0002343207,Prince,Kiss - Remastered,dev,A105-117,Prince ,kiss,dev
 same_song,"(iv) mesma canção, artista diferente","ficam as duas, mesmo grupo",0.987,False,False,True,MT0030289937,Louis Armstrong,Billie's Blues,dev,MT0034197846,Great Vocalists,Billie's Blues,dev
 same_song,"(iv) mesma canção, artista diferente","ficam as duas, mesmo grupo",0.987,False,False,True,MT0002915967,Billie Holiday,Billie's Blues,dev,MT0034197846,Great Vocalists,Billie's Blues,dev
 same_song,"(iii) mesmo artista, sem marcador","ficam as duas, mesmo grupo",0.966,False,True,False,MT0011451296,Billie Holiday,24 Hours a Day,dev,MT0014082915,Billie Holiday,Twenty Four Hours a Day,dev

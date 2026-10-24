@@ -11,19 +11,11 @@ from .config import ARTIFACTS, ECAC
 def load_metadata(path=None) -> pd.DataFrame:
     """metadata.csv tal como está (com os defeitos), tudo como texto. Não limpa nada.
 
-    O ficheiro está alinhado em colunas: os campos levam espaços à direita e o separador
-    é ", ". Sem `skipinitialspace` o pandas não reconhece as aspas das listas de tags
-    (há um espaço antes delas) e parte-as nas vírgulas.
-
-    Só se tira esse padding (rstrip em cada célula e nos nomes das colunas). Não se
-    convertem tipos nem se interpretam vazios como NA: sentinelas, datas em formato
-    errado e células vazias ficam visíveis para 2.1, 3 e 4.3. Custo: um espaço no fim
-    de um valor que fosse ele próprio um defeito não se distingue do padding.
+    Não se convertem tipos, não se interpretam vazios como NA e não se tiram espaços:
+    sentinelas, datas em formato errado, células vazias e espaços a mais nas pontas
+    (há-os em `Artist` e `Title`) ficam visíveis para 2.1, 3, 4.1.5 e 4.3.
     """
-    df = pd.read_csv(path or ECAC / "metadata.csv", skipinitialspace=True,
-                     dtype=str, keep_default_na=False)
-    df.columns = df.columns.str.strip()
-    return df.apply(lambda col: col.str.rstrip())
+    return pd.read_csv(path or ECAC / "metadata.csv", dtype=str, keep_default_na=False)
 
 
 def load_av(path=None) -> pd.DataFrame:
