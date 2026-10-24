@@ -96,7 +96,7 @@ def _find(root, stem, ext):
 
 
 def audio_md5(audio_ids) -> pd.Series:
-    """MD5 do mp3 de cada `Audio_Song`; NaN se a música não tem ficheiro (281, todas Q3)."""
+    """MD5 do mp3 de cada `Audio_Song`; NaN se a música não tem ficheiro."""
     out = {}
     for a in audio_ids:
         p = _find(AUDIO, a, "mp3")

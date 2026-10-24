@@ -52,9 +52,19 @@ ficheiros das músicas de teste pareceriam "sem linha". As contagens vêm separa
 (decisão #4).
 
 **Qual é o achado mais importante da 2.2?**
-As 281 músicas sem áudio são **todas Q3** (56 % de Q3). A falta depende do alvo: se imputarmos
-features de áudio, o kNN aprende "sem áudio ⇒ Q3". Retirá-las faz Q3 passar de classe maior a
-minoritária. Evidência: `reports/figures/2.2_cobertura_media.png`.
+O caminho de cada ficheiro **é** o alvo (pasta = `Quadrant` em 100 % dos casos), e a tabela tem 25
+IDs repetidos. Áudio e letras estão completos (1323 de 1323); só faltam 109 capas, 7–10 % de cada
+quadrante, sem relação aparente com o alvo. Evidência: `reports/figures/2.2_cobertura_media.png`.
+
+**Não tinham concluído que faltava áudio em Q3?**
+Sim, e estava errado. Numa primeira versão contámos 281 músicas Q3 sem mp3 e lemos isso como uma
+falta que depende do alvo. A causa era uma **cópia local incompleta** da pasta `audio/Q3`: o
+enunciado diz que a media não foi alterada e a cópia do Gonçalo tinha os 500 ficheiros. Com a pasta
+reposta, os notebooks foram corridos de novo: as 1323 músicas têm áudio, e os 281 ficheiros repostos
+abrem todos e duram ~30 s como os outros. O 4.1 não mudou (decisão #22).
+- Lição: uma falta perfeitamente alinhada com uma classe é suspeita *nos dois sentidos*. Pode ser
+  um defeito do dataset, mas também do nosso processo. Antes de interpretar, confirmar que a cópia
+  local está inteira.
 
 **Porque é que o caminho dos ficheiros nunca pode ser feature?**
 A pasta de cada ficheiro coincide com o `Quadrant` em 100 % dos casos; o `manifest.csv` tem uma
@@ -146,10 +156,10 @@ o `AllMusic Id` só repete o sentinela `not_found`) e artista+título falha com 
 censura (`F******`).
 
 **Porque não usaram a semelhança de áudio?**
-Dos 101 pares com cos ≥ 0,90, só 3 são pares firmes; 98 não têm letra parecida nem MD5 igual e 91
-deles partilham género (32 % em pares aleatórios). As características (chroma, MFCC) captam o tipo
-de música, não a identidade da gravação. Limite: o
-áudio só existe para 1042 das 1323 músicas (as 281 sem mp3 são todas Q3).
+Dos 174 pares com cos ≥ 0,90, só 4 são pares firmes; 170 não têm letra parecida nem MD5 igual. Dos
+100 desses inteiramente em dev (com `Genres` nas duas músicas), 97 partilham género, contra 39 % de
+todos os pares de dev. As características (chroma, MFCC) captam o tipo de música, não a identidade
+da gravação. Evidência: notebook 03, célula a seguir à pista de áudio.
 
 **Um remix ou uma versão ao vivo é duplicado?**
 Não é duplicado de gravação: o áudio é outro. Mas é a mesma canção e, em dev, as versões partilham
@@ -167,7 +177,7 @@ Há covers com artistas diferentes (Isley Brothers/Beatles, *Twist and Shout*): 
 não os separa: em dev, com A, 10 dos 14 pares de canção/gravação podem cair em folds diferentes;
 com B, nenhum. B é superconjunto de A, logo continua artist-disjoint como pede o enunciado.
 Custo: o maior grupo passa de 17 a 24 músicas e os folds ficam tão equilibrados como com A
-(179–180 músicas; desvio máximo de classe 0,008). Evidência: decisão #16.
+(179–180 músicas; desvio máximo de classe 0,005, A: 0,004). Evidência: decisão #16.
 
 **Comparar dev com teste para achar gémeos não viola a regra do teste?**
 Só se **detetam pares** (MD5, letra, artista+título): nada é ajustado e o `Quadrant` não entra. A
@@ -252,6 +262,6 @@ não é imputar "por classe", é o valor imputado diferir entre classes.
 
 - [ ] Hipótese do mecanismo da `Relevance` (3.3).
 - [x] ~~Descartar `Themes`/`ThemeWeights` ou manter e verificar em 15.3~~ → descartar (2026-10-10).
-- [ ] O que fazer às 281 músicas Q3 sem áudio (4.2 / 4.5).
+- [x] ~~O que fazer às 281 músicas Q3 sem áudio (4.2 / 4.5)~~ → não existem: cópia local incompleta (#22, 2026-10-24).
 - [ ] Letras trocadas? *Getting Closer* (McCartney) e *Getting Better* (Beatles) têm Jaccard 0,72 → 4.3.
 - [ ] **4.1:** validar com Gonçalo e Martim o grupo da CV (opção B, decisão #16) e a retirada do dev das versões de músicas de teste (#14).
