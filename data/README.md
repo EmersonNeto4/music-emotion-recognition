@@ -24,6 +24,18 @@ album_covers) vai tudo para dentro de `data/`.
 Se preferirem deixar os dados noutra pasta (ex.: OneDrive), definam a variável de
 ambiente `ECAC_DATA` com esse caminho; `src/ecac/config.py` usa-a se existir.
 
+## Verificar a cópia
+
+Uma cópia incompleta não dá erro: muda os resultados em silêncio. Depois de copiar os dados,
+correr uma vez (igual em Windows e macOS, com o ambiente ativado):
+
+```bash
+python -m ecac.check_data                       # compara com a referência; tudo "OK"?
+python -m ecac.check_data --zip <dataset.zip>   # se tiverem o zip: diz que ficheiros faltam ou diferem
+```
+
+Se alguma pasta sair `DIFERENTE`, voltar a copiá-la do zip.
+
 ## Regras
 - `truth/` só é aberto no notebook da secção 6. Nunca é usado para decidir a limpeza.
 - `merge_original/` só é usado em 13 (condição "teto") e nunca na partição de teste.

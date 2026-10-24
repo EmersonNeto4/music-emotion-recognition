@@ -89,6 +89,7 @@ pip install -r requirements.txt
 pip install -e .                  # torna "import ecac" disponível nos notebooks
 nbstripout --install
 # copiar o dataset para data/ (ver data/README.md) ou definir ECAC_DATA
+python -m ecac.check_data        # confirma que a cópia dos dados está completa
 ```
 
 ## Comandos do dia a dia
