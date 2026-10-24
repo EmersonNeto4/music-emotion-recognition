@@ -4,7 +4,7 @@ MoodsAll,lista,0.8089988981116697,0.038959531962203746,0.8599711763646191,"{'knn
 Styles,lista,0.6287746363044523,0.0570891399969181,0.6849036209691948,"{'knn__metric': 'manhattan', 'knn__n_neighbors': 3, 'knn__weights': 'distance'}"
 Themes,lista,0.5908210020722409,0.03555707168642127,0.7068095838587642,"{'knn__metric': 'manhattan', 'knn__n_neighbors': 7, 'knn__weights': 'distance'}"
 Genres,lista,0.49879060683310705,0.04262136894092593,0.6006785564162613,"{'knn__metric': 'euclidean', 'knn__n_neighbors': 13, 'knn__weights': 'distance'}"
-Artist,texto,0.46058871119945205,0.029148039055079324,0.5667207109830061,"{'knn__metric': 'manhattan', 'knn__n_neighbors': 19, 'knn__weights': 'distance'}"
+Artist,texto,0.43597483151145544,0.03152717117180932,0.5470185552152765,"{'knn__metric': 'manhattan', 'knn__n_neighbors': 19, 'knn__weights': 'distance'}"
 Relevance,numérica,0.4031656664705271,0.017392595536032784,0.5262835525130608,"{'knn__metric': 'euclidean', 'knn__n_neighbors': 29, 'knn__weights': 'uniform'}"
 MoodsAllWeights,lista,0.3097992522848311,0.030295368728409794,0.48031585900438356,"{'knn__metric': 'euclidean', 'knn__n_neighbors': 23, 'knn__weights': 'distance'}"
 ThemeWeights,lista,0.2862353834353107,0.039453264045558295,0.4409655917852639,"{'knn__metric': 'euclidean', 'knn__n_neighbors': 9, 'knn__weights': 'distance'}"
