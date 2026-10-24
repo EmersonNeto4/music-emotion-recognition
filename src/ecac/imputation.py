@@ -2,13 +2,13 @@
 
 `MetadataImputer` é um transformador do scikit-learn. O que aprende (medianas, mapa estilo → género)
 aprende-o no `fit`, que dentro de `ecac.evaluation.evaluate` só vê o treino de cada fold. Nunca
-ajustar fora do pipeline (regra 2). Os erros de 4.3 (anos futuros, durações em minutos ou ms) têm
-de ser tratados antes; aqui só se imputam vazios e sentinelas.
+ajustar fora do pipeline (regra 2). Antes de imputar aplicam-se as regras de 4.3
+(`ecac.cleaning.fix_errors`): os erros reparam-se ou passam a em falta, e só depois se imputam.
 """
 import pandas as pd
 from sklearn.base import BaseEstimator, TransformerMixin
 
-from .cleaning import parse_year, sentinels_to_na
+from .cleaning import fix_errors, parse_year
 
 DATES = ["Year", "LowestYear", "ActualYear"]
 NUMERIC = DATES + ["Duration"]
@@ -66,8 +66,8 @@ class MetadataImputer(BaseEstimator, TransformerMixin):
 
     @staticmethod
     def _prepare(X: pd.DataFrame) -> pd.DataFrame:
-        """Regras sem ajuste: sentinelas → NA, ano das datas, números, datas entre irmãs, listas."""
-        X = sentinels_to_na(X[NUMERIC + TAGS])
+        """Regras sem ajuste: sentinelas e erros (4.3), ano das datas, números, datas entre irmãs, listas."""
+        X = fix_errors(X)[NUMERIC + TAGS]
         out = pd.DataFrame({"Year": parse_year(X.Year), "LowestYear": parse_year(X.LowestYear),
                             "ActualYear": pd.to_numeric(X.ActualYear, errors="coerce"),
                             "Duration": pd.to_numeric(X.Duration, errors="coerce")}, index=X.index)
