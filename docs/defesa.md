@@ -247,6 +247,44 @@ não é imputar "por classe", é o valor imputado diferir entre classes.
 
 ---
 
+## 4.3 — Erros (notebook 04)
+
+**Como encontraram os erros "sem estatística"?**
+Com regras cujo limite vem do domínio, não dos dados: a `Duration` não pode ser mais curta do que o
+excerto de 30 s nem mais longa do que um CD (4800 s); um ano não pode ser depois de 2026; e as relações
+que o dicionário promete ("never later than", "same number"). Evidência: `ecac.cleaning.ERROR_RULES`,
+`reports/tables/4.3_regras.csv`.
+
+**Porque repararam a `Duration` em vez de a pôr em falta?**
+Os valores errados formam dois blocos isolados (2,5–5,9 e 52 000–367 000), sem nada entre eles e as
+durações normais: é a mesma grandeza em minutos e em milissegundos. A conversão dá 151–356 s e 52–367 s,
+durações de canção normais. Pôr em falta deitava fora 60 valores recuperáveis e subia a falta para ~37 %.
+O risco (uma unidade mal identificada) mede-se em 6 com o `truth/`. Decisão #24.
+
+**Dêem um exemplo de 4.3.2: um valor impossível só ao lado de outra coluna.**
+`LowestYear` 1991 com `ActualYear` 1979: cada ano sozinho é normal, mas o dicionário diz que a primeira
+edição nunca é depois do ano usado. A regra apanha 38 em dev.
+
+**Nesses 38, como sabem qual dos dois anos está errado?**
+A terceira data desempata: em 36 o `Year` coincide com o `LowestYear`; nos outros 2, `LowestYear` ≤ `Year`
+bate certo. É sempre o `ActualYear` que quebra a regra, por isso é ele que passa a em falta, e a regra das
+irmãs recupera-o do `Year`. Decisão #26.
+
+**Tags e pesos com nº de itens diferente: porque apagam os pesos e não as tags?**
+Não se sabe qual está errada (há casos nos dois sentidos). As tags são a informação útil (e os `Styles`
+ainda imputam o `Genres`); os pesos são secundários e quase constantes. Decisão #25.
+
+**Há algum erro que as regras não apanhem?**
+Sim: 3 músicas com `ActualYear` = 1900 e sem `LowestYear` (ex.: *Say I*, Christina Milian, `Year` 2006).
+1900 é um ano possível e nenhuma relação do dicionário o contradiz. Só a distribuição conjunta o revela
+(4.4.6).
+
+**O alvo pode estar danificado?**
+Verificámos em dev: `Valence` e `Arousal` estão em [0, 1] e o `Quadrant` coincide sempre com o lado de 0,5.
+O alvo só se verifica; nunca entra como feature.
+
+---
+
 ## Visão geral: as quatro fontes e as fases
 
 - **Metadata:** as colunas já existem → perceber, limpar, escolher quais ficam (secções 2–4).
