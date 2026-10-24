@@ -182,6 +182,61 @@ conjunto de duplicados conhecidos: as 25 linhas repetidas partilham o mesmo fich
 
 ---
 
+## 4.2 — Valores em falta (notebook 04)
+
+**O que conta como "em falta"?**
+Célula vazia **ou sentinela**: um código que quer dizer "desconhecido" (`Duration` 0, −1, 9999;
+`ActualYear` 0, 9999; `AllMusic Id` `not_found`). Reconhece-se por ser um valor exato repetido muito
+mais do que os vizinhos e fora do domínio da coluna: a `Duration` 0 aparece 59 vezes, a duração real
+mais comum (183 s) 10. Sem as sentinelas, a falta da `Duration` seria 20 % em vez de 30 %.
+Evidência: `ecac.cleaning.SENTINELS`, decisão #18.
+
+**Qual é a diferença entre uma sentinela e um erro de 4.3?**
+A sentinela não é um valor, é a ausência dele escrita como número. Uma `Duration` de 3,5 (minutos) ou de
+205 000 (milissegundos), ou um `ActualYear` 2034, são valores verdadeiros mal escritos ou impossíveis:
+ficam para 4.3, onde se decide se se reparam.
+
+**Como classificaram o mecanismo sem olhar para o nome da coluna?**
+Testando de que é que a falta depende, só em dev: da recolha (`Old`/`New`), do ano, da falta das outras
+colunas e do quadrante (só para descrever; nada é ajustado). A recolha `New` explica um bloco inteiro
+(metade das colunas falta a 100 %); um segundo bloco de 42 músicas não tem nenhuma data. Evidência:
+`reports/figures/4.2_mapa_falta.png`, `reports/tables/4.2_mecanismos.csv`.
+
+**Se a falta depende do quadrante, e o quadrante é observado no treino, não é MAR?**
+Em rigor, condicionando no quadrante seria MAR. Mas o quadrante é o alvo: não existe no teste nem na
+aplicação, e não pode ser usado para imputar. Para o pipeline, essa falta é não ignorável; chamámos-lhe
+"MNAR provável" (`Genres`, `Themes`, parte do `LowestYear`).
+
+**A falta da `Duration` depende do quadrante (37 % em Q4, 18 % em Q2). Porque é MAR pelo ano?**
+Porque Q4 é o quadrante mais antigo (mediana 1989,5) e as músicas antigas têm menos duração registada.
+Numa regressão logística com ano e quadrante, o quadrante deixa de contar (p 0,58) quando o ano entra.
+
+**Porque é que o método de imputação muda entre colunas?**
+A pergunta que decide não é o mecanismo, é "há uma coluna observada que saiba o valor que falta?".
+- Datas: sim, a irmã (`Year` = `ActualYear` em 92 %) → regra, sem aprender nada; mediana só para as 70
+  músicas sem nenhuma data.
+- `Genres`: sim, os `Styles` → mapa estilo → género, 95 % de acerto em artistas não vistos (moda: 52 %).
+- `Duration`: não (o ano quase não a prevê, Spearman 0,19) → mediana; a da década mudaria só −5 s.
+Evidência: decisões #19–#21, `ecac.imputation.MetadataImputer`.
+
+**Onde é ajustado o imputer?**
+Dentro do pipeline avaliado por `evaluate`, em cada fold (regra 2). As medianas e o mapa estilo → género
+são aprendidos no `fit`; as regras (sentinelas, datas entre irmãs) não aprendem nada e aplicam-se igual ao
+teste.
+
+**4.2.3 — Qual é a imputação tentadora e errada?**
+A `Duration` pela mediana de cada quadrante: parece respeitar o mecanismo (a falta "depende" do quadrante).
+Num kNN só com a `Duration`, faz o macro F1 passar de 0,25 (o acaso) para 0,50 sem a coluna ganhar
+informação: as 270 músicas em falta recebem um de quatro valores exatos e o kNN lê neles o rótulo. Usa o
+alvo, a dependência era do ano, e o ganho vem do valor imputado. A outra tentação, ler a duração do mp3,
+daria ~30 s a todas (são excertos). Evidência: `reports/tables/4.2.3_duration_imputacao.csv`.
+
+**E o `Genres`? A falta também depende do quadrante.**
+Testámos: imputar pela moda do quadrante não inflaciona, porque a moda é `Pop/Rock` nos quatro. O perigo
+não é imputar "por classe", é o valor imputado diferir entre classes.
+
+---
+
 ## Visão geral: as quatro fontes e as fases
 
 - **Metadata:** as colunas já existem → perceber, limpar, escolher quais ficam (secções 2–4).
