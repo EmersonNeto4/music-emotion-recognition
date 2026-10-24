@@ -1,7 +1,7 @@
 ligação,linhas A,chaves A únicas,chaves A repetidas,A com par em B,A sem par em B,B sem par em A
 metadata ↔ av_values,1348,1323,25,1323,0,0
 metadata ↔ test_songs,1348,1323,25,409,914,0
-metadata ↔ audio/,1348,1323,25,1042,281,893
+metadata ↔ audio/,1348,1323,25,1323,0,893
 metadata ↔ lyrics/,1348,1323,25,1323,0,893
 metadata ↔ album_covers/,1348,1323,25,1214,109,805
 metadata ↔ manifest.csv,1348,1323,25,1323,0,893
