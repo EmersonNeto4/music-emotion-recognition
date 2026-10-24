@@ -3,6 +3,8 @@ secção,regra,valores,ação
 4.3.1,LowestYear fora do formato DD/MM/YYYY,222,nenhuma: o ano lê-se dos dois formatos
 4.3.1,Duration > 4800 s,44,milissegundos: ÷ 1000
 4.3.1,Duration < 30 s,16,minutos: × 60
+4.3.1,Title com espaços nas pontas,16,tirar os espaços
+4.3.1,Artist com espaços nas pontas,15,tirar os espaços
 4.3.1,ActualYear no futuro,9,em falta
 4.3.1,ActualYear ilegível,1,em falta
 4.3.1,Year ilegível,1,em falta

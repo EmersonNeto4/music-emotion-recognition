@@ -33,6 +33,8 @@ ERROR_RULES = {
     "LowestYear ilegível": ("4.3.1", "em falta"),
     "Year fora do formato YYYY-MM-DD": ("4.3.1", "nenhuma: o ano lê-se dos dois formatos"),
     "LowestYear fora do formato DD/MM/YYYY": ("4.3.1", "nenhuma: o ano lê-se dos dois formatos"),
+    "Artist com espaços nas pontas": ("4.3.1", "tirar os espaços"),
+    "Title com espaços nas pontas": ("4.3.1", "tirar os espaços"),
     "LowestYear depois de ActualYear": ("4.3.2", "ActualYear em falta"),
     "LowestYear depois de Year": ("4.3.2", "—"),
     "nº Genres ≠ nº GenreWeights": ("4.3.2", "pesos em falta"),
@@ -110,6 +112,9 @@ def error_masks(df: pd.DataFrame) -> pd.DataFrame:
             col("Year").notna() & ~col("Year").fillna("").str.fullmatch(r"\d{4}-(\d{2}|\?\?)-(\d{2}|\?\?)"),
         "LowestYear fora do formato DD/MM/YYYY":
             col("LowestYear").notna() & ~col("LowestYear").fillna("").str.fullmatch(r"\d{2}/\d{2}/\d{4}"),
+        # Um nome publicado não começa nem acaba em espaço (ex.: "ABC " e "ABC" são o mesmo artista)
+        "Artist com espaços nas pontas": col("Artist").notna() & col("Artist").ne(col("Artist").str.strip()),
+        "Title com espaços nas pontas": col("Title").notna() & col("Title").ne(col("Title").str.strip()),
         # O dicionário diz que LowestYear nunca é depois de ActualYear (anos futuros já contam acima)
         "LowestYear depois de ActualYear": lowest > actual.where(actual <= YEAR_MAX),
         # A primeira edição não pode ser depois de uma edição
@@ -142,7 +147,8 @@ def fix_errors(df: pd.DataFrame) -> pd.DataFrame:
     - `ActualYear` futuro, ilegível ou anterior a `LowestYear` → NA (#26); a regra das datas irmãs
       (`ecac.imputation.fill_dates`) recupera-o do `Year` quando existe;
     - `Year`/`LowestYear` ilegíveis → NA;
-    - pesos com nº de itens diferente das tags → NA; as tags ficam (#25).
+    - pesos com nº de itens diferente das tags → NA; as tags ficam (#25);
+    - `Artist`/`Title` sem espaços nas pontas (não são features; a chave de artista de 4.1.5 já os ignora).
     Só regras: aplica-se igual a dev e ao teste (4.6.1).
     """
     m = error_masks(df)
@@ -156,4 +162,7 @@ def fix_errors(df: pd.DataFrame) -> pd.DataFrame:
     d.loc[m["LowestYear ilegível"], "LowestYear"] = pd.NA
     for tags in ("Genres", "Styles"):
         d.loc[m[f"nº {tags} ≠ nº {TAG_WEIGHTS[tags]}"], TAG_WEIGHTS[tags]] = pd.NA
+    for c in ("Artist", "Title"):
+        if c in d:
+            d[c] = d[c].str.strip()
     return d
