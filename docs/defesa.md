@@ -288,6 +288,26 @@ O alvo só se verifica; nunca entra como feature.
 
 ---
 
+## 5 — Distribuição de classes (notebook 06)
+
+**Qual é a distribuição e o rácio?**
+Em dev (896 músicas após 4.1): Q1 40 %, Q3 38 %, Q2 12 %, Q4 10 %; a maior tem 4,1 vezes a menor (4,16
+antes da limpeza: o desequilíbrio é do dataset, não dos duplicados). Provisório até 4.6. Evidência:
+`reports/figures/5.1_classes.png`, `reports/tables/5.1_distribuicao.csv`.
+
+**Que métricas deixam de ser informativas?**
+A accuracy e o F1 ponderado, que pesam cada classe pelo tamanho: responder sempre Q1 dá accuracy 0,40, mais
+do que adivinhar com as proporções (0,32). O macro F1 e a accuracy equilibrada dão o mesmo peso às quatro
+classes e põem esse classificador no fundo (0,14 e 0,25). Exemplo nosso: o kNN só com a `Duration` (4.2.3) tem
+accuracy 0,33, abaixo da maioritária, mas macro F1 0,25, acima dela.
+
+**Quanto obtém o classificador maioritário?**
+Accuracy 0,40 e macro F1 0,14: F1 de Q1 ≈ 0,57 (precisão 0,40, recall 1), das outras 0; 0,57 / 4 ≈ 0,14. É o
+chão do projeto em macro F1. Calculado nos mesmos folds artist-disjoint (`make_cv`); com a classe
+maioritária o tipo de fold quase não importa. Evidência: `reports/tables/5_baselines.csv`.
+
+---
+
 ## Visão geral: as quatro fontes e as fases
 
 - **Metadata:** as colunas já existem → perceber, limpar, escolher quais ficam (secções 2–4).
