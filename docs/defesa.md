@@ -288,6 +288,85 @@ O alvo só se verifica; nunca entra como feature.
 
 ---
 
+## 4.4 — Outliers (notebook 05)
+
+**Que critérios univariados usaram, e porque discordam?**
+O z-score, o z-score modificado (MAD) e as cercas de Tukey, nas quatro colunas numéricas e só sobre os
+valores observados (um NA é falta, não um outlier: tratá-lo como zero criaria um pico que domina a média).
+Discordam porque estimam a dispersão de maneiras diferentes: a média e o desvio são eles próprios
+arrastados pelos extremos; a mediana, o MAD e os quartis não. Evidência:
+`reports/tables/4.4.1_criterios.csv`, `reports/figures/4.4.1_criterios.png`.
+
+**Porque é que o z-score não assinalou um único valor no `Year`?**
+Mascaramento, no caso mais limpo possível. As cercas do z-score são [1952,0 · 2034,1] e a música mais
+antiga de dev é de 1953: fica mesmo por dentro. O desvio de 13,7 anos está inflacionado pela mesma cauda
+antiga que devia assinalar. Os dois critérios robustos assinalam 34 (MAD) e 28 (Tukey).
+
+**Porque é que o Tukey é o mais apertado na `Duration` e o mais largo no `ActualYear`?**
+Porque as cercas dependem do IQR, e o IQR muda de coluna para coluna. Na `Duration` são 70 s, estreito
+face à cauda longa: as cercas ficam em [65,8 · 346,4] e assinalam 26 valores contra 10 do MAD. No
+`ActualYear` o Q1 está em 1983 e o IQR sobe para 20 anos, a cerca inferior desce para 1953 — abaixo de
+todo o bloco dos anos 50 — e assinala só 4, contra 31 do MAD.
+
+**Que espaço usaram no multivariado, e porque deixaram o `LowestYear` de fora?**
+`Duration`, `Year` e `ActualYear` padronizadas, nas 434 linhas de dev completas nas três. O `LowestYear`
+correlaciona 0,929 com o `Year`, por isso acrescenta pouco, e exigi-lo deixaria 324 linhas em vez de 434
+e eliminaria os quatro registos com `ActualYear` anterior a 1950 — nenhum deles o tem preenchido, e são
+precisamente o objeto da secção. Decisão #28.
+
+**Como justificaram os parâmetros?**
+DBSCAN: `min_samples` = 6 (2 × dimensão) e `eps` = 0,6, lido do joelho da curva da distância ao 6.º
+vizinho, que é plana até cerca do ponto 400 e sobe a pique a partir daí. k-means: k = 2, o máximo da
+silhueta (0,550 contra 0,465 em k = 3); o cotovelo da inércia é ambíguo entre 3 e 4 e a silhueta
+desempata. Evidência: `reports/figures/4.4.2_parametros.png`.
+
+**Porque é que o k-means nunca assinala as 43 músicas antigas?**
+Porque obriga cada ponto a pertencer a um centróide e mede a distância a esse centróide. As 43 estão
+juntas — distância média 0,88 dentro do grupo, mais compacto do que o próprio bloco principal (1,51) — e
+a 3,37 dele: atraem um centróide para junto de si e nenhuma fica longe do seu próprio centro. Assinala
+zero delas para todo o k de 2 a 6, enquanto assinala 9 a 14 dos 21 pontos isolados. O DBSCAN faz uma
+pergunta local (quantos vizinhos há dentro do raio) e dá-lhes etiqueta de cluster, não de ruído.
+
+**O que muda essa distinção na decisão de apagar?**
+Um ponto sozinho é uma anomalia individual, que se inspeciona um a um. Um grupo coerente de 43 é uma
+subpopulação: 10 % das linhas completas e todo o segmento anterior a 1977. Apagá-lo enviesaria tudo o que
+vem a seguir contra a música antiga. Logo o critério de apagar tem de assentar em isolamento, não em
+distância ao centro. O pior dos mundos seria o univariado: leva 12 das 43 pelas colunas de ano e deixa as
+outras 31, mutilando o grupo sem nunca o reconhecer como grupo.
+
+**Qual é o registo de 4.4.4, e quem o encontrou?**
+Count Basie, *My Kind of Girl*: `Duration` no percentil 87 e `Year` no percentil 4. Nenhum dos dois
+valores é extremo; os dois juntos não têm vizinhos. Encontrou-o o DBSCAN. Não o encontrou nenhum critério
+univariado, nenhuma regra de defeito de 4.3, e também não o k-means com k = 2 (só com k = 5, que é o k com
+a pior silhueta). São seis registos no total, todos música antiga com durações invulgares para a sua
+época. Evidência: `reports/figures/4.4.4_so_no_conjunto.png`.
+
+**Encontraram outliers e não apagaram nenhuma linha. Porquê?**
+Porque nenhum deles é impossível, e invulgar não é errado. As 26 durações extremas estão todas dentro de
+[30, 4800] s, os limites de domínio de 4.3, e os `Styles` explicam-nas uma a uma: Hardcore Rap e Hardcore
+Punk abaixo de 90 s (*Bacdafucup*, dos Onyx, 48 s, é a faixa de abertura do álbum), Electric Texas Blues e
+Disco acima de 400 s. Os erros de unidade já tinham sido convertidos em #24. Um critério condicional por
+género não serve de substituto: só salvaria 8 das 26, porque há 35 géneros e `Pop/Rock` sozinho é 31 % das
+observações. A proteção contra a influência dos extremos passa para o pipeline — padronização dentro do
+fold e k > 1 no kNN — em vez de sair do dataset. Decisão #29.
+
+**Qual é a diferença entre um erro e um outlier?**
+Um erro é um valor que não devia estar ali; um outlier é um valor invulgar. Cruzam-se, mas nenhum contém o
+outro, e os quatro casos existem todos em dev: *Summer Days* com `Duration` 367 000 (erro **e** outlier,
+a 6,3 desvios); *Long Tall Texan* com `Year` 1996 = `LowestYear` 1996 > `ActualYear` 1973 (erro que só uma
+regra entre duas colunas apanha — 28 dos 38 casos desta regra são invisíveis a todos os critérios);
+*Say I* com `Year` 2006 e `ActualYear` 1900 sem `LowestYear` (nenhuma regra compara estas duas colunas, e
+o par difere 106 anos quando 92 % dos pares diferem 0); e o Count Basie acima (outlier que não é erro).
+Evidência: `reports/tables/4.4.6_erro_vs_outlier.csv`.
+
+**O que fica de fora da vossa análise multivariada?**
+462 das 896 músicas (52 %) têm pelo menos um dos três valores em falta e são invisíveis a qualquer método
+multivariado — este é o limite da secção, não um detalhe. Entre elas estão duas das quatro músicas com
+`ActualYear` anterior a 1950 (Bruno Mars, David Bowie), que não têm `Duration` nem `Year`: a essas só um
+critério univariado ou uma regra lá chegam.
+
+---
+
 ## 5 — Distribuição de classes (notebook 06)
 
 **Qual é a distribuição e o rácio?**
@@ -326,3 +405,4 @@ maioritária o tipo de fold quase não importa. Evidência: `reports/tables/5_ba
 - [x] ~~O que fazer às 281 músicas Q3 sem áudio (4.2 / 4.5)~~ → não existem: cópia local incompleta (#22, 2026-10-24).
 - [ ] Letras trocadas? *Getting Closer* (McCartney) e *Getting Better* (Beatles) têm Jaccard 0,72 → 4.3.
 - [ ] **4.1:** validar com Gonçalo e Martim o grupo da CV (opção B, decisão #16) e a retirada do dev das versões de músicas de teste (#14).
+- [ ] **4.4:** validar com Emerson e Gonçalo que 4.4 não retira nenhuma linha (#29) — afeta o dataset de 4.6 — e o espaço multivariado sem `LowestYear` (#28).
