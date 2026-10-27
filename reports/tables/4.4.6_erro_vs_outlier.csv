@@ -1,0 +1,5 @@
+exemplo,Artist,Title,porquê
+1 · erro que também é outlier,bob dylan,Summer Days,"Duration 367000 s = milissegundos; 6.3 desvios da média, assinalado pelos três critérios; a regra `Duration > 4800 s` converte-o (#24)"
+"2 · nenhum univariado, uma regra entre duas colunas",The Beach Boys,Long Tall Texan,Year 1996 = LowestYear 1996 > ActualYear 1973; cada valor é banal (ActualYear no percentil 14%); 28 dos 38 casos desta regra são invisíveis a todos os critérios
+"3 · nenhuma regra, só a distribuição conjunta",Christina Milian,Say I,Year 2006 com ActualYear 1900 e sem LowestYear: nenhuma regra compara estas duas colunas e a do LowestYear não pode disparar; o par difere 106 anos quando 92 % dos pares diferem 0
+4 · outlier que não é erro,Count Basie,My Kind of Girl,"Duration 277 s (percentil 87%) e Year 1962 (percentil 4%): isolado só no conjunto (4.4.4), e plausível"
