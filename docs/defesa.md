@@ -344,7 +344,7 @@ a pior silhueta). São seis registos no total, todos música antiga com duraçõ
 **Encontraram outliers e não apagaram nenhuma linha. Porquê?**
 Porque nenhum deles é impossível, e invulgar não é errado. As 26 durações extremas estão todas dentro de
 [30, 4800] s, os limites de domínio de 4.3, e os `Styles` explicam-nas uma a uma: Hardcore Rap e Hardcore
-Punk abaixo de 90 s (*Bacdafucup*, dos Onyx, 48 s, é a faixa de abertura do álbum), Electric Texas Blues e
+Punk abaixo de 90 s (*Bacdafucup*, dos Onyx, 48 s), Electric Texas Blues e
 Disco acima de 400 s. Os erros de unidade já tinham sido convertidos em #24. Um critério condicional por
 género não serve de substituto: só salvaria 8 das 26, porque há 35 géneros e `Pop/Rock` sozinho é 31 % das
 observações. A proteção contra a influência dos extremos passa para o pipeline — padronização dentro do
