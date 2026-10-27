@@ -1,27 +1,27 @@
-coluna,tipo,macro F1,desvio,accuracy,params mais frequentes
-Moods,lista,0.8264860706397675,0.03654138737043366,0.8588782801897554,"{'knn__metric': 'euclidean', 'knn__n_neighbors': 3, 'knn__weights': 'distance'}"
-MoodsAll,lista,0.8089988981116697,0.038959531962203746,0.8599711763646191,"{'knn__metric': 'manhattan', 'knn__n_neighbors': 3, 'knn__weights': 'distance'}"
-Styles,lista,0.6287746363044523,0.0570891399969181,0.6849036209691948,"{'knn__metric': 'manhattan', 'knn__n_neighbors': 3, 'knn__weights': 'distance'}"
-Themes,lista,0.5908210020722409,0.03555707168642127,0.7068095838587642,"{'knn__metric': 'manhattan', 'knn__n_neighbors': 7, 'knn__weights': 'distance'}"
-Genres,lista,0.49879060683310705,0.04262136894092593,0.6006785564162613,"{'knn__metric': 'euclidean', 'knn__n_neighbors': 13, 'knn__weights': 'distance'}"
-Artist,texto,0.43597483151145544,0.03152717117180932,0.5470185552152765,"{'knn__metric': 'manhattan', 'knn__n_neighbors': 19, 'knn__weights': 'distance'}"
-Relevance,numérica,0.4031656664705271,0.017392595536032784,0.5262835525130608,"{'knn__metric': 'euclidean', 'knn__n_neighbors': 29, 'knn__weights': 'uniform'}"
-MoodsAllWeights,lista,0.3097992522848311,0.030295368728409794,0.48031585900438356,"{'knn__metric': 'euclidean', 'knn__n_neighbors': 23, 'knn__weights': 'distance'}"
-ThemeWeights,lista,0.2862353834353107,0.039453264045558295,0.4409655917852639,"{'knn__metric': 'euclidean', 'knn__n_neighbors': 9, 'knn__weights': 'distance'}"
-StyleWeights,lista,0.2806743613106851,0.03555855834730533,0.43541704197441905,"{'knn__metric': 'euclidean', 'knn__n_neighbors': 3, 'knn__weights': 'distance'}"
-LowestYear,data,0.2771370069771325,0.04395272348275515,0.3982825917252147,"{'knn__metric': 'euclidean', 'knn__n_neighbors': 5, 'knn__weights': 'distance'}"
-ActualYear,numérica,0.27210189215798436,0.04537726209449281,0.40371704797934305,"{'knn__metric': 'euclidean', 'knn__n_neighbors': 9, 'knn__weights': 'distance'}"
-AppearancesAlbumIDs,lista,0.2665422006212978,0.039232675340109525,0.4453011469404912,"{'knn__metric': 'euclidean', 'knn__n_neighbors': 7, 'knn__weights': 'distance'}"
-Year,data,0.2646086743548221,0.02347466779880599,0.39822254248483757,"{'knn__metric': 'euclidean', 'knn__n_neighbors': 1, 'knn__weights': 'uniform'}"
-AllMusic Id,identificador,0.2637763301684374,0.023687072913504272,0.40040833483456434,"{'knn__metric': 'euclidean', 'knn__n_neighbors': 7, 'knn__weights': 'uniform'}"
-GenreWeights,lista,0.2633541374039279,0.03549448997318725,0.3872095117996758,"{'knn__metric': 'euclidean', 'knn__n_neighbors': 1, 'knn__weights': 'uniform'}"
-Duration,numérica,0.25332346609529655,0.015135631730221054,0.367615444664625,"{'knn__metric': 'euclidean', 'knn__n_neighbors': 15, 'knn__weights': 'distance'}"
-Audio_Song,identificador,0.25278723629092587,0.013285504654763275,0.4015012310094278,"{'knn__metric': 'euclidean', 'knn__n_neighbors': 7, 'knn__weights': 'uniform'}"
-Lyric_Song,identificador,0.24597811849705628,0.018534041111051655,0.3960367501351108,"{'knn__metric': 'euclidean', 'knn__n_neighbors': 7, 'knn__weights': 'uniform'}"
-Title,texto,0.15798348407281423,0.014101125440436348,0.40369903320723,"{'knn__metric': 'euclidean', 'knn__n_neighbors': 3, 'knn__weights': 'distance'}"
-AllMusic Extraction Date,categórica,0.15434157777461002,0.016257788545337246,0.3730559058427911,"{'knn__metric': 'euclidean', 'knn__n_neighbors': 19, 'knn__weights': 'uniform'}"
-num_Genres,numérica,0.15063981399190504,0.0076611692379124526,0.3949738785804359,"{'knn__metric': 'euclidean', 'knn__n_neighbors': 27, 'knn__weights': 'distance'}"
-SampleURL,identificador,0.14930474230842092,0.01461371127144718,0.3884165015312556,"{'knn__metric': 'euclidean', 'knn__n_neighbors': 3, 'knn__weights': 'uniform'}"
-num_MoodsAll,numérica,0.14892386004453662,0.008437623900782534,0.3971596709301627,"{'knn__metric': 'euclidean', 'knn__n_neighbors': 19, 'knn__weights': 'uniform'}"
-Sample,numérica,0.14470643938098665,0.009148491313501542,0.3763466042154567,"{'knn__metric': 'euclidean', 'knn__n_neighbors': 17, 'knn__weights': 'uniform'}"
-AppearancesTrackIDs,lista,0.14013814605985733,0.003185557728668816,0.38950939770611903,"{'knn__metric': 'euclidean', 'knn__n_neighbors': 25, 'knn__weights': 'uniform'}"
+coluna,tipo,mede,teste,n,p,teste fiável,efeito,ε²,√η²,ρ valência,ρ arousal,V sem correção,U(Q|X),V máx,tags testadas,tags significativas,significativa
+MoodsAll,lista de tags,presença de cada tag,χ² por tag (Holm 1 %),894,,True,0.5948658492168281,,,,,,,0.7674502776142117,131.0,124.0,True
+Relevance,numérica,valor,Kruskal–Wallis,757,1.7881532418966974e-51,True,0.5595167273187984,0.3130589681495386,0.24944945242949856,0.5394258403101543,0.22294423870245572,,,,,,True
+Moods,lista de tags,presença de cada tag,χ² por tag (Holm 1 %),843,,True,0.5031393425881268,,,,,,,0.6078346793885485,117.0,107.0,True
+Artist,categórica,655 níveis,χ²,914,4.937913797048993e-16,False,0.4460896906441509,,,,,0.9563796117002322,0.9239420603478813,,,,False
+Themes,lista de tags,presença de cada tag,χ² por tag (Holm 1 %),768,,True,0.41111169965556515,,,,,,,0.6255582193299806,47.0,38.0,True
+AppearancesAlbumIDs,numérica,nº de álbuns,Kruskal–Wallis,807,1.6088191228983878e-14,True,0.28299272158335453,0.080084880469154,0.2321858583021814,0.21359699027375473,0.11581609098395715,,,,,,True
+Styles,lista de tags,presença de cada tag,χ² por tag (Holm 1 %),834,,True,0.2827162619952212,,,,,,,0.610254156675616,32.0,27.0,True
+Genres,lista de tags,presença de cada tag,χ² por tag (Holm 1 %),789,,True,0.26181032199402143,,,,,,,0.3252750171018493,10.0,10.0,True
+AppearancesTrackIDs,numérica,nº de edições,Kruskal–Wallis,807,3.3497219150280815e-11,True,0.24644913505774663,0.060737176170711435,0.2646340742521684,0.2248029656657947,0.12999609189496653,,,,,,True
+ActualYear,numérica,valor (em bruto),Kruskal–Wallis,703,0.000401865419751278,True,0.14741518774694526,0.021731237578467122,0.02759915263074299,-0.04875835716507581,0.03505459936167653,,,,,,True
+Year,numérica,ano,Kruskal–Wallis,799,0.0006879417730836381,True,0.13297245466953772,0.017681673700842265,0.16726030914435464,-0.047768788514212984,0.026624988203620307,,,,,,True
+LowestYear,numérica,ano,Kruskal–Wallis,599,0.004096186142528426,True,0.1313506615124152,0.01725299627974907,0.16615098462216682,-0.03671276145363804,-0.018782475652577037,,,,,,False
+ThemeWeights,numérica,peso médio,Kruskal–Wallis,768,0.0021500127142310725,True,0.1234410626154899,0.0152376959396413,0.12373666670532806,-0.10329642688039706,-0.0647553337627181,,,,,,False
+GenreWeights,numérica,peso médio,Kruskal–Wallis,893,0.0015488227208897384,True,0.11781117294379136,0.013879472470391915,0.14357017057876484,-0.05256179739795917,-0.0075444548836480245,,,,,,False
+Title,categórica,898 níveis,χ²,914,0.31854084615825207,False,0.10674402729610682,,,,,0.9969113316524665,0.9950198554759041,,,,False
+MoodsAllWeights,numérica,peso médio,Kruskal–Wallis,891,0.009242081079274976,True,0.0979802525454794,0.009600129888875921,0.11556956406791037,0.15540027437669374,0.12333222974125377,,,,,,False
+StyleWeights,numérica,peso médio,Kruskal–Wallis,834,0.012933941154973457,True,0.09686167451235088,0.009382183989336604,0.13630785497751338,0.12971547281993448,0.0961517182800381,,,,,,False
+AllMusic Id,numérica,parte numérica do ID,Kruskal–Wallis,910,0.22933274621584138,True,0.038107485115805396,0.00145218042185133,0.06313398192737286,0.051084914814359984,0.0862130350143008,,,,,,False
+Audio_Song,numérica,parte numérica do ID,Kruskal–Wallis,914,0.2782085557303908,True,0.03054911789514584,0.0009332486041715198,0.07256207235287095,0.05502132813337148,0.06879535580066157,,,,,,False
+Lyric_Song,numérica,parte numérica do ID,Kruskal–Wallis,914,0.2813521696857326,True,0.030052572178980358,0.0009031570945728243,0.07256204685043612,0.05498146099978147,0.06785917590054663,,,,,,False
+Sample,categórica,2 níveis,χ²,843,0.32227596501793737,False,0.023994996420071642,,,,,0.06432745464472818,0.002062200395928868,,,,False
+Duration,numérica,valor (em bruto),Kruskal–Wallis,730,0.8835372736193763,True,0.0,-0.003228864409740121,0.05912912547629221,-0.009487930471701338,-0.020745633575181457,,,,,,False
+AllMusic Extraction Date,categórica,2 níveis,χ²,914,0.7830013160278058,True,0.0,,,,,0.03430235453484421,0.00047634721202362095,,,,False
+SampleURL,categórica,838 níveis,χ²,838,0.4793746298374563,False,0.0,,,,,0.9999999999999999,1.0,,,,False
+num_Genres,numérica,valor,Kruskal–Wallis,10,,False,,,0.16666666666666666,,,,,,,,False
+num_MoodsAll,numérica,valor,Kruskal–Wallis,10,,False,,,0.025739933364546757,,,,,,,,False
