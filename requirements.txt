@@ -24,3 +24,6 @@ scikit-image
 # torch
 # transformers
 # sentence-transformers
+
+# Ler os slides das teóricas (references/Slides/*.pdf)
+pymupdf

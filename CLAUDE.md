@@ -69,6 +69,20 @@ mesma numeração.
 - Python 3.10+, pandas, scikit-learn ≥1.4, imbalanced-learn, librosa, matplotlib/seaborn.
   Nova dependência → acrescentar a `requirements.txt` no mesmo commit.
 
+## Material das teóricas (`references/`)
+
+- `references/Classnotes/*.ipynb` (notas) e `references/Slides/*.pdf` são o material do professor
+  das teóricas, atualizado pelo Emerson quando o professor publica mais. **Antes de escolher um
+  método, procurar aqui primeiro** e usar a mesma terminologia, medidas e funções; citar a secção
+  das notas no notebook (ex.: "notas, 2.3.3.3").
+- Indicação do professor (defesa de 2026-10-27): a EDA (ex.: 3.3) responde-se com estatística
+  simples — correlações e testes de hipóteses —, não com modelos. As medidas do cap. 2.3 estão em
+  `ecac.association`. Os modelos (kNN, `evaluate`) são para as experiências, da secção 7 em diante.
+- Não editar estes ficheiros: são cópias do material do professor (os outputs dos notebooks não vão
+  para o git, por causa do `nbstripout`). Os datasets dos exercícios (`Classnotes/data/`) também não.
+- Ler um PDF dos slides: `import pymupdf; doc = pymupdf.open(caminho)`, depois `page.get_text()`
+  em cada página.
+
 ## Como trabalhar connosco
 
 - **Explica antes de gerar.** A defesa é individual e multiplica a nota do projeto: quem

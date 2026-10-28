@@ -33,3 +33,6 @@ Thumbs.db
 
 # --- Instalação editável (pip install -e .) ---
 *.egg-info/
+
+# --- Datasets dos exercícios das teóricas: não são material de referência (≈ 26 MB) ---
+references/Classnotes/data/
