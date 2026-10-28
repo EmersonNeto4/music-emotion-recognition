@@ -86,37 +86,55 @@ Exatamente as músicas Q2/Q4 retiradas na subamostragem (`IMBALANCE.md`: 673 −
 ## Secção 3 — Notebook 02
 
 **Porque é que se retiraram as 18 linhas repetidas antes da secção 3?**
-São cópias exatas. Se ficassem, a mesma música podia cair no treino e no teste de um fold em 3.3 e
-fazer parecer preditivas colunas quase únicas (`Title`, IDs). A decisão formal sobre duplicados é
-de 4.1.
+São cópias exatas. Os testes da 3.3 supõem observações independentes (notas, 2.3.2.2); uma música
+contada duas vezes inflacionaria o χ² e o H sem trazer informação. A decisão formal sobre
+duplicados é de 4.1.
 
-**Porque é que a 3.3 usa um kNN por coluna e não Cramér's V ou informação mútua?**
-- Mesma métrica e mesmo classificador do resto do projeto → números comparáveis.
-- Uma medida preditiva não premeia colunas com valores únicos: um ID que só aparece numa música
-  não ajuda a prever outra. Com Cramér's V/IM, um ID único teria associação perfeita sem prever nada.
-- O vocabulário das tags é ajustado dentro de cada fold (regra 2).
+**Como mediram a 3.3? Não treinaram um modelo?** *(refeita em 2026-10-27, decisão #30)*
+Não: é exploração, com a estatística simples do cap. 2.3 das notas, nas 914 músicas de dev. Primeiro
+tínhamos usado um kNN por coluna; o professor disse na defesa que a 3.3 é para correlações e testes
+de hipóteses, e refizemo-la. Medida conforme o tipo (`ecac.association`):
+- numérica × quadrante: **Kruskal–Wallis** H e **ε²** (por ranks, porque os valores em bruto têm
+  sentinelas e escalas misturadas); mais o **Spearman ρ** com a valência e o arousal;
+- categórica × quadrante: **χ²** e **V de Cramér corrigido** (Bergsma);
+- listas de tags: um **χ² por tag** (presença × quadrante), tags em ≥ 20 músicas, **Holm a 1 %**.
 
-**De onde vêm as linhas de referência 0.14 e 0.25?**
-0.14 = macro F1 de responder sempre a classe maioritária. 0.25 = palpite ao acaso com as
-proporções das classes (o F1 esperado de cada classe é a sua proporção; a média das proporções de
-4 classes é 0.25).
+**Porquê o V corrigido?**
+Uma coluna com um valor por música (um ID) dá V = 1 e Theil's U = 1 sem correção — cada música é o
+seu nível. Com a correção de Bergsma dá 0. Foi isso que verificámos com o `Audio_Song` (notas, 2.3.3.3).
 
-**Como sabem que `Moods` prevê "bem demais"?**
-Sozinha dá macro F1 0.83 — tanto quanto o melhor resultado publicado (0.82) com áudio + letra e uma
-rede neuronal. Uma coluna de metadados não pode legitimamente fazer isso.
+**Porque é que não chega o p-value?**
+Com 914 músicas quase tudo é significativo (*"with a large enough sample every table is
+significant"*). Por isso "informativa" = significativa (Holm a 1 %) **e** efeito ≥ 0,1, o limiar de
+"fraca" das notas. Exemplo: os anos têm p < 0,01 mas efeito ≈ 0,14 — fraco.
 
-**Porque é que `Artist` prevê bem (0.44) e não é leakage?**
-Com CV estratificada, músicas do mesmo artista caem no treino e no teste, e um artista tende a ter
-músicas de um mesmo quadrante. É um efeito de grupo, não do alvo; a secção 8 mede-o.
+**Como sabem que `Moods`/`MoodsAll` estão "bem demais"?**
+124 das 131 tags de `MoodsAll` e 107 das 117 de `Moods` estão associadas ao quadrante, com V até
+0,77 (*Aggressive* → Q2) e as tags a cair no quadrante que o nome diz (*Sad* → Q3, *Calm/Peaceful* → Q4).
+Regra das notas (2.3.2): *"A variable that is far more associated with the target than everything
+else is, until proven otherwise, a leak."* E o mecanismo é conhecido: o rótulo foi calculado destas tags.
 
-**E a `Relevance` (0.40)?** *(hipótese — a validar)*
-Um score de pesquisa não devia prever emoção. As distribuições estão deslocadas por quadrante e
-25 dos 33 valores acima de 1.3 são Q1. Hipótese: as músicas foram procuradas por termos de emoção
-e o score depende do termo. Não é verificável sem `truth/` (6) ou `merge_original/` (13).
+**Porque é que `Artist` aparece forte (V corrigido 0,45) e não é leakage?**
+Com 655 artistas para 914 músicas todas as células esperadas ficam abaixo de 5: o χ² não é fiável e
+não declaramos significância. O que se vê é o efeito de grupo (um artista tende a ficar num quadrante),
+não o alvo; a secção 8 trata-o com a CV artist-disjoint.
+
+**E a `Relevance`?** *(hipótese — a validar)*
+É a numérica mais associada (√ε² = 0,56; a seguinte fica em 0,28) e tem **ρ = 0,54 com a valência**.
+Um score de pesquisa não devia medir emoção. Hipótese: as músicas foram procuradas por termos de
+emoção e o score depende do termo. Não é verificável sem `truth/` (6) ou `merge_original/` (13).
+
+**Apareceu alguma associação inesperada?**
+O nº de edições/álbuns (`Appearances*`, ≈ 0,26): as músicas de valência positiva aparecem em mais
+álbuns (mediana 4 em Q1 contra 1 em Q2). É popularidade e compilações, não o alvo; mas é informação de
+catálogo que uma música nova não tem (16.4), por isso não entra como feature.
 
 **O que mostra a 3.4?**
-6 das 7 colunas informativas (86 %) estavam na lista da 2.3, incluindo as duas "bem demais". A
-leitura apanhou todo o leakage verdadeiro e pecou por excesso (9 falsos alarmes) — o lado seguro.
+10 colunas informativas, 6 delas (60 %) na lista da 2.3 — e as **quatro associações fortes**
+(`MoodsAll`, `Relevance`, `Moods`, `Themes`) estavam todas lá. As 4 não listadas são associações
+legítimas (anos, popularidade) que a documentação não deixava adivinhar; a 2.3 procurava por onde o
+alvo podia entrar, não sinal. A leitura apanhou o leakage todo e pecou por excesso (9 listadas sem
+associação) — o lado seguro.
 
 **Quantas músicas de teste partilham artista com dev?**
 223 de 409 (54.5 %, com normalização simples). O teste não foi construído por artista; é este
@@ -400,7 +418,8 @@ maioritária o tipo de fold quase não importa. Evidência: `reports/tables/5_ba
 
 ## Por decidir / validar
 
-- [ ] Hipótese do mecanismo da `Relevance` (3.3).
+- [ ] Hipótese do mecanismo da `Relevance` (3.3): agora com ρ = 0,54 com a valência.
+- [ ] **4.2.3** (notebook 04) mostra o leakage da imputação por quadrante com um kNN só com a `Duration`. Depois da indicação do professor sobre a 3.3, decidir com o dono da 4.2 se fica assim (é uma demonstração, não EDA) ou se passa a estatística (ε² da `Duration` antes e depois da imputação).
 - [x] ~~Descartar `Themes`/`ThemeWeights` ou manter e verificar em 15.3~~ → descartar (2026-10-10).
 - [x] ~~O que fazer às 281 músicas Q3 sem áudio (4.2 / 4.5)~~ → não existem: cópia local incompleta (#22, 2026-10-24).
 - [ ] Letras trocadas? *Getting Closer* (McCartney) e *Getting Better* (Beatles) têm Jaccard 0,72 → 4.3.

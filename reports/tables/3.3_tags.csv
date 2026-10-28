@@ -1,0 +1,31 @@
+coluna,posição,tag,n,V,nível sobre-representado,significativa
+Moods,0,Hostile,42,0.6078346793885485,Q2,True
+Moods,1,Angry,44,0.606792754846866,Q2,True
+Moods,2,Sad,134,0.551910781604654,Q3,True
+Moods,3,Calm/Peaceful,33,0.5264769777228673,Q4,True
+Moods,4,Harsh,38,0.5243522166539978,Q2,True
+Moods,5,Gloomy,115,0.48192646852225585,Q3,True
+MoodsAll,0,Aggressive,106,0.7674502776142117,Q2,True
+MoodsAll,1,Melancholy,191,0.6090635704778734,Q3,True
+MoodsAll,2,Hostile,44,0.604972362141793,Q2,True
+MoodsAll,3,Reflective,241,0.5971042670435699,Q3,True
+MoodsAll,4,Angry,45,0.596611938574911,Q2,True
+MoodsAll,5,Volatile,60,0.5931197598587451,Q2,True
+Genres,0,International,34,0.3252750171018493,Q2,True
+Genres,1,Country,111,0.30049825700537447,Q4,True
+Genres,2,R&B,164,0.29682264767652966,Q1,True
+Genres,3,Electronic,112,0.2821597594027691,Q2,True
+Genres,4,Blues,79,0.27040880841185266,Q3,True
+Genres,5,Pop/Rock,433,0.25321183557619026,Q2,True
+Themes,0,Feeling Blue,184,0.6255582193299806,Q3,True
+Themes,1,Partying,131,0.49961289537763537,Q1,True
+Themes,2,Heartache,154,0.47793677991514877,Q3,True
+Themes,3,Revolutionary,25,0.42683047404539187,Q2,True
+Themes,4,Introspection,157,0.42456927631034824,Q3,True
+Themes,5,Reflection,138,0.39765412300078207,Q3,True
+Styles,0,Heavy Metal,62,0.610254156675616,Q2,True
+Styles,1,Hardcore Punk,23,0.4423790493248742,Q2,True
+Styles,2,Punk/New Wave,51,0.3693124877202085,Q2,True
+Styles,3,Club/Dance,111,0.30782797664926775,Q1,True
+Styles,4,Dance-Pop,61,0.3068287397040459,Q1,True
+Styles,5,Urban,55,0.2586037842863965,Q1,True
