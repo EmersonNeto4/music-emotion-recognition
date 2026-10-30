@@ -383,6 +383,16 @@ multivariado — este é o limite da secção, não um detalhe. Entre elas estã
 `ActualYear` anterior a 1950 (Bruno Mars, David Bowie), que não têm `Duration` nem `Year`: a essas só um
 critério univariado ou uma regra lá chegam.
 
+**As notas põem o Mahalanobis em primeiro lugar para várias variáveis. Porque não é ele o detetor?**
+Porque é ele, aqui, que falha. Calculámo-lo como contraste (notas, 4.3.2): o estimador clássico assinala
+7 músicas e **nenhum** dos seis registos de 4.4.4 — está mascarado, como as notas avisam que acontece
+quando a média e a covariância se estimam dos dados contaminados. O robusto (MCD) apanha 5 dos 6, mas
+arrasta consigo 33 das 43 músicas antigas de 4.4.3. A razão está nas próprias notas, em 4.3.4: o
+Mahalanobis supõe um único núcleo elíptico, e o score por centróide, ao contrário dele, aguenta uma
+região normal multimodal. O nosso dev é bimodal — música recente e música antiga — e o MCD trata a
+segunda moda como contaminação; o DBSCAN dá-lhe etiqueta de cluster. Decisão #33. Evidência:
+`reports/tables/4.4.4_mahalanobis.csv`.
+
 ---
 
 ## 4.5 — Media (notebook 05)
