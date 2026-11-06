@@ -262,6 +262,19 @@ informação: as 270 músicas em falta recebem um de quatro valores exatos e o k
 alvo, a dependência era do ano, e o ganho vem do valor imputado. A outra tentação, ler a duração do mp3,
 daria ~30 s a todas (são excertos). Evidência: `reports/tables/4.2.3_duration_imputacao.csv`.
 
+**O professor disse que a 3.3 devia ser estatística, não modelação. Porque é que o 4.2.3 usa um kNN?**
+A 3.3 mede associação (EDA); o 4.2.3 pergunta porque é que uma imputação é **errada**, e o erro só se vê
+inteiro no modelo do projeto. Por isso ficam as duas medidas. A estatística: sozinha, a `Duration` não tem
+associação com o quadrante (Kruskal–Wallis p ≈ 0,74, ε² ≈ 0), a mediana global mantém-na assim, e a
+mediana do quadrante **inventa** uma associação significativa (p ≈ 0,0002). O kNN: o macro F1 duplica.
+Decisão #34. Evidência: `reports/tables/4.2.3_duration_associacao.csv`.
+
+**Se o score duplica, porque é que o ε² é só 0,02?**
+Porque medem coisas diferentes. O Kruskal–Wallis vê as medianas dos grupos a deslocar-se, e os quatro
+valores imputados são parecidos (199–219 s). O kNN lê o valor **exato**: 270 músicas com um de quatro
+valores repetidos, um por quadrante, são para ele o rótulo escrito na coluna. O teste diz que a
+associação é falsa; o kNN diz quanto custa.
+
 **E o `Genres`? A falta também depende do quadrante.**
 Testámos: imputar pela moda do quadrante não inflaciona, porque a moda é `Pop/Rock` nos quatro. O perigo
 não é imputar "por classe", é o valor imputado diferir entre classes.
@@ -491,7 +504,7 @@ maioritária o tipo de fold quase não importa. Evidência: `reports/tables/5_ba
 ## Por decidir / validar
 
 - [ ] Hipótese do mecanismo da `Relevance` (3.3): agora com ρ = 0,54 com a valência.
-- [ ] **4.2.3** (notebook 04) mostra o leakage da imputação por quadrante com um kNN só com a `Duration`. Depois da indicação do professor sobre a 3.3, decidir com o dono da 4.2 se fica assim (é uma demonstração, não EDA) ou se passa a estatística (ε² da `Duration` antes e depois da imputação).
+- [x] ~~**4.2.3** (notebook 04) mostra o leakage da imputação por quadrante com um kNN só com a `Duration`. Depois da indicação do professor sobre a 3.3, decidir com o dono da 4.2 se fica assim (é uma demonstração, não EDA) ou se passa a estatística (ε² da `Duration` antes e depois da imputação).~~ → ficam as duas: a demonstração com o kNN e o ε² ao lado (#34, Gonçalo, 2026-11-06).
 - [x] ~~Descartar `Themes`/`ThemeWeights` ou manter e verificar em 15.3~~ → descartar (2026-10-10).
 - [x] ~~O que fazer às 281 músicas Q3 sem áudio (4.2 / 4.5)~~ → não existem: cópia local incompleta (#22, 2026-10-24).
 - [ ] Letras trocadas? *Getting Closer* (McCartney) e *Getting Better* (Beatles) têm Jaccard 0,72 → 4.3.
