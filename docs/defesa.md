@@ -457,11 +457,43 @@ uma propriedade da música. O Kruskal-Wallis (p = 0,0088) entra só como confirm
 
 ---
 
+## 4.6 — O dataset limpo (notebook 06)
+
+**O que é o dataset limpo?**
+As decisões de 4.1 a 4.5 aplicadas a dev e ao teste, em cinco passos: duplicados e grupos (4.1); sentinelas e
+erros (`fix_errors`, 4.2/4.3); as 8 colunas que ficam (#9); nenhuma linha retirada por 4.4/4.5 (#29); e a
+imputação (#19–#21). Ficam as mesmas 896 músicas de dev e 409 de teste que saíram de 4.1. Evidência:
+`ecac.data.load_cleaned_dataset`, `reports/tables/4.6.2_custo.csv`.
+
+**Como é que o teste é limpo "com as mesmas regras, ajustadas no resto"?**
+Os passos 1–4 são regras, não aprendem nada: aplicam-se igual às duas partições. Só o passo 5 aprende
+(medianas, mapa estilo → género), e é ajustado nas 896 músicas de dev; o teste recebe esses valores. Depois
+das regras, nenhuma regra de correção volta a disparar em nenhuma partição.
+
+**Imputam no dataset entregue e dentro do pipeline. Não é uma contradição?**
+Não: é a mesma regra a duas escalas. Em 4.6 o "resto" é dev, e o imputer só vê dev antes de limpar o teste.
+Dentro da CV, cada fold de validação faz de teste, e o imputer volta a ser ajustado só no treino desse fold.
+Por isso há dois ficheiros: o não imputado (`metadata_clean.csv`) para as experiências, com o imputer no
+pipeline; o imputado (`metadata_clean_imputed.csv`) é o entregável de 4.6.1. Usar o imputado numa CV deixaria
+as músicas de validação entrar nas medianas. Decisão #35.
+
+**O que custou cada decisão?**
+Só a 4.1 retira linhas (36 de dev, 7 de teste). A #9 é a que mais informação tira (19 das 27 colunas), mas é a
+que evita o leakage. Entre as que mexem em valores, a imputação é a maior: em dev, 479 datas preenchidas pela
+irmã, 213 pela mediana, 270 durações pela mediana e 94 géneros pelos `Styles`. O custo é o de qualquer
+imputação: valores iguais entre si que o kNN vê como músicas parecidas.
+
+**E a possível letra trocada (*Getting Closer* / *Getting Better*)?**
+Não se faz nada. A música de dev já saiu pela #14; corrigir a de teste obrigaria a decidir pelo conteúdo do
+teste. No máximo afeta as features de letra de uma música de teste. Decisão #36.
+
+---
+
 ## 5 — Distribuição de classes (notebook 06)
 
 **Qual é a distribuição e o rácio?**
 Em dev (896 músicas após 4.1): Q1 40 %, Q3 38 %, Q2 12 %, Q4 10 %; a maior tem 4,1 vezes a menor (4,16
-antes da limpeza: o desequilíbrio é do dataset, não dos duplicados). Provisório até 4.6. Evidência:
+antes da limpeza: o desequilíbrio é do dataset, não dos duplicados). Já sobre o dataset de 4.6, que não retira linhas além das de 4.1. Evidência:
 `reports/figures/5.1_classes.png`, `reports/tables/5.1_distribuicao.csv`.
 
 **Que métricas deixam de ser informativas?**
@@ -494,7 +526,7 @@ maioritária o tipo de fold quase não importa. Evidência: `reports/tables/5_ba
 - [ ] **4.2.3** (notebook 04) mostra o leakage da imputação por quadrante com um kNN só com a `Duration`. Depois da indicação do professor sobre a 3.3, decidir com o dono da 4.2 se fica assim (é uma demonstração, não EDA) ou se passa a estatística (ε² da `Duration` antes e depois da imputação).
 - [x] ~~Descartar `Themes`/`ThemeWeights` ou manter e verificar em 15.3~~ → descartar (2026-10-10).
 - [x] ~~O que fazer às 281 músicas Q3 sem áudio (4.2 / 4.5)~~ → não existem: cópia local incompleta (#22, 2026-10-24).
-- [ ] Letras trocadas? *Getting Closer* (McCartney) e *Getting Better* (Beatles) têm Jaccard 0,72 → 4.3.
-- [ ] **4.1:** validar com Gonçalo e Martim o grupo da CV (opção B, decisão #16) e a retirada do dev das versões de músicas de teste (#14).
-- [ ] **4.4:** validar com Emerson e Gonçalo que 4.4 não retira nenhuma linha (#29) — afeta o dataset de 4.6 — e o espaço multivariado sem `LowestYear` (#28).
-- [ ] **4.5:** validar a decisão #31 (acrescentar "mesma capa" ao grupo da CV) com o Emerson, que tem a secção 8, e abrir um PR `infra/` para a inversão com vírgula no `artist_key` (`The Heptones` / `Heptones, The`).
+- [x] ~~Letras trocadas? *Getting Closer* (McCartney) e *Getting Better* (Beatles) têm Jaccard 0,72 → 4.3.~~ → não se faz nada: a música de dev já saiu (#14) e corrigir obrigaria a decidir pelo conteúdo do teste; fica como limitação (#36, 2026-11-06).
+- [ ] **4.1:** validar com Gonçalo e Martim o grupo da CV (opção B, decisão #16) e a retirada do dev das versões de músicas de teste (#14). — **Gonçalo: validado (2026-11-06)**; falta o Martim.
+- [ ] **4.4:** validar com Emerson e Gonçalo que 4.4 não retira nenhuma linha (#29) — afeta o dataset de 4.6 — e o espaço multivariado sem `LowestYear` (#28). — **Gonçalo: #29 validada (2026-11-06)**; a #28 fica por ver.
+- [ ] **4.5:** validar a decisão #31 (acrescentar "mesma capa" ao grupo da CV) com o Emerson, que tem a secção 8, e abrir um PR `infra/` para a inversão com vírgula no `artist_key` (`The Heptones` / `Heptones, The`). — **Gonçalo: de acordo com a #31 (2026-11-06)**; falta o Emerson aplicar a #31 e a inversão com vírgula (o `group` sai do código do 4.1).
