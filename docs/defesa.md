@@ -386,8 +386,10 @@ critério univariado ou uma regra lá chegam.
 **As notas põem o Mahalanobis em primeiro lugar para várias variáveis. Porque não é ele o detetor?**
 Porque é ele, aqui, que falha. Calculámo-lo como contraste (notas, 4.3.2): o estimador clássico assinala
 7 músicas e **nenhum** dos seis registos de 4.4.4 — está mascarado, como as notas avisam que acontece
-quando a média e a covariância se estimam dos dados contaminados. O robusto (MCD) apanha 5 dos 6, mas
-arrasta consigo 33 das 43 músicas antigas de 4.4.3. A razão está nas próprias notas, em 4.3.4: o
+quando a média e a covariância se estimam dos dados contaminados. O robusto (MCD) depende muito do `support_fraction`, e
+nenhum valor consegue as duas coisas ao mesmo tempo: com 0,50 apanha 5 dos 6 e arrasta 32 das 43
+músicas antigas de 4.4.3; com 0,75, a referência que usamos, apanha 5 e arrasta 33; com 0,90 poupa
+as antigas (só 4) mas deixa de apanhar nenhum dos seis. A razão está nas próprias notas, em 4.3.4: o
 Mahalanobis supõe um único núcleo elíptico, e o score por centróide, ao contrário dele, aguenta uma
 região normal multimodal. O nosso dev é bimodal — música recente e música antiga — e o MCD trata a
 segunda moda como contaminação; o DBSCAN dá-lhe etiqueta de cluster. Decisão #33. Evidência:
@@ -443,11 +445,15 @@ exatamente isto por MD5 e a #17 e a #14 retiraram as cópias. Serve de verifica�
 trabalho de 4.1.
 
 **Porque é que a duração do excerto não pode ser feature?**
-É a única propriedade da media que depende do quadrante em dev (Kruskal-Wallis, p = 0,0088), mas a
-diferença entre quadrantes é de 0,07 s: 29,88 s em Q1 contra 29,95 s em Q4. Mede como o corpus foi
-cortado, não a música. É a mesma lógica da decisão #5, que proibiu features derivadas do caminho dos
-ficheiros, e um bom exemplo de significância sem relevância — com 896 observações, 0,07 s chega para
-p < 0,01. Decisão #32.
+Porque o efeito mede o corte do corpus, não a música: a diferença entre as médias dos quadrantes é de
+0,067 s (29,88 s em Q1 contra 29,95 s em Q4), 1,6 % da amplitude observada. É a mesma lógica da
+decisão #5, que proibiu as features derivadas do caminho dos ficheiros.
+
+E deixá-la entrar não seria inofensivo. O desvio-padrão da duração em dev é 0,408 s, por isso depois
+da padronização dentro do fold esses 0,067 s valem 0,16 desvios, e o kNN pesa-os tanto como pesa
+qualquer outra feature padronizada: um artefacto da construção do corpus ficaria com o mesmo voto que
+uma propriedade da música. O Kruskal-Wallis (p = 0,0088) entra só como confirmação de que a diferença
+é sistemática, e fica mesmo no limite de α = 0,01 — a decisão não assenta nele. Decisão #32.
 
 ---
 
