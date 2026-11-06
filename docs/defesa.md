@@ -383,6 +383,78 @@ multivariado — este é o limite da secção, não um detalhe. Entre elas estã
 `ActualYear` anterior a 1950 (Bruno Mars, David Bowie), que não têm `Duration` nem `Year`: a essas só um
 critério univariado ou uma regra lá chegam.
 
+**As notas põem o Mahalanobis em primeiro lugar para várias variáveis. Porque não é ele o detetor?**
+Porque é ele, aqui, que falha. Calculámo-lo como contraste (notas, 4.3.2): o estimador clássico assinala
+7 músicas e **nenhum** dos seis registos de 4.4.4 — está mascarado, como as notas avisam que acontece
+quando a média e a covariância se estimam dos dados contaminados. O robusto (MCD) depende muito do `support_fraction`, e
+nenhum valor consegue as duas coisas ao mesmo tempo: com 0,50 apanha 5 dos 6 e arrasta 32 das 43
+músicas antigas de 4.4.3; com 0,75, a referência que usamos, apanha 5 e arrasta 33; com 0,90 poupa
+as antigas (só 4) mas deixa de apanhar nenhum dos seis. A razão está nas próprias notas, em 4.3.4: o
+Mahalanobis supõe um único núcleo elíptico, e o score por centróide, ao contrário dele, aguenta uma
+região normal multimodal. O nosso dev é bimodal — música recente e música antiga — e o MCD trata a
+segunda moda como contaminação; o DBSCAN dá-lhe etiqueta de cluster. Decisão #33. Evidência:
+`reports/tables/4.4.4_mahalanobis.csv`.
+
+---
+
+## 4.5 — Media (notebook 05)
+
+**O que inspecionaram, e porquê nas 1323 e não só em dev?**
+As capas e os excertos de áudio, lidos dos próprios ficheiros: dimensões, modo de cor, peso, MD5;
+duração, taxa de amostragem, canais, MD5, e a energia do sinal descodificado. Contar e medir ficheiros
+não ajusta nada ao teste (é a decisão #4, da 2.2), e olhar só para dev esconderia as capas em falta do
+teste. As decisões, essas, saem de dev.
+
+**Faltam 109 capas. Isso ameaça a avaliação?**
+Não. A falta não depende do quadrante (χ² = 1,6, p = 0,65) e reparte-se entre 7,2 % em Q2 e 11,1 % em
+Q3. Verificámos em vez de assumir, porque na 2.2 uma falta aparentemente alinhada com uma classe era
+afinal uma cópia local incompleta (decisão #22).
+
+**Os excertos são todos de 30 segundos?**
+Quase: 26,27 a 30,48 s, mediana 30,06, com 22 fora da janela 29–31 s. Há ainda 2 ficheiros mono e três
+taxas de amostragem (32 kHz em 948 músicas, 22,05 kHz em 269, 44,1 kHz em 106). Nenhuma destas
+propriedades depende do quadrante — a taxa de amostragem dá χ² = 4,5, p = 0,61.
+
+**Como sabem que nenhum excerto está mudo?**
+Porque o cabeçalho não o diria: um mp3 pode declarar 30 s de silêncio. Descodificámos os 1323 e medimos
+energia e silêncio em janelas de 0,1 s. Nenhum tem rms zero e nenhum passa de 3,7 % de silêncio; a
+energia vai de 0,017 a 0,393. Já 493 têm pico a 1,0 ou acima — masterização comprimida, não defeito, mas
+a 10.1 tem de saber que as features de dinâmica saturam em mais de um terço do corpus.
+
+**As capas repetem-se. É uma fuga para o teste?**
+Há 79 imagens byte a byte iguais, em 179 músicas. 26 grupos atravessam dev/teste (32 músicas de dev,
+30 de teste) e em 22 deles todas têm o mesmo quadrante: com features da capa, essas 30 músicas de teste
+teriam no treino uma imagem idêntica com o mesmo rótulo. Mas verificámos com a chave de artista de 4.1.5
+e **nenhum** desses 26 grupos envolve artistas diferentes — é o mesmo artista dos dois lados, e a
+partilha de artista com o teste já era conhecida. A capa acrescenta intensidade, não natureza. Por isso
+propomos medir o efeito na 14, com e sem essas músicas, em vez de mexer na partição de teste.
+
+**E dentro de dev?**
+38 grupos, 86 músicas, 36 deles todos no mesmo quadrante. O grupo da CV da decisão #16 já junta 77 dos
+79 grupos, por serem do mesmo artista; a decisão #31 acrescenta "mesma capa" para fechar os dois que
+faltam.
+
+**Que dois são esses?**
+Uma compilação da Motown (Barbara McNair, The Contours, Marvin Gaye, todos Q3), e `The Heptones` /
+`Heptones, The` — o mesmo artista, que o `artist_key` não junta porque não trata a inversão com vírgula.
+A capa revelou uma falha da normalização de 4.1.5 por um caminho independente dos nomes.
+
+**E o áudio repetido?**
+2 ficheiros byte a byte iguais, em 4 músicas, antes do dedup — e **zero** depois. A decisão #11 procurou
+exatamente isto por MD5 e a #17 e a #14 retiraram as cópias. Serve de verificação independente ao
+trabalho de 4.1.
+
+**Porque é que a duração do excerto não pode ser feature?**
+Porque o efeito mede o corte do corpus, não a música: a diferença entre as médias dos quadrantes é de
+0,067 s (29,88 s em Q1 contra 29,95 s em Q4), 1,6 % da amplitude observada. É a mesma lógica da
+decisão #5, que proibiu as features derivadas do caminho dos ficheiros.
+
+E deixá-la entrar não seria inofensivo. O desvio-padrão da duração em dev é 0,408 s, por isso depois
+da padronização dentro do fold esses 0,067 s valem 0,16 desvios, e o kNN pesa-os tanto como pesa
+qualquer outra feature padronizada: um artefacto da construção do corpus ficaria com o mesmo voto que
+uma propriedade da música. O Kruskal-Wallis (p = 0,0088) entra só como confirmação de que a diferença
+é sistemática, e fica mesmo no limite de α = 0,01 — a decisão não assenta nele. Decisão #32.
+
 ---
 
 ## 5 — Distribuição de classes (notebook 06)
@@ -425,3 +497,4 @@ maioritária o tipo de fold quase não importa. Evidência: `reports/tables/5_ba
 - [ ] Letras trocadas? *Getting Closer* (McCartney) e *Getting Better* (Beatles) têm Jaccard 0,72 → 4.3.
 - [ ] **4.1:** validar com Gonçalo e Martim o grupo da CV (opção B, decisão #16) e a retirada do dev das versões de músicas de teste (#14).
 - [ ] **4.4:** validar com Emerson e Gonçalo que 4.4 não retira nenhuma linha (#29) — afeta o dataset de 4.6 — e o espaço multivariado sem `LowestYear` (#28).
+- [ ] **4.5:** validar a decisão #31 (acrescentar "mesma capa" ao grupo da CV) com o Emerson, que tem a secção 8, e abrir um PR `infra/` para a inversão com vírgula no `artist_key` (`The Heptones` / `Heptones, The`).
