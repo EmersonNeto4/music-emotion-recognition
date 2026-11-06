@@ -257,7 +257,7 @@ teste.
 
 **4.2.3 — Qual é a imputação tentadora e errada?**
 A `Duration` pela mediana de cada quadrante: parece respeitar o mecanismo (a falta "depende" do quadrante).
-Num kNN só com a `Duration`, faz o macro F1 passar de 0,25 (o acaso) para 0,50 sem a coluna ganhar
+Num kNN só com a `Duration`, faz o macro F1 passar de 0,25 (o acaso) para 0,53 sem a coluna ganhar
 informação: as 270 músicas em falta recebem um de quatro valores exatos e o kNN lê neles o rótulo. Usa o
 alvo, a dependência era do ano, e o ganho vem do valor imputado. A outra tentação, ler a duração do mp3,
 daria ~30 s a todas (são excertos). Evidência: `reports/tables/4.2.3_duration_imputacao.csv`.
@@ -452,6 +452,13 @@ Uma compilação da Motown (Barbara McNair, The Contours, Marvin Gaye, todos Q3)
 `Heptones, The` — o mesmo artista, que o `artist_key` não junta porque não trata a inversão com vírgula.
 A capa revelou uma falha da normalização de 4.1.5 por um caminho independente dos nomes.
 
+**E já está resolvido?**
+Sim, decisão #37. O `artist_key` passou a desfazer o `, The` no fim, e a regra apanhou mais dois artistas
+partidos que a capa não mostrava (`Cure, The` / `The Cure`, `Verve, The` / `The Verve`). As outras vírgulas
+são parte do nome (`Earth, Wind & Fire`, `Harry Connick, Jr.`) e ficam. O grupo da CV liga também as capas
+iguais, o que só junta a compilação da Motown. Em dev ficam 594 grupos (eram 599). Só o `group` muda:
+nenhuma linha, nenhum valor.
+
 **E o áudio repetido?**
 2 ficheiros byte a byte iguais, em 4 músicas, antes do dedup — e **zero** depois. A decisão #11 procurou
 exatamente isto por MD5 e a #17 e a #14 retiraram as cópias. Serve de verificação independente ao
@@ -511,9 +518,9 @@ antes da limpeza: o desequilíbrio é do dataset, não dos duplicados). Já sobr
 
 **Que métricas deixam de ser informativas?**
 A accuracy e o F1 ponderado, que pesam cada classe pelo tamanho: responder sempre Q1 dá accuracy 0,40, mais
-do que adivinhar com as proporções (0,32). O macro F1 e a accuracy equilibrada dão o mesmo peso às quatro
+do que adivinhar com as proporções (0,33). O macro F1 e a accuracy equilibrada dão o mesmo peso às quatro
 classes e põem esse classificador no fundo (0,14 e 0,25). Exemplo nosso: o kNN só com a `Duration` (4.2.3) tem
-accuracy 0,33, abaixo da maioritária, mas macro F1 0,25, acima dela.
+accuracy 0,34, abaixo da maioritária, mas macro F1 0,25, acima dela.
 
 **Quanto obtém o classificador maioritário?**
 Accuracy 0,40 e macro F1 0,14: F1 de Q1 ≈ 0,57 (precisão 0,40, recall 1), das outras 0; 0,57 / 4 ≈ 0,14. É o
@@ -542,4 +549,4 @@ maioritária o tipo de fold quase não importa. Evidência: `reports/tables/5_ba
 - [x] ~~Letras trocadas? *Getting Closer* (McCartney) e *Getting Better* (Beatles) têm Jaccard 0,72 → 4.3.~~ → não se faz nada: a música de dev já saiu (#14) e corrigir obrigaria a decidir pelo conteúdo do teste; fica como limitação (#36, 2026-11-06).
 - [ ] **4.1:** validar com Gonçalo e Martim o grupo da CV (opção B, decisão #16) e a retirada do dev das versões de músicas de teste (#14). — **Gonçalo: validado (2026-11-06)**; falta o Martim.
 - [ ] **4.4:** validar com Emerson e Gonçalo que 4.4 não retira nenhuma linha (#29) — afeta o dataset de 4.6 — e o espaço multivariado sem `LowestYear` (#28). — **Gonçalo: #29 validada (2026-11-06)**; a #28 fica por ver.
-- [ ] **4.5:** validar a decisão #31 (acrescentar "mesma capa" ao grupo da CV) com o Emerson, que tem a secção 8, e abrir um PR `infra/` para a inversão com vírgula no `artist_key` (`The Heptones` / `Heptones, The`). — **Gonçalo: de acordo com a #31 (2026-11-06)**; falta o Emerson aplicar a #31 e a inversão com vírgula (o `group` sai do código do 4.1).
+- [x] **4.5:** validar a decisão #31 (acrescentar "mesma capa" ao grupo da CV) com o Emerson, que tem a secção 8, e abrir um PR `infra/` para a inversão com vírgula no `artist_key` (`The Heptones` / `Heptones, The`). — **Gonçalo: de acordo com a #31 (2026-11-06)**; aplicadas pelo Gonçalo, com o acordo do Emerson (decisão #37, 2026-11-06).

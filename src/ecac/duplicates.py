@@ -18,7 +18,7 @@ import numpy as np
 import pandas as pd
 from scipy import sparse
 
-from .config import AUDIO, LYRICS
+from .config import AUDIO, COVERS, LYRICS
 
 # Limiares da regra "mesma canção" (ver `same_song`). Escolhidos olhando para a lista de
 # pares da letra, não calibrados com verdade: ver docs/decisoes.md.
@@ -66,8 +66,15 @@ def title_base(title: str) -> str:
 
 
 def artist_key(artist: str) -> str:
-    """Chave do artista: só diferenças de maiúsculas, acentos, pontuação e espaços."""
-    return normalize_text(artist)
+    """Chave do artista: só diferenças de maiúsculas, acentos, pontuação e espaços, e o artigo
+    invertido no fim ('Heptones, The' → 'the heptones'; decisão #37).
+
+    Só se desfaz a inversão de ', The': é a única que aparece no dataset (`Cure, The`,
+    `Heptones, The`, `Verve, The`). As outras vírgulas fazem parte do nome e ficam
+    (`Earth, Wind & Fire`, `Harry Connick, Jr.`, `10,000 Things`).
+    """
+    inverted = re.fullmatch(r"(.+?),\s*the", artist.strip(), flags=re.IGNORECASE)
+    return normalize_text(f"the {inverted.group(1)}" if inverted else artist)
 
 
 def merge_artist_keys(keys) -> dict:
@@ -102,6 +109,15 @@ def audio_md5(audio_ids) -> pd.Series:
         p = _find(AUDIO, a, "mp3")
         out[a] = hashlib.md5(p.read_bytes()).hexdigest() if p else np.nan
     return pd.Series(out, name="md5")
+
+
+def cover_md5(audio_ids) -> pd.Series:
+    """MD5 do jpg da capa de cada `Audio_Song`; NaN se a música não tem capa (4.5.1)."""
+    out = {}
+    for a in audio_ids:
+        p = _find(COVERS, a, "jpg")
+        out[a] = hashlib.md5(p.read_bytes()).hexdigest() if p else np.nan
+    return pd.Series(out, name="cover_md5")
 
 
 def lyric_shingles(text: str, n: int = 3) -> set:
@@ -191,9 +207,11 @@ def find_pairs(songs: pd.DataFrame) -> pd.DataFrame:
     return out
 
 
-def build_groups(songs: pd.DataFrame, pairs: pd.DataFrame) -> pd.Series:
+def build_groups(songs: pd.DataFrame, pairs: pd.DataFrame, covers: pd.Series = None) -> pd.Series:
     """Grupo de CV por canção ∪ artista (decisão B): componentes ligados por
-    (a) mesma chave de artista (com `merge_artist_keys`), (b) mesma gravação, (c) mesma canção.
+    (a) mesma chave de artista (com `merge_artist_keys`), (b) mesma gravação, (c) mesma canção,
+    (d) mesma capa (`covers`: MD5 por `Audio_Song`, de `cover_md5`; decisão #31). Sem `covers`,
+    só (a)–(c).
 
     Devolve uma Series `group` indexada por Audio_Song, com inteiros 0..G-1 por ordem de
     aparição (determinístico).
@@ -219,6 +237,11 @@ def build_groups(songs: pd.DataFrame, pairs: pd.DataFrame) -> pd.Series:
         union(first.setdefault(k, a), a)
     for r in pairs[pairs.kind.isin(["same_recording", "same_song"])].itertuples():
         union(r.Audio_Song_a, r.Audio_Song_b)
+    if covers is not None:
+        same = covers.reindex(ids).dropna()
+        for _, members in same.groupby(same).groups.items():   # NaN (sem capa) fica fora
+            for a in members[1:]:
+                union(members[0], a)
 
     roots = [find(i) for i in ids]
     code = {r: n for n, r in enumerate(dict.fromkeys(roots))}
@@ -264,7 +287,7 @@ def drop_plan(songs: pd.DataFrame, pairs: pd.DataFrame) -> pd.DataFrame:
 def deduplicate(meta: pd.DataFrame, test_ids) -> dict:
     """Aplica 4.1 ao `metadata.csv` completo (dev + teste) e devolve um dicionário:
 
-    - `clean`: músicas que ficam, as colunas originais + `group` (grupo da CV, opção B);
+    - `clean`: músicas que ficam, as colunas originais + `group` (grupo da CV, opção B + capa, #31);
     - `exact`: linhas repetidas retiradas (nível 1);
     - `pairs`: todos os pares candidatos com as evidências;
     - `plan`: linhas retiradas por gémeo/gravação (níveis 2 e fronteira do teste).
@@ -277,6 +300,7 @@ def deduplicate(meta: pd.DataFrame, test_ids) -> dict:
     pairs = find_pairs(uniq)
     plan = drop_plan(uniq, pairs)
     kept = uniq[~uniq.Audio_Song.isin(plan.Audio_Song)].reset_index(drop=True)
-    group = build_groups(kept, pairs[pairs.Audio_Song_a.isin(kept.Audio_Song) & pairs.Audio_Song_b.isin(kept.Audio_Song)])
+    group = build_groups(kept, pairs[pairs.Audio_Song_a.isin(kept.Audio_Song) & pairs.Audio_Song_b.isin(kept.Audio_Song)],
+                         covers=cover_md5(kept.Audio_Song))
     clean = kept.drop(columns="part").assign(group=kept.Audio_Song.map(group).to_numpy())
     return dict(clean=clean, exact=exact, pairs=pairs, plan=plan)
