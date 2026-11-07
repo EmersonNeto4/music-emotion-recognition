@@ -67,6 +67,9 @@ mesma numeração.
   - ao dar instruções de terminal, dar a versão Windows (PowerShell) e macOS quando diferem.
 - Resultados intermédios (dataset limpo, matrizes de features) → `artifacts/` (não versionado).
   Figuras finais → `reports/figures/`, tabelas → `reports/tables/`.
+- **Relatório:** à parte, em LaTeX, em `report/` (ver `report/README.md`): uma secção por ficheiro,
+  um dono por ficheiro, **no máximo 12 páginas**. Tabelas entram por `\tabela{nome}`, geradas dos CSV
+  de `reports/tables/` por `report/tabelas.py`; nunca copiar números à mão.
 - `data/` nunca vai para o git (CC BY-NC, GB de áudio).
 - Python 3.10+, pandas, scikit-learn ≥1.4, imbalanced-learn, librosa, matplotlib/seaborn.
   Nova dependência → acrescentar a `requirements.txt` no mesmo commit.

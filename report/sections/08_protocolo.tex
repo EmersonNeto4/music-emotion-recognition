@@ -1,0 +1,34 @@
+% Secção 8 do enunciado. Dono: Emerson. Orçamento: ~0.4 página(s) (total ≤ 12).
+% Cada resposta fica sob o número da sua pergunta (\q{N.N}). Uma figura ou tabela não é
+% resposta sem a frase que a lê. Números só de tabelas geradas pelo código (\input{...}).
+% Rascunho condensado das leituras do notebook 08 (aceites a 2026-11-07); evidência no notebook.
+\section{Protocolo de validação}\label{sec:8}
+
+\begin{table}[ht]\centering\small
+\tabela{8.1_protocolos}
+\caption{Experiência 1: a mesma condição (tabela~\ref{tab:7.2}) com duas divisões. Artist-disjoint: grupo =
+artista $\cup$ gravação $\cup$ canção $\cup$ capa (600 grupos), também na escolha interna de $k$.}
+\label{tab:8.1}
+\end{table}
+
+% 8.1 — Report both estimates and the gap.
+\q{8.1} A diferença é de +0,018 em macro F1 e +0,006 em accuracy (tabela~\ref{tab:8.1}), no sentido
+esperado, mas menor do que o desvio entre folds da artist-disjoint: duração e ano reconhecem mal o
+artista. Deve crescer com features que o reconhecem (o timbre, as 79 capas repetidas byte a byte),
+o que a secção~\ref{sec:12} verifica.
+
+% 8.2 — The two estimates answer two different questions. Which question does each answer?
+\q{8.2} A estratificada estima o desempenho numa música nova de um catálogo cujos artistas o modelo já
+conhece em parte (46\,\% das músicas de validação têm o artista no treino); a artist-disjoint, numa
+música de um artista que nunca viu (0\,\%).
+
+% 8.3 — The test partition was not built by artist. Given 3.5, which of the two estimates should it reproduce, and why?
+\q{8.3} A estratificada: o teste foi sorteado sem olhar ao artista, e 49--55\,\% das suas músicas têm o
+artista em dev (3.5), perto dos 46\,\% da CV estratificada. Um score de teste acima da estimativa
+artist-disjoint é, por isso, o esperado, e não sorte nem sobreajuste.
+
+% 8.4 — Which of the two questions will the application of 16 face? Which protocol is used for the rest of the project? Justify.
+\q{8.4} A aplicação da secção~\ref{sec:16} recebe músicas que ainda não estão em nenhum catálogo (16.4),
+possivelmente de artistas novos: é a pergunta da artist-disjoint, que passa a ser o protocolo do projeto
+(decisão \#47). Não premeia representações que reconhecem o artista, o que tornaria injusta a comparação
+da secção~\ref{sec:12}; custa um score mais baixo e mais instável.
