@@ -724,6 +724,48 @@ ajustado só no treino de cada fold pelo `evaluate`. A associação com o alvo f
 
 ---
 
+## 10 — Capas (10c) (notebook 10c)
+
+**Que features extraíram das capas, e porquê estas?**
+27, em 3 dos 4 grupos de Machajdik & Hanbury (ref. [7]): cor (8: brilho, saturação, colorido, % escuro,
+% cinzento, % quente), textura (15: 5 da GLCM e as 10 classes do LBP uniforme) e composição (4: densidade de
+arestas, destaque do centro, assimetria). Descritores das notas, 6.4, e da Lecture 8. Evidência:
+`reports/tables/10.1_capas_features.csv`, `ecac.covers.FEATURES`.
+
+**Porque não o grupo "conteúdo" (caras, texto)?**
+Exige um detetor (dependência e custo novos), e é o que a representação aprendida da 10.2 capta. O enunciado
+pede 3 dos 4 grupos.
+
+**As capas têm tamanhos diferentes. Como trataram isso?**
+Lado menor a 256 px, proporção mantida (#49). A escala muda a textura: a mesma capa a 512 e a 256 px difere
+0,41 desvios-padrão na textura e 0,02 na cor. Reduzir não deixa artefacto (1200 → 256 igual a 1200 → 600 → 256:
+0,03 desvios), mas ampliar sim (1,24 desvios na textura), por isso nas 6 capas de dev com menos de 256 px a
+textura fica em falta e a mediana do fold preenche-a, como o áudio nunca é reamostrado para cima (#48). Cortar
+ou esticar só pesa nas 36 capas claramente não quadradas, e pouco (≤ 0,17 desvios). Evidência:
+`10.1_capas_escala.csv`, `10.1_capas_caminho.csv`, `10.1_capas_forma.csv`.
+
+**Os dados apoiam o eixo esperado?**
+Quase nunca. Só 2 de 27 ficam associadas a um eixo (correlação parcial, Holm a 1 %, |ρ| ≥ 0,1; o método da #41):
+`brightness_mean` com a valência (0,13), como esperado, e `glcm_correlation` com a valência (0,13), que não
+esperávamos. Nenhuma das 11 de arousal. O maior ε² contra o quadrante é 0,040, contra 0,28 nas letras.
+Evidência: `10.1_capas_associacao.csv`.
+
+**Porque é que as capas dizem tão pouco?**
+Duas razões plausíveis, a verificar na 12: a capa é do álbum, não da música (79 imagens repetidas em várias
+músicas); e cor e textura não veem o que a capa mostra, que é o que um modelo pré-treinado capta (notas, 6.5).
+
+**O que separam, então?**
+Q2 dos outros três: capas mais escuras (mediana de brilho 0,41 contra 0,53–0,56) e com mais arestas (0,15
+contra 0,11–0,12). Daí o sinal aparecer "na valência" sem separar Q3 de Q1. Hipótese para a 15: é o estilo
+visual do género (metal, punk), e as capas repetem em parte as tags. Evidência:
+`reports/figures/10.1_capas_por_quadrante.png`.
+
+**Redundância?**
+13 pares com |ρ| ≥ 0,8: textura e detalhe (`glcm_homogeneity`–`edge_density` −0,93), as classes do LBP (somam 1)
+e brilho–escuridão. Trabalho para a 11.
+
+---
+
 ## Visão geral: as quatro fontes e as fases
 
 - **Metadata:** as colunas já existem → perceber, limpar, escolher quais ficam (secções 2–4).

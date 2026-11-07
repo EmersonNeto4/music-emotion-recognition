@@ -1,0 +1,7 @@
+modo,grupo,|diferença| média (desvios),feature mais afetada,|diferença| dessa feature
+cortar,cor,0.08190493021151882,brightness_sd,0.14859851593143075
+cortar,textura,0.09200918287391173,glcm_correlation,0.17187347362304423
+cortar,composição,0.12373263926792892,centre_saturation,0.1347061946439914
+esticar,cor,0.004923549260541522,brightness_sd,0.014532116459173731
+esticar,textura,0.06322546276573314,glcm_correlation,0.1287761957863497
+esticar,composição,0.03103916046960161,edge_density,0.1045928677237517

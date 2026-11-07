@@ -1,0 +1,28 @@
+feature,grupo,o que mede,como,eixo esperado
+brightness_mean,cor,brilho,"média de V (HSV), em [0, 1]",valência
+brightness_sd,cor,contraste de luz,desvio-padrão de V,arousal
+saturation_mean,cor,saturação,média de S (HSV),arousal
+saturation_sd,cor,variação da saturação,desvio-padrão de S,nenhum
+colourfulness,cor,colorido,"Hasler & Süsstrunk (2003): √(σ²rg+σ²yb) + 0,3·√(μ²rg+μ²yb), rg = R−G, yb = (R+G)/2 − B, em [0, 255]",arousal
+dark_share,cor,escuridão,proporção de pixels com V < 0.2,valência
+grey_share,cor,ausência de cor,proporção de pixels com S < 0.1 (capas a preto e branco),arousal
+warm_share,cor,cores quentes,"proporção de pixels vivos (S, V ≥ 0.2) com matiz < 60° ou ≥ 330°",arousal
+glcm_contrast,textura,contraste local,"GLCM em cinzento, 32 níveis, d = 1, média dos 4 ângulos: Σ(a−b)²P",arousal
+glcm_homogeneity,textura,homogeneidade,GLCM (idem): Σ P/(1+(a−b)²),arousal
+glcm_energy,textura,ordem / repetição,GLCM (idem): √Σ P²,arousal
+glcm_correlation,textura,estrutura linear,GLCM (idem): correlação entre níveis de pixels vizinhos,nenhum
+glcm_entropy,textura,imprevisibilidade,GLCM (idem): −Σ P log P,arousal
+lbp_0,textura,padrões locais,"histograma normalizado do LBP uniforme (P = 8, R = 1), classe 0 de 10: arestas, cantos e zonas planas",nenhum
+lbp_1,textura,padrões locais,"histograma normalizado do LBP uniforme (P = 8, R = 1), classe 1 de 10: arestas, cantos e zonas planas",nenhum
+lbp_2,textura,padrões locais,"histograma normalizado do LBP uniforme (P = 8, R = 1), classe 2 de 10: arestas, cantos e zonas planas",nenhum
+lbp_3,textura,padrões locais,"histograma normalizado do LBP uniforme (P = 8, R = 1), classe 3 de 10: arestas, cantos e zonas planas",nenhum
+lbp_4,textura,padrões locais,"histograma normalizado do LBP uniforme (P = 8, R = 1), classe 4 de 10: arestas, cantos e zonas planas",nenhum
+lbp_5,textura,padrões locais,"histograma normalizado do LBP uniforme (P = 8, R = 1), classe 5 de 10: arestas, cantos e zonas planas",nenhum
+lbp_6,textura,padrões locais,"histograma normalizado do LBP uniforme (P = 8, R = 1), classe 6 de 10: arestas, cantos e zonas planas",nenhum
+lbp_7,textura,padrões locais,"histograma normalizado do LBP uniforme (P = 8, R = 1), classe 7 de 10: arestas, cantos e zonas planas",nenhum
+lbp_8,textura,padrões locais,"histograma normalizado do LBP uniforme (P = 8, R = 1), classe 8 de 10: arestas, cantos e zonas planas",nenhum
+lbp_9,textura,padrões locais,"histograma normalizado do LBP uniforme (P = 8, R = 1), classe 9 de 10: padrões não uniformes",nenhum
+edge_density,composição,quantidade de detalhe,"proporção de pixels de aresta (Canny, σ = 1, em cinzento)",arousal
+centre_brightness,composição,destaque do centro (luz),média de V no terço central − média de V no resto,nenhum
+centre_saturation,composição,destaque do centro (cor),média de S no terço central − média de S no resto,nenhum
+asymmetry,composição,assimetria esquerda–direita,média de |cinzento − cinzento espelhado na horizontal|,arousal
