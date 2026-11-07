@@ -1,0 +1,13 @@
+método,células,n,EAM (anos),mediana |erro|,viés,exato,±1 ano
+mediana global,todas,211,9.8,7.0,4.4,0.02,0.11
+mediana global,B2 (o truth apagou),150,10.1,7.0,4.3,0.02,0.11
+mediana global,C3/C4/C6 (as regras de 4.3 apagaram),61,9.3,6.0,4.8,0.03,0.13
+regra das irmãs + mediana,todas,211,0.9,0.0,0.5,0.94,0.94
+regra das irmãs + mediana,B2 (o truth apagou),150,0.9,0.0,0.4,0.93,0.93
+regra das irmãs + mediana,C3/C4/C6 (as regras de 4.3 apagaram),61,0.9,0.0,0.9,0.97,0.97
+mediana do quadrante (usa o alvo),todas,211,9.7,7.0,3.8,0.05,0.13
+mediana do quadrante (usa o alvo),B2 (o truth apagou),150,10.1,7.0,3.6,0.05,0.12
+mediana do quadrante (usa o alvo),C3/C4/C6 (as regras de 4.3 apagaram),61,8.7,5.0,4.4,0.05,0.15
+KNNImputer (k = 5),todas,211,2.3,0.2,0.1,0.66,0.7
+KNNImputer (k = 5),B2 (o truth apagou),150,2.5,0.2,0.0,0.64,0.68
+KNNImputer (k = 5),C3/C4/C6 (as regras de 4.3 apagaram),61,1.9,0.2,0.3,0.7,0.75

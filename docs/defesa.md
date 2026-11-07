@@ -529,6 +529,81 @@ maioritária o tipo de fold quase não importa. Evidência: `reports/tables/5_ba
 
 ---
 
+## 6 — Avaliação da limpeza (notebook 07)
+
+**Quando abriram o `truth/`, e o que fizeram com ele?**
+A 2026-11-07, depois de todas as decisões de limpeza (#1–#37) estarem tomadas, e só no notebook 07 (regra 5).
+O `truth/` mede, não decide: nada do que lá se encontrou mudou as regras de 2–5. Uma falha encontrada fica
+registada (#38). Avaliámos só dev; as 336 células danificadas do teste ficaram por olhar (regra 1).
+
+**Como avaliaram os detetores (6.1)?**
+Como classificadores de células: assinalado e no `truth/` = encontrado; no `truth/` e não assinalado =
+falhado; assinalado e fora do `truth/` = nunca danificado. Esta última contagem não é um falso positivo
+automático: o dataset publicado tem defeitos próprios, que o `truth/` não regista. Evidência:
+`reports/tables/6.1_familias.csv`, `6.1_detetores.csv`, `reports/figures/6.1_recall_familia.png`.
+
+**O que funcionou?**
+As regras de domínio de 4.3: encontram todos os C1, C2, C4, C6 e C7 (137 células) sem nenhum alarme falso,
+e as reparações de unidade devolvem o valor original em 64 de 64. Os duplicados exatos (A1) são 18 de 18. A
+chave de 4.1 junta a grafia danificada com a original em 81 de 81 artistas (sem a #37 seriam 77) e em 64 de 65
+títulos.
+
+**O que falhou?**
+Três coisas. `ActualYear = 1900` é uma sentinela que a nossa lista não tem: 6 das 9 foram apanhadas por acaso
+pela regra do par, 3 ficam no dataset limpo (#38). Um apóstrofo curvo (`I’ve`) que o `normalize_text` apaga em
+vez de normalizar. E os outliers H1, H2 e H4: dois estão na `Relevance`, que descartámos (#9), e o terceiro é
+um `LowestYear` deslocado 5 anos, que não se destaca em nenhuma coluna.
+
+**Porque não corrigiram o 1900?**
+Porque a correção viria do `truth/`, e o `truth/` é o instrumento que mede a limpeza: se o usássemos para a
+afinar, deixava de a poder medir. Custa 3 células de 896. Se o grupo quiser corrigir, é uma decisão nova,
+declarada como tomada com o `truth/`.
+
+**Para que serve a curva precisão–recall?**
+Para mostrar porque é que o ponto de operação é a regra e não um limiar estatístico. Na `Duration` a regra
+fica em precisão 1 e recall 1; o melhor critério de 4.4 (Tukey) também chega ao recall 1, mas a 0,88 de
+precisão; o z-score só vê metade (os milissegundos inflacionam o desvio). No `ActualYear`, nenhum critério
+univariado passa de recall 0,30, porque um C6 é "banal sozinho, o par é que é impossível". Evidência:
+`reports/figures/6.1_precisao_recall.png`.
+
+**Como escolheram os dez registos de 6.2?**
+Ao acaso (`SEED`), estratificados pelos detetores de erro (4.3, DBSCAN, univariado), na proporção de cada
+população. Nenhum é erro: cinco extremos legítimos (durações longas em estilos de faixas longas) e cinco
+de subpopulações reais (sobretudo a música antiga do grupo de 4.4.3). Apoia a #29: apagar o que o 4.4
+assinala apagaria música verdadeira. Evidência: `reports/tables/6.2_dez_registos.csv`.
+
+**E o `Sample = 0`, que a regra de 4.3 assinalava?**
+Era a regra que estava mal formulada, não o dado. O dicionário diz "amostra disponível na recolha", e as 5
+músicas com `Sample = 0` têm todas o `SampleURL` vazio: a coluna é coerente. Custo nulo, porque estava
+descartada (#9).
+
+**Que imputação ganhou em 6.3?**
+A nossa (regra das irmãs + mediana): erro médio de 0,9 anos e 94 % exatos no `ActualYear`, contra 9,8 anos
+da mediana global e 2,3 do `KNNImputer`. Acerta todas as 198 células com uma data irmã; o erro vem das 13
+sem nenhuma data. Nos 61 valores errados que o 4.3 apagou, recupera o ano real em 97 %. A mediana do
+quadrante, além de proibida, não estima melhor (9,7). Evidência: `reports/tables/6.3_imputacao_actualyear.csv`.
+
+**O diagnóstico dos mecanismos de falta (4.2.1) estava certo?**
+Em parte. `Relevance` MCAR: certo. `Genres`: a dependência do quadrante estava certa, o nome não (MAR sobre o
+alvo, não MNAR). `ActualYear`: falhámos, e era evitável. A falta depende do número de músicas do artista
+(p = 3e-5), uma coluna que tínhamos mas que não testámos. `Duration`: o "MAR (ano)" descreve a falta natural.
+A injetada é MNAR (as apagadas eram mais longas, 257 s contra 205 s), e isso não se pode ver nos dados
+observados. Custo medido: a mediana subestima essas durações em 79 s em média. Evidência:
+`reports/tables/6.4_mecanismos.csv`.
+
+**O que se conclui para as colunas sem verdade (6.4)?**
+A precisão de uma regra é uma propriedade da lógica, por isso transfere-se; o recall só vale para os
+padrões que alguém pensou procurar (o 1900 passou). Um valor assinalado pelo 4.4 não é evidência de erro. A
+regra das irmãs transfere-se para qualquer data com irmã, mas a mediana não: é boa numa coluna MCAR e enviesada
+numa MNAR, e sem verdade não se sabe qual das duas é. E "não depende de nada do que testámos" não é o mesmo que
+MCAR.
+
+**Com que confiança?**
+Pouca nos casos pequenos: 11 de 11 (C4) só garante, a 95 %, um recall acima de 0,74 (Wilson). Os H têm uma
+célula cada: são exemplos, não taxas. Evidência: `reports/tables/6.4_recall_intervalos.csv`.
+
+---
+
 ## 10 — Letras (10b) e tags (10.5) (notebook 10b)
 
 **Que features das letras extraíram, e porquê estas?**
