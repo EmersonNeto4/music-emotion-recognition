@@ -16,8 +16,10 @@ O classificador é **fixo: kNN**. O objeto de estudo é tudo o que vem antes del
 representações, seleção/transformação, balanceamento). Cada decisão é uma hipótese, testada
 correndo o mesmo kNN com uma única coisa mudada. **A nota vem do raciocínio, não da accuracy.**
 
-O enunciado está organizado em secções numeradas (1–17) com perguntas numeradas (ex.: 4.2.3).
-O mapa notebook ↔ secção ↔ dono está em `notebooks/README.md`. Os issues do GitHub seguem a
+O enunciado está em `references/project_brief.pdf` (13 páginas, em inglês) e é a fonte de verdade
+sobre o que cada pergunta pede: **antes de começar uma secção, ler a secção no enunciado**, citar
+a frase quando uma decisão depender da sua interpretação, e não trabalhar a partir de resumos.
+Está organizado em secções numeradas (1–17) com perguntas numeradas (ex.: 4.2.3). O mapa notebook ↔ secção ↔ dono está em `notebooks/README.md`. Os issues do GitHub seguem a
 mesma numeração.
 
 ## Regras invioláveis (violar qualquer uma anula a secção na avaliação)
@@ -80,8 +82,10 @@ mesma numeração.
   `ecac.association`. Os modelos (kNN, `evaluate`) são para as experiências, da secção 7 em diante.
 - Não editar estes ficheiros: são cópias do material do professor (os outputs dos notebooks não vão
   para o git, por causa do `nbstripout`). Os datasets dos exercícios (`Classnotes/data/`) também não.
-- Ler um PDF dos slides: `import pymupdf; doc = pymupdf.open(caminho)`, depois `page.get_text()`
-  em cada página.
+- `references/project_brief.pdf` é o enunciado do projeto (não é material das teóricas, mas vive
+  aqui pela mesma razão: é uma cópia que não se edita).
+- Ler um PDF (slides ou enunciado): `import pymupdf; doc = pymupdf.open(caminho)`, depois
+  `page.get_text()` em cada página.
 
 ## Como trabalhar connosco
 
