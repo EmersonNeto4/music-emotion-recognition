@@ -1,0 +1,9 @@
+coluna,detetor,positivos,assinala,precisão,recall
+Duration,z-score > 3.0,64,32,1.0,0.5
+Duration,z mod. (MAD) > 3.5,64,48,0.958,0.719
+Duration,Tukey > 1.5,64,73,0.877,1.0
+Duration,regra de 4.3,64,64,1.0,1.0
+ActualYear,z-score > 3.0,53,10,1.0,0.189
+ActualYear,z mod. (MAD) > 3.5,53,14,0.786,0.208
+ActualYear,Tukey > 1.5,53,16,1.0,0.302
+ActualYear,regra de 4.3,53,49,1.0,0.925

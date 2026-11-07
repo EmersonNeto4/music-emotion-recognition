@@ -1,0 +1,18 @@
+família,defeito,em dev,encontradas,falhadas,recall,por
+A1,linha duplicada,18,18,0,1.0,4.1.1 duplicado exato: 18
+A2,grafia do artista,81,15,66,0.185,4.3 regras: 15
+A3,título alterado,65,16,49,0.246,4.3 regras: 16
+B1,Duration apagada (MNAR),124,124,0,1.0,4.2 em falta: 124
+B2,ActualYear apagado (MAR: nº de músicas do artista),152,152,0,1.0,4.2 em falta: 152
+B3,Genres apagado (MAR: quadrante),104,104,0,1.0,4.2 em falta: 104
+B4,Relevance apagada (MCAR),86,86,0,1.0,4.2 em falta: 86
+C1,Duration em milissegundos,46,46,0,1.0,4.3 regras: 46 · 4.4 univariado: 3 · 4.4 DBSCAN: 2
+C2,Duration em minutos,18,18,0,1.0,4.3 regras: 18 · 4.4 univariado: 1 · 4.4 DBSCAN: 1
+C3,sentinela,51,51,0,1.0,4.2 em falta: 42 · 4.3 regras: 6 · 4.4 univariado: 3 · 4.4 DBSCAN: 2
+C4,ActualYear no futuro,11,11,0,1.0,4.3 regras: 11
+C6,ActualYear antes de LowestYear,32,32,0,1.0,4.3 regras: 32
+C7,nº de pesos ≠ nº de tags,30,30,0,1.0,4.3 regras: 30
+H1,outlier só no conjunto (Relevance),1,0,1,0.0,
+H2,outlier só no conjunto (LowestYear),1,0,1,0.0,
+H4,Relevance fora da escala,1,0,1,0.0,
+H5,ano antes do início do dataset,1,1,0,1.0,4.4 univariado: 1
