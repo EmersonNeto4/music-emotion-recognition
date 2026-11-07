@@ -1,19 +1,52 @@
 % Secção 3 do enunciado. Dono: Emerson. Orçamento: ~0.7 página(s) (total ≤ 12).
 % Cada resposta fica sob o número da sua pergunta (\q{N.N}). Uma figura ou tabela não é
-% resposta sem a frase que a lê. Números só de tabelas geradas pelo código (\input{...}).
+% resposta sem a frase que a lê. Números só de tabelas geradas pelo código (\tabela{...}).
+% Evidência: notebook 02; reports/tables/3.1_colunas.csv, 3.2_problemas.csv, 3.3_associacao.csv,
+% 3.5_artistas.csv; reports/figures/3.1_*.png, 3.3_associacao.png, 3.5_musicas_por_artista.png; decisões #9, #30.
 \section{Análise exploratória}\label{sec:3}
 
+Tudo nas 914 músicas de dev, sem as 18 linhas repetidas por inteiro: uma música contada duas vezes
+inflacionaria os testes, que supõem observações independentes.
+
 % 3.1 — Describe every column: distribution, range, missing values.
-\q{3.1} \todo
+\q{3.1} A tabela completa (tipo, vazios, valores distintos, intervalo, formatos, itens por linha) está no
+notebook 02. O que interessa ao resto: a \texttt{Duration} (mediana 197, vazia em 20,1\,\%) vai de $-1$ a
+367\,000 e mistura segundos, minutos, milissegundos e sentinelas; o \texttt{ActualYear} (mediana 1997, vazio em
+23,0\,\%) vai de 0 a 9999; \texttt{Year} e \texttt{LowestYear} são datas com dois formatos misturados
+(\texttt{DD/MM/YYYY} e \texttt{YYYY-??-??}), vazias em 12,5\,\% e 34,4\,\%; as tags são listas com uma
+mediana de 1 género, 3 estilos e 13 humores por música, sobre vocabulários de 80, 365 e 258 tags.
 
 % 3.2 — Which columns are nearly empty? Which are constant? Which measure something other than what their name says?
-\q{3.2} \todo
+\q{3.2} Quase vazias: \texttt{num\_Genres} e \texttt{num\_MoodsAll} (98,9\,\% vazias). Quase constante:
+\texttt{Sample} (\texttt{1.0} em 99,4\,\% das preenchidas). Medem outra coisa: a \texttt{Duration} (81
+valores $\leq 0$ e 53 acima de uma hora, com máximo 367\,000: milissegundos); o \texttt{ActualYear} (25 valores
+fora de ``quatro dígitos, não futuro'', como 0 e 2030--2032); o \texttt{Year} e o \texttt{LowestYear}, fora do
+formato documentado em 531 de 800 e 225 de 600; e o \texttt{Year}, vazio em todas as linhas da recolha
+\texttt{New}, que mede a recolha e não a música.
 
 % 3.3 — Measure how well each column alone predicts the quadrant. Some do it far too well. Which, and by what mechanism did the target reach them?
-\q{3.3} \todo
+\q{3.3} Com estatística simples, conforme o tipo (decisão \#30; notas, cap.~2.3): numéricas, Kruskal--Wallis
+e $\sqrt{\varepsilon^2}$; categóricas, $\chi^2$ e V de Cramér corrigido; listas de tags, um $\chi^2$ por tag
+(tags em pelo menos 20 músicas, Holm a 1\,\%). ``Informativa'' é significativa e com efeito $\geq 0{,}1$: com
+914 músicas quase tudo é significativo. Prevêem bem demais as tags de humor: 124 das 131 tags de
+\texttt{MoodsAll} e 107 das 117 de \texttt{Moods} estão associadas ao quadrante, com V até 0,77, e caem no
+quadrante que o nome diz (\emph{Aggressive} $\to$ Q2, \emph{Sad} $\to$ Q3). O mecanismo é conhecido: o rótulo
+do MERGE foi calculado a partir destas tags, mapeadas no plano pelas normas de Warriner~\cite{merge,warriner}.
+Não prevêem o alvo, são o alvo antes de ser calculado. A \texttt{Relevance} é a numérica mais associada
+($\sqrt{\varepsilon^2} = 0{,}56$, contra 0,28 da seguinte) e tem $\rho = 0{,}54$ com a valência: um score de
+pesquisa não devia medir emoção, e a hipótese é que as músicas foram procuradas por termos de emoção. As
+duas saem, com \texttt{Themes} (decisão \#9). O \texttt{Artist} (V corrigido 0,45) não é fuga: com 655
+artistas para 914 músicas o $\chi^2$ não é fiável, e o que se vê é o efeito de grupo que a
+secção~\ref{sec:8} trata.
 
 % 3.4 — Compare 3.3 with the list of 2.3. What proportion was obtainable by reading alone?
-\q{3.4} \todo
+\q{3.4} Das 10 colunas informativas, 6 (60\,\%) estavam na lista da 2.3, incluindo as quatro associações
+fortes (\texttt{MoodsAll}, \texttt{Relevance}, \texttt{Moods}, \texttt{Themes}): a leitura apanhou a fuga toda.
+As outras 4 são associações legítimas que a documentação não deixava adivinhar (anos e número de edições:
+popularidade e compilações). A lista pecou por excesso (9 suspeitas sem associação), que é o lado seguro.
 
 % 3.5 — How many songs does each artist have? How many test songs share an artist with the rest of the data? Required in 8.
-\q{3.5} \todo
+\q{3.5} Em dev há 655 grafias de artista (617 com uma normalização simples): a mediana é 1 música por artista
+e o máximo 17, e 524 artistas têm uma só música. No teste, 223 das 409 músicas (54,5\,\%) têm um artista que
+também está em dev. A partição de teste não foi construída por artista, e é este número que decide, na 8.3,
+qual das estimativas o teste vai reproduzir.
