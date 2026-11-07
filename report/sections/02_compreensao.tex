@@ -1,13 +1,33 @@
 % Secção 2 do enunciado. Dono: Emerson. Orçamento: ~0.4 página(s) (total ≤ 12).
 % Cada resposta fica sob o número da sua pergunta (\q{N.N}). Uma figura ou tabela não é
-% resposta sem a frase que a lê. Números só de tabelas geradas pelo código (\input{...}).
+% resposta sem a frase que a lê. Números só de tabelas geradas pelo código (\tabela{...}).
+% Evidência: notebook 01; reports/tables/2.1_colunas.csv, 2.2_ligacoes.csv; decisões #2–#5.
 \section{Compreensão dos dados}\label{sec:2}
 
 % 2.1 — What is each column supposed to contain? Which are measurements, which are identifiers, which are administrative?
-\q{2.1} \todo
+\q{2.1} Das 27 colunas, o alvo é \texttt{Quadrant}. São \emph{medições} as datas (\texttt{Year},
+\texttt{LowestYear}, \texttt{ActualYear}), a \texttt{Duration} da faixa completa e as tags do AllMusic com os
+seus pesos (humor, género, estilo, tema), que são anotação editorial; \texttt{num\_Genres} e
+\texttt{num\_MoodsAll} são derivadas delas. São \emph{identificadores} os IDs dos ficheiros
+(\texttt{Audio\_Song}, \texttt{Lyric\_Song}), do AllMusic e das outras edições (\texttt{Appearances*}), e
+ainda \texttt{Artist} e \texttt{Title}. São \emph{administrativas} a recolha (\texttt{AllMusic Extraction
+Date}), o score da pesquisa (\texttt{Relevance}) e a existência e o endereço do excerto (\texttt{Sample},
+\texttt{SampleURL}). O ficheiro é lido todo como texto (decisão \#2): a inferência de tipos do pandas
+esconderia as sentinelas e os formatos errados que a secção~\ref{sec:4} tem de encontrar.
 
 % 2.2 — Do the four sources join one to one? If not, where does it break, and what follows from that?
-\q{2.2} \todo
+\q{2.2} Quase. O áudio e a capa ligam-se por \texttt{Audio\_Song} e a letra por \texttt{Lyric\_Song}: 89
+músicas usam IDs internos do MERGE com números diferentes entre áudio e letra, e uma só chave perderia
+essas letras (decisão \#3). Áudio e letras estão completos (1323 de 1323); faltam 109 capas, 7--10\,\% de
+cada quadrante. A tabela tem 25 IDs repetidos (linhas inteiramente iguais, secção~4.1). Há 893 ficheiros sem
+linha: as músicas Q2 e Q4 retiradas na subamostragem. O achado que pesa no resto: a pasta de cada ficheiro
+coincide com o quadrante em 100\,\% dos casos, por isso nada derivado do caminho pode ser feature
+(decisão \#5).
 
 % 2.3 — From the documentation alone, before computing anything: which columns are suspected of giving away the target? Record the list.
-\q{2.3} \todo
+\q{2.3} A lista foi registada só a partir da documentação, antes de qualquer cálculo (commit de
+2026-10-10, \texttt{docs/2.3\_leakage\_suspeitos.md}). Suspeita certa: \texttt{Arousal} e \texttt{Valence},
+que definem o quadrante. Alta: \texttt{Moods}, \texttt{MoodsAll} e \texttt{MoodsAllWeights}, as tags de humor
+a partir das quais o rótulo foi calculado~\cite{merge}. Média: \texttt{num\_MoodsAll}, \texttt{Themes} e os
+seus pesos, \texttt{Relevance}, a recolha e os caminhos dos ficheiros. Baixa: \texttt{SampleURL} e as tags de
+género e estilo, listadas porque o género se associa legitimamente à emoção.

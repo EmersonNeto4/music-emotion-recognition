@@ -1,7 +1,16 @@
 % Secção 1 do enunciado. Dono: Emerson. Orçamento: ~0.2 página(s) (total ≤ 12).
 % Cada resposta fica sob o número da sua pergunta (\q{N.N}). Uma figura ou tabela não é
-% resposta sem a frase que a lê. Números só de tabelas geradas pelo código (\input{...}).
+% resposta sem a frase que a lê. Números só de tabelas geradas pelo código (\tabela{...}).
+% Esta secção do enunciado não tem perguntas numeradas: descreve os dados e as regras de partida.
 \section{O dataset}\label{sec:1}
 
-% Esta secção do enunciado não tem perguntas numeradas: descreve os dados.
-\todo
+Uma versão danificada de propósito do MERGE Bimodal Complete~\cite{merge,mergedata}: 1323 músicas, cada uma
+com um excerto de áudio de 30~s, a letra, a capa do álbum e uma linha de metadados (\texttt{metadata.csv}). O
+alvo é o quadrante do plano valência--arousal de Russell~\cite{russell} (Q1--Q4); os valores contínuos
+(\texttt{av\_values.csv}) são o alvo noutra forma e nunca entram como entrada. As classes foram subamostradas
+de propósito: nas 914 músicas de desenvolvimento (dev) há 366 Q1, 112 Q2, 347 Q3 e 89 Q4.
+
+A partição de teste (\texttt{test\_songs.csv}, 409 músicas) foi separada antes de qualquer análise e só é
+pontuada uma vez, na secção~\ref{sec:14}. Tudo o que aprende dos dados (imputação, escala, codificação,
+seleção, reamostragem, hiperparâmetros) é ajustado dentro de cada fold da validação cruzada, só em dev. O
+classificador é sempre o mesmo kNN; cada decisão do pipeline é testada mudando só ela.
