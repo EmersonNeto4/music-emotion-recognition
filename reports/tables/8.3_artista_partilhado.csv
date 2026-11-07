@@ -1,0 +1,11 @@
+protocolo,fold,validação com artista no treino,validação com grupo no treino
+estratificada,1,0.43169398907103823,0.4371584699453552
+estratificada,2,0.4426229508196721,0.453551912568306
+estratificada,3,0.5300546448087432,0.546448087431694
+estratificada,4,0.46994535519125685,0.4808743169398907
+estratificada,5,0.43956043956043955,0.43956043956043955
+artist-disjoint,1,0.0,0.0
+artist-disjoint,2,0.0,0.0
+artist-disjoint,3,0.0,0.0
+artist-disjoint,4,0.0,0.0
+artist-disjoint,5,0.0,0.0
