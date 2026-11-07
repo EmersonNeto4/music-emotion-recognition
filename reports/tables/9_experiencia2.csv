@@ -1,0 +1,9 @@
+tipo,condição,macro F1,desvio,accuracy,diferença,face a,k,distância,pesos
+passo,raw,0.2708,0.054,0.3665,,—,1,euclidean,uniform
+passo,cleaned,0.2572,0.0366,0.3605,-0.0136,raw,1,manhattan,uniform
+passo,imputed,0.2645,0.0238,0.3828,0.0074,cleaned,3,manhattan,uniform
+passo,scaled,0.2798,0.0145,0.3795,0.0152,imputed,3,euclidean,uniform
+família,4.1 duplicados,0.2915,0.0207,0.4096,0.0207,raw,7,manhattan,uniform
+família,4.2 valores em falta,0.2832,0.0386,0.3851,0.0124,raw,1,euclidean,uniform
+família,4.3 erros,0.268,0.0201,0.3796,-0.0152,4.2 valores em falta,3,manhattan,uniform
+família,4.4/4.5 outliers e media,0.2708,0.054,0.3665,0.0,raw,1,euclidean,uniform

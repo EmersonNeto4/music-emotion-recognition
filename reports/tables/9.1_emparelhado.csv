@@ -1,0 +1,4 @@
+condição,face a,diferença média,desvio da diferença,folds a favor,consistente
+imputed,cleaned,0.0074,0.0502,2/5,False
+scaled,imputed,0.0152,0.0227,4/5,False
+scaled,cleaned,0.0226,0.0428,3/5,False
