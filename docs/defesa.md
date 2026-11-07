@@ -529,6 +529,58 @@ maioritária o tipo de fold quase não importa. Evidência: `reports/tables/5_ba
 
 ---
 
+## 10 — Letras (10b) e tags (10.5) (notebook 10b)
+
+**Que features das letras extraíram, e porquê estas?**
+22, em três dos grupos da referência [6]: estrutura (comprimento, repetição, refrão, título), estilo
+(diversidade lexical, `!`, maiúsculas, interjeições, vozes de fundo, calão, pronomes) e semântica
+(valência e arousal médios das palavras pelo léxico de Warriner, palavras positivas, negativas e intensas,
+negações). Só regex e Python: a aplicação da 16 tem de as recalcular, e cada dependência é um ponto de falha.
+Evidência: `reports/tables/10.1_letras_features.csv`, `ecac.lyrics.FEATURES`.
+
+**Usar o léxico de Warriner não é leakage, se os rótulos foram feitos com ele?**
+Não. O MERGE aplicou as normas às tags de emoção do AllMusic; nós aplicamo-las às letras. É a mesma escala
+aplicada a outra entrada. A letra é uma propriedade da música; as tags de emoção eram a anotação (por isso
+descartámos o `MoodsAll`). Decisão #40.
+
+**Os dados apoiam o eixo esperado?**
+Em 12 das 22. Mas primeiro foi preciso controlar o outro eixo: em dev a valência e o arousal têm ρ = 0,58, e
+com a correlação simples metade das features parecia ligada aos dois. Com a correlação parcial: a semântica é
+valência (`valence_mean` 0,36, `negative_words` −0,39), o comprimento e os sinais de excitação são arousal
+(0,16 a 0,29). Dez features não informam nenhum eixo (pronomes, negações, refrão…). Decisão #41. Evidência:
+`reports/tables/10.1_letras_associacao.csv`.
+
+**O que separa os quadrantes?**
+O léxico isola Q2: 19 % de palavras negativas, contra 5 % em Q1 e Q4. O comprimento separa o arousal: Q1 tem
+~265 palavras, Q3 e Q4 ~160. Juntos chegam aos quatro quadrantes, a valência com mais força, como os autores
+do MERGE dizem das letras. Evidência: `reports/figures/10.1_letras_por_quadrante.png`.
+
+**Porque é que o TF-IDF não está na matriz pré-calculada?**
+Porque aprende dos dados: o vocabulário e o IDF vêm das letras de treino. Se fosse calculado em dev inteiro,
+as músicas de validação teriam escolhido o vocabulário. Fica no pipeline (`LyricsText` → `TfidfVectorizer`),
+ajustado em cada fold. São ~1400 colunas esparsas: o kNN só o usa reduzido (11, 12).
+
+**Que colunas de tags se podem usar, e como se codificam (10.5)?**
+`Genres` e `Styles`. `Moods`/`MoodsAll`/`Themes` são a anotação de emoção (leakage, #9, #30) e os
+`Appearances` são identificadores. Codificam-se como presença (0/1), uma coluna por tag com ≥ 5 músicas no
+treino do fold (`TagEncoder`, no pipeline). O peso do AllMusic não entra: varia pouco e fica desalinhado
+depois da imputação do género (44 músicas). Decisão #42.
+
+**O `Heavy Metal` tem V = 0,60 com o quadrante. Não é tão suspeito como o `MoodsAll`?**
+O tamanho é parecido, o mecanismo não. O `MoodsAll` é a própria anotação de onde o rótulo saiu. O género é
+uma propriedade da música (o metal soa tenso): é o tipo de relação que o modelo deve aprender. O problema do
+género é outro, e é da 16.4: uma música fora do catálogo não o tem.
+
+**Como garantiram que nada foi ajustado no teste (10.6)?**
+Duas famílias. As features engenheiradas não aprendem nada: uma letra calculada sozinha dá o mesmo que dentro
+da matriz (verificado em 25 músicas). O que aprende (TF-IDF, tags, imputer) é um transformador sklearn,
+ajustado só no treino de cada fold pelo `evaluate`. A associação com o alvo foi medida só em dev.
+
+**E a 10.2?**
+À espera dos modelos que os professores prometeram e da aplicação base da 16, onde o modelo tem de correr.
+
+---
+
 ## Visão geral: as quatro fontes e as fases
 
 - **Metadata:** as colunas já existem → perceber, limpar, escolher quais ficam (secções 2–4).

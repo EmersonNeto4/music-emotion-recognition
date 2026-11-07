@@ -33,6 +33,14 @@ def fill_dates(X: pd.DataFrame) -> pd.DataFrame:
     return X
 
 
+def numeric_part(X: pd.DataFrame) -> pd.DataFrame:
+    """As colunas numéricas (`NUMERIC`) da saída do `MetadataImputer`, para um `FunctionTransformer`.
+
+    Uma função com nome, e não uma `lambda`, para o pipeline poder ser guardado em ficheiro (16).
+    """
+    return X[NUMERIC]
+
+
 class MetadataImputer(BaseEstimator, TransformerMixin):
     """Imputa as 8 colunas de metadados que ficam como features (decisão #9).
 

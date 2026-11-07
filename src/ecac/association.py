@@ -3,7 +3,7 @@
 As funções seguem as definições e os nomes de `references/Classnotes/02_exploratory_data_analysis.ipynb`.
 Escolher a medida pelo tipo das duas variáveis (notas, 2.3.3.6 e 2.3.4):
 
-- numérica × numérica: Spearman ρ (`scipy.stats.spearmanr`);
+- numérica × numérica: Spearman ρ (`scipy.stats.spearmanr`); com um terceiro fator fixo, `partial_spearman`;
 - numérica × categórica: `correlation_ratio` (η²) ou, com grupos não normais, `kruskal_epsilon2` (ε²);
 - categórica × categórica: `cramers_v` com a correção de Bergsma (simétrica) e `theils_u` (direcional);
 - lista de tags × categórica: `tag_association`, um χ² por tag com a correção de Holm.
@@ -85,6 +85,24 @@ def theils_u(x: pd.Series, y: pd.Series) -> float:
     H_y_given_x = sum(len(g) / len(d) * entropy(g["y"].value_counts(normalize=True).to_numpy())
                       for _, g in d.groupby("x", observed=True))
     return float((H_y - H_y_given_x) / H_y)
+
+
+def partial_spearman(x: pd.Series, y: pd.Series, z: pd.Series) -> tuple[float, float]:
+    """ρ de Spearman entre `x` e `y` com `z` fixo, e o seu p (t com n − 3 graus de liberdade).
+
+    Correlação de Pearson entre os resíduos das ordens de `x` e de `y`, cada uma regredida
+    linearmente na ordem de `z`. Serve quando um terceiro fator está associado aos dois e pode
+    criar ou esconder a associação (um confounder; notas, 2.3.5). Em 10.1: a valência e o arousal
+    têm ρ ≈ 0,6 em dev, por isso uma feature de arousal parece também de valência; com o outro eixo
+    fixo, vê-se a que eixo pertence. Linhas com NA em qualquer das três ficam de fora.
+    """
+    d = pd.DataFrame({"x": x, "y": y, "z": z}).dropna()
+    r = d.rank()
+    resid = lambda a: a - np.polyval(np.polyfit(r.z, a, 1), r.z)
+    rho = float(np.corrcoef(resid(r.x), resid(r.y))[0, 1])
+    df = len(d) - 3
+    t = rho * np.sqrt(df / max(1 - rho ** 2, 1e-12))
+    return rho, float(2 * stats.t.sf(abs(t), df))
 
 
 def holm(pvalues, alpha: float) -> np.ndarray:
