@@ -604,6 +604,74 @@ célula cada: são exemplos, não taxas. Evidência: `reports/tables/6.4_recall_
 
 ---
 
+## 7–8 — O classificador e o protocolo de validação (notebook 08)
+
+**Sobre que dados corre o baseline? Não devia ser sobre o dataset limpo?**
+Não: o enunciado pede "the numeric columns of metadata.csv *as read*" (7.1), e a Exp. 2 (secção 9) começa
+em "raw" e só depois limpa. As 914 músicas de dev, só sem as 18 linhas repetidas por inteiro (#10); nenhuma
+outra regra de 4.1–4.5. Por isso a #35 ganhou uma ressalva (#46): o limpo é a entrada a partir do passo
+"cleaned" da Exp. 2.
+
+**Que colunas entram, e porquê não só as que o pandas lê como número?**
+`Duration`, `Year`, `LowestYear`, `ActualYear` (#45). O pandas só lê como número a `Duration` e colunas com
+fuga ou descartadas (`Relevance`, `num_MoodsAll`, `num_Genres`, `Sample`, regra 4). `Year` e `LowestYear`
+estão escritos como datas: lê-se o ano e nada mais. A razão é a Exp. 2: o passo raw → cleaned tem de mudar
+só a limpeza, e para isso as colunas têm de ser as mesmas 4 do dataset limpo. Sentinelas, milissegundos e
+anos impossíveis ficam: limpá-los é o passo seguinte. Evidência: `reports/tables/7.1_entradas.csv`.
+
+**O que é uma "condição"?**
+O melhor que um pipeline consegue com os hiperparâmetros escolhidos dentro de cada fold, só na parte de
+treino, sobre a mesma grelha de 64 configurações, e avaliado na parte que não viu (CV aninhada, `evaluate`).
+Nunca um pipeline com um k congelado. Notas, 8.10; Lecture 5, slide 16.
+
+**Porque é que k = 5 e a condição discordam (7.2)?**
+A condição tem mais macro F1 (0,289 contra 0,272) e menos accuracy (0,372 contra 0,399). Escolhe por macro
+F1, que pesa as 4 classes por igual, e acaba em k = 1 ou 3: vizinhanças pequenas dão previsões às classes
+pequenas (Q4: 7 → 66 previsões) à custa de Q1, a maior. Perder Q1 custa accuracy; ganhar Q4 dá macro F1.
+O k = 5 tem a accuracy de "prever sempre Q1" (0,400), mas o dobro do macro F1 (0,272 contra 0,143).
+Evidência: `reports/tables/7.2_baseline.csv`, `7.2_por_classe.csv`, `reports/figures/7.2_confusao.png`.
+
+**Porque é que escolher k nos folds que se reportam não sobrevive ao teste (7.3)?**
+Porque o número reportado é o máximo de 64 estimativas ruidosas dos mesmos folds, e o máximo de coisas
+ruidosas é otimista. Deu 0,300 contra 0,289 aninhado (+0,011); o melhor ponto é um pico isolado na curva
+(0,281 → 0,300 → 0,271), o desenho do ruído. O teste não entrou nessa escolha, por isso o pico não se repete.
+Aqui é pequeno porque se escolhe numa só grelha de um só modelo; cresce com o número de escolhas (11–12).
+Evidência: `reports/tables/7.3_aninhado.csv`, `reports/figures/7.3_curva_k.png`.
+
+**O que diz um k que muda (7.4)?**
+Que mudou a geometria do espaço: o melhor k é a escala a que o rótulo é consistente entre vizinhos. Por
+isso cada condição volta a escolher o k, em vez de o herdar de outro espaço. No baseline o k pequeno também
+vem da métrica (macro F1 premeia previsões para as classes pequenas), não só do espaço.
+
+**Que diferença deu a Exp. 1 (8.1)?**
+Estratificada 0,289 ± 0,021, artist-disjoint 0,271 ± 0,054: +0,018, no sentido esperado mas menor do que o
+desvio entre folds da artist-disjoint. Duração e ano reconhecem mal o artista; a diferença deve crescer com
+features que o reconhecem (capas repetidas, timbre) — previsão a verificar em 10–12. Evidência:
+`reports/tables/8.1_protocolos.csv`, `8_hiperparametros.csv`.
+
+**Que pergunta responde cada estimativa (8.2)?**
+Estratificada: uma música nova de um catálogo cujos artistas o modelo já conhece em parte (46 % das músicas
+de validação têm o artista no treino). Artist-disjoint: uma música de um artista que nunca viu (0 %).
+Evidência: `reports/tables/8.3_artista_partilhado.csv`.
+
+**Que estimativa deve o teste reproduzir (8.3)?**
+A estratificada. O teste foi sorteado sem olhar ao artista, e 49–55 % das músicas de teste têm o artista em
+dev (3.5), perto dos 46 % da CV estratificada. Na 14, um score de teste acima da estimativa artist-disjoint
+é o esperado, não sorte nem sobreajuste.
+
+**Que protocolo usam daqui em diante (8.4)?**
+Artist-disjoint (#47): a aplicação da 16 recebe músicas "que ainda não estão em nenhum catálogo" (16.4), e
+este protocolo não premeia representações que reconhecem o artista, o que tornaria injusta a comparação
+entre representações em 10–12. Custa um score mais baixo e mais instável (desvio 0,054 contra 0,021).
+
+**Porque é que o grupo da Exp. 1 não é o `group` da 4.6?**
+Porque a Exp. 1 corre sobre as 914 músicas cruas e o `group` da 4.6 só existe para as 896 que ficam. Aplicámos
+a mesma definição (#16, #31) às 914 (`ecac.baseline.raw_groups`): 600 grupos. Os grupos da 4.6 são
+calculados sobre dev e teste juntos, e 3 deles só se ligam através de músicas de teste; aqui ficam
+separados, o que basta para uma CV que só corre em dev (#45).
+
+---
+
 ## 10 — Letras (10b) e tags (10.5) (notebook 10b)
 
 **Que features das letras extraíram, e porquê estas?**
@@ -678,3 +746,5 @@ ajustado só no treino de cada fold pelo `evaluate`. A associação com o alvo f
 - [ ] **4.4:** validar com Emerson e Gonçalo que 4.4 não retira nenhuma linha (#29) — afeta o dataset de 4.6 — e o espaço multivariado sem `LowestYear` (#28). — **Gonçalo: #29 validada (2026-11-06)**; a #28 fica por ver.
 - [x] **4.5:** validar a decisão #31 (acrescentar "mesma capa" ao grupo da CV) com o Emerson, que tem a secção 8, e abrir um PR `infra/` para a inversão com vírgula no `artist_key` (`The Heptones` / `Heptones, The`). — **Gonçalo: de acordo com a #31 (2026-11-06)**; aplicadas pelo Gonçalo, com o acordo do Emerson (decisão #37, 2026-11-06).
 - [ ] **7–14 (reprodutibilidade):** validar com Gonçalo e Martim a decisão #44 — cada comparação corre numa só máquina e os números do relatório são gerados no fim, numa só máquina. Na 4.2.3 o mesmo código dá accuracy 0,344 (macOS) e 0,375 (Windows).
+- [ ] **7.1 / 9:** validar com o Gonçalo a ressalva à #35 (#46): a Exp. 1 e o passo "raw" da Exp. 2 usam os dados crus da #45; o limpo é a entrada a partir do passo "cleaned". E com o Martim, dono da 9, as colunas do passo "raw" (#45).
+- [ ] **8.4:** validar com Gonçalo e Martim o protocolo daqui em diante = artist-disjoint (#47).
