@@ -11,6 +11,7 @@ TRUTH = DATA / "truth"              # só para 6 (avaliação da limpeza)
 AUDIO = DATA / "audio"
 LYRICS = DATA / "lyrics"
 COVERS = DATA / "album_covers"
+EXTERNAL = DATA / "external"         # recursos de fora do dataset (léxico de Warriner, 10.1); não versionado
 
 ARTIFACTS = ROOT / "artifacts"      # matrizes de features, modelos (não versionado)
 FIGURES = ROOT / "reports" / "figures"
