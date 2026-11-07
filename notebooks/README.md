@@ -27,7 +27,9 @@ de merge, que em `.ipynb` são dolorosos). Quem não é dono abre um issue ou um
 ## Regras
 - Código reutilizado por mais de um notebook vai para `src/ecac/` e é importado.
 - Notebooks escrevem resultados intermédios em `artifacts/` (ignorado pelo git) e figuras
-  finais em `reports/figures/`. O notebook seguinte **lê** de lá; não volta a recalcular.
+  finais em `reports/figures/`. O notebook seguinte **lê** de lá; não volta a recalcular —
+  mas confirma primeiro que o que está lá foi produzido pelo código atual, e não por uma
+  versão anterior (ver `CLAUDE.md`, "`artifacts/` é estado local").
 - Primeira célula de cada notebook:
   ```python
   %load_ext autoreload
@@ -35,4 +37,6 @@ de merge, que em `.ipynb` são dolorosos). Quem não é dono abre um issue ou um
   from ecac.config import *
   import numpy as np; np.random.seed(SEED)
   ```
-- Antes de abrir PR: `Kernel → Restart & Run All` tem de correr sem erros.
+- Antes de abrir PR: `Kernel → Restart & Run All` tem de correr sem erros. **Se o notebook
+  escrever caches em `artifacts/`, tirá-las de sítio antes de correr**: senão o ramo `else`
+  que as calcula nunca é executado e um erro lá dentro só aparece a quem clonar de raiz.
