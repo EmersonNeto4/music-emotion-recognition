@@ -71,6 +71,28 @@ mesma numeração.
 - Python 3.10+, pandas, scikit-learn ≥1.4, imbalanced-learn, librosa, matplotlib/seaborn.
   Nova dependência → acrescentar a `requirements.txt` no mesmo commit.
 
+## `artifacts/` é estado local, não verdade partilhada
+
+`artifacts/` não vai para o git: cada um de nós tem a sua cópia, produzida pelo código que
+tinha no dia em que correu o notebook. Nada verifica a coerência, e isto já custou duas vezes.
+
+- **Um artefacto velho dá números errados em silêncio.** O `06_clean_dataset.ipynb` corrido com
+  um `metadata_dedup.csv` anterior à decisão #37 deu 599 grupos de CV em vez de 594, sem erro
+  nenhum. **Antes de correr um notebook, correr a cadeia de que ele depende** (o mapa está em
+  `notebooks/README.md`), ou confirmar que o artefacto é mais recente do que o último commit
+  que tocou no código que o produz.
+- **As caches escondem código que nunca corre.** O padrão `if cache.exists(): ler / else:
+  calcular` faz com que o ramo `else` nunca corra em quem já tem o ficheiro, e o
+  **`Restart & Run All` não apanha isso**: reiniciar o kernel limpa a memória, não o disco. Foi
+  assim que um `for sf in ...` que apagava o `import soundfile as sf` sobreviveu duas semanas
+  (PR #46). **Antes de abrir PR num notebook com cache, tirar as caches de sítio**
+  (`Move-Item` / `mv`, não apagar) e correr tudo de uma ponta à outra.
+- Depois de voltar a correr, **comparar os artefactos regenerados com os antigos**: se forem
+  byte a byte iguais, fica provado que a alteração não mudou o comportamento — e não apenas
+  que a tabela final coincide.
+- Um número que não bate com o que está no git é **primeiro** suspeita de estado local, e só
+  depois de versões de bibliotecas (#44) ou de erro no código.
+
 ## Material das teóricas (`references/`)
 
 - `references/Classnotes/*.ipynb` (notas) e `references/Slides/*.pdf` são o material do professor
