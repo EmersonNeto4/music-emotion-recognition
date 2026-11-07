@@ -1,0 +1,16 @@
+decisão,secção,o que faz,linhas retiradas (dev),linhas retiradas (teste),valores mexidos (dev),valores mexidos (teste),informação perdida
+#10,4.1.1,linhas idênticas: fica a primeira,18,7,0,0,nenhuma (cópias exatas)
+#17,4.1.6,mesma gravação na mesma partição: sai a menos completa,1,0,0,0,a linha menos completa
+#14,4.1.4,versão de uma música de teste: sai de dev,17,0,0,0,"17 músicas de dev (1,9 %)"
+#9,3,ficam 8 das 27 colunas como features,0,0,0,0,"19 colunas: leakage, proxies, administrativas, quase vazias"
+#18,4.2 / 4.3.1,sentinelas → em falta,0,0,105,43,nenhuma: o código não tinha valor
+#24,4.3.1,Duration em minutos / ms → segundos,0,0,60,21,nenhuma se a unidade estiver certa
+#26,4.3,"anos futuros, ilegíveis ou anteriores a LowestYear → em falta",0,0,50,13,o ano errado (recuperado do Year quando existe)
+#25,4.3.2,pesos desalinhados das tags → em falta,0,0,15,7,os pesos dessas linhas
+#27,4.3.1,espaços nas pontas de Artist/Title,0,0,31,13,nenhuma
+#19,4.2.2,datas preenchidas pela irmã (regra),0,0,479,276,"8–12 % diferem (Year ≠ ActualYear em 8 %, LowestYear ≠ Year em 12 %)"
+#19,4.2.2,datas sem irmã → mediana de dev,0,0,213,108,todas ficam com o mesmo ano
+#20,4.2.2,Duration em falta → mediana de dev,0,0,270,119,todas ficam com a mesma duração
+#21,4.2.2,Genres em falta → género dos Styles,0,0,94,40,~5 % de géneros errados
+#29,4.4,"outliers assinalados, nenhum apagado",0,0,0,0,nenhuma (66 de dev ficam assinalados)
+#31,4.5,mesma capa no grupo da CV (pendente),0,0,0,0,nenhuma: muda o group de 5 músicas

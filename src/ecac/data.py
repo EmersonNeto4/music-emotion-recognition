@@ -46,3 +46,25 @@ def load_clean_metadata(path=None) -> pd.DataFrame:
         raise FileNotFoundError(f"{path} não existe: correr notebooks/03_duplicates.ipynb")
     df = pd.read_csv(path, dtype=str, keep_default_na=False)
     return df.assign(group=df.group.astype(int))
+
+
+def load_cleaned_dataset(imputed: bool = False, path=None) -> pd.DataFrame:
+    """O dataset limpo de 4.6: decisões de 4.1 a 4.5 aplicadas a dev e ao teste, com as mesmas regras.
+
+    - `imputed=False` (`artifacts/metadata_clean.csv`): regras aplicadas, valores em falta mantidos
+      (célula vazia). **É este que as experiências usam**, com `ecac.imputation.MetadataImputer`
+      dentro do pipeline, reajustado em cada fold (regra 2). Tudo como texto, como `load_metadata`.
+    - `imputed=True` (`artifacts/metadata_clean_imputed.csv`): o imputer ajustado nas músicas de dev
+      e aplicado a dev e ao teste (4.6.1). Datas e `Duration` como números; tags como texto.
+      Não usar dentro de uma CV: as músicas de validação teriam entrado nas medianas.
+
+    Escritos por `notebooks/06_clean_dataset.ipynb`. Contêm dev **e** teste: separar com `split_test`.
+    """
+    from .imputation import NUMERIC
+    name = "metadata_clean_imputed.csv" if imputed else "metadata_clean.csv"
+    path = path or ARTIFACTS / name
+    if not path.exists():
+        raise FileNotFoundError(f"{path} não existe: correr notebooks/06_clean_dataset.ipynb")
+    df = pd.read_csv(path, dtype=str, keep_default_na=False)
+    df = df.assign(group=df.group.astype(int))
+    return df.astype({c: float for c in NUMERIC}) if imputed else df
