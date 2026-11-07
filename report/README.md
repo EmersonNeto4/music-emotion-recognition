@@ -44,3 +44,12 @@ latexmk                       # PDF em report/build/main.pdf
 
 `report/build/` não vai para o git. Sem `latexmk`, `pdflatex main.tex` duas vezes, dentro de `report/`,
 dá o mesmo PDF (na pasta `report/`).
+
+**No VS Code** (extensão LaTeX Workshop): a extensão não traz compilador, por isso precisa da distribuição
+acima instalada. Abrir `report/main.tex` e compilar; o `latexmkrc` desta pasta é usado.
+
+**No Overleaf:** carregar as pastas `report/` e `reports/` (figuras e tabelas) mantendo a estrutura, e marcar
+`report/main.tex` como documento principal (Menu → Main document). O relatório inclui figuras e tabelas por
+caminhos relativos a `report/` (`../reports/...`); se o Overleaf não as encontrar, é aí que se ajusta. As
+tabelas `.tex` têm de ser geradas antes (`python report/tabelas.py`) e carregadas de novo quando mudarem.
+Ainda não foi compilado em nenhum dos dois (2026-11-07).
