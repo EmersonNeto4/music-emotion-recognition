@@ -1,10 +1,15 @@
-% Secção 10 do enunciado. Dono: Martim (áudio), Gonçalo (letras), Emerson (capas). Orçamento: ~1.5 página(s) (total ≤ 12).
+% Secção 10 do enunciado. Dono: Gonçalo (10.5, 10.6); a 10.1 está dividida por domínio (10_1a/b/c);
+% a 10.2–10.4 divide-se por domínio da mesma maneira quando houver os modelos. Orçamento: ~0,5 página
+% aqui, mais 1,0 na 10.1 (total ≤ 12).
 % Cada resposta fica sob o número da sua pergunta (\q{N.N}). Uma figura ou tabela não é
-% resposta sem a frase que a lê. Números só de tabelas geradas pelo código (\input{...}).
+% resposta sem a frase que a lê. Números só de tabelas geradas pelo código (\tabela{...}).
 \section{Representações}\label{sec:10}
 
-% 10.1 — Extract engineered features from each domain. The choice of features and of tools is free. Audio, lyrics and cover have at least 10 columns each, covering at least: domain groups covered audio 4 of: melody, harmony, rhythm, dynamics, tone colour, expressivity, texture, form [5] lyrics 3 of: content, style, song structure, semantics [6] cover 3 of: colour, texture, composition, content [7] The metadata contributes the columns kept in 3. A feature is one column: the mean and the standard deviation of a descriptor are two. Each feature is documented with what it measures, how it is computed and with which parameters, and the axis of Figure 1 it is expected to inform: valence, arousal or neither. Features computed the same way are documented together. Does the data support the expected axis? Compare it with the association of each feature with valence and with arousal, on the training songs.
-\q{10.1} \todo
+\q{10.1} Cada domínio tem pelo menos 10 features, documentadas com o que medem, como se calculam e o eixo
+esperado, comparado com a associação real com a valência e o arousal nas músicas de treino.
+\input{sections/10_1a_audio}
+\input{sections/10_1b_letras}
+\input{sections/10_1c_capas}
 
 % 10.2 — Extract learned representations with pre-trained models, at least one for each of audio, lyrics and cover. The models provided may be used, or others chosen by the group. A model chosen by the group is identified by name, version and source, is used without further training on this dataset, and must run in the base application of 16.
 \q{10.2} \todo
