@@ -1,0 +1,70 @@
+% Relatório do projeto ECAC 2026/27 — Music Emotion Recognition.
+% Compilar a partir desta pasta: latexmk  (configuração em latexmkrc; o PDF sai em build/).
+% Limite do enunciado (17): no máximo 12 páginas, com a grelha da 12 e a tabela da 14.1.
+\documentclass[10pt,a4paper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[portuguese]{babel}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage[margin=2cm]{geometry}
+\usepackage{amsmath}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{caption}
+\usepackage{xcolor}
+\usepackage[hidelinks]{hyperref}
+
+% Figuras e tabelas vêm de reports/, escritas pelos notebooks (números só do código).
+\graphicspath{{../reports/figures/}}
+\newcommand{\tabela}[1]{\input{../reports/tables/#1.tex}}
+
+% Cada resposta abre com o número da sua pergunta.
+\newcommand{\q}[1]{\par\smallskip\noindent\textbf{#1}\enspace}
+% Marca o que falta escrever; antes da entrega, procurar "\todo" e não deixar nenhum.
+\newcommand{\todo}{\textcolor{red}{[por escrever]}}
+
+\captionsetup{font=small,labelfont=bf}
+\setlength{\parskip}{0.2em}
+
+\title{Reconhecimento de emoção em música:\\ engenharia de características para um kNN}
+\author{Emerson Neto \and Gonçalo Bento \and Martim Soares}
+\date{Engenharia de Características para Aprendizagem Computacional, LIACD, FCTUC --- 2026/27}
+
+\begin{document}
+\maketitle
+
+\input{sections/01_dataset}
+\input{sections/02_compreensao}
+\input{sections/03_eda}
+\input{sections/04_limpeza}
+\input{sections/05_classes}
+\input{sections/06_avaliacao_limpeza}
+\input{sections/07_classificador}
+\input{sections/08_protocolo}
+\input{sections/09_preprocessamento}
+\input{sections/10_representacoes}
+\input{sections/11_selecao}
+\input{sections/12_grelha}
+\input{sections/13_balanceamento}
+\input{sections/14_modelo_final}
+\input{sections/15_interpretacao}
+\input{sections/16_deployment}
+
+\begin{thebibliography}{9}\small
+\bibitem{merge} P.~L. Louro et al., ``MERGE: A Bimodal Audio-Lyrics Dataset for Static Music Emotion Recognition'',
+  \emph{IEEE Trans. Affective Computing}, 17(2), 2058--2075, 2026.
+\bibitem{mergedata} P.~L. Louro et al., ``MERGE Dataset'', v1.1.0, Zenodo, 2024.
+\bibitem{russell} J.~A. Russell, ``A circumplex model of affect'', \emph{J. Personality and Social Psychology}, 39(6), 1161--1178, 1980.
+\bibitem{warriner} A.~B. Warriner, V. Kuperman, M. Brysbaert, ``Norms of valence, arousal, and dominance for 13,915 English lemmas'',
+  \emph{Behavior Research Methods}, 45(4), 1191--1207, 2013.
+\bibitem{panda} R. Panda, R. Malheiro, R.~P. Paiva, ``Audio Features for Music Emotion Recognition: A Survey'',
+  \emph{IEEE Trans. Affective Computing}, 14(1), 68--88, 2023.
+\bibitem{malheiro} R. Malheiro et al., ``Emotionally-Relevant Features for Classification and Regression of Music Lyrics'',
+  \emph{IEEE Trans. Affective Computing}, 9(2), 240--254, 2018.
+\bibitem{machajdik} J. Machajdik, A. Hanbury, ``Affective image classification using features inspired by psychology and art theory'',
+  \emph{Proc. ACM Multimedia}, 83--92, 2010.
+\end{thebibliography}
+
+\end{document}

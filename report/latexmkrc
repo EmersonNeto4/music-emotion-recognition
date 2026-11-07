@@ -1,0 +1,4 @@
+# latexmk: o mesmo comando em Windows (MiKTeX) e macOS (MacTeX). Correr dentro de report/.
+$pdf_mode = 1;            # pdflatex
+$out_dir = 'build';       # PDF e ficheiros auxiliares em report/build/ (fora do git)
+@default_files = ('main.tex');
