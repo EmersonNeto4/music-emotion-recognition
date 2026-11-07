@@ -1,0 +1,9 @@
+coluna,truth_readme,o nosso 4.2.1,falta,n,p quadrante (χ²),p ano (MW),p nº músicas do artista (MW),p valor real (MW)
+Duration,MNAR: a falta aumenta com a própria duração,MAR (ano),injetada,124,0.07386667033966529,0.032762009726805215,0.22032988380805096,1.4012536130576466e-17
+Duration,MNAR: a falta aumenta com a própria duração,MAR (ano),natural,146,0.08687767810831722,1.280680742886031e-07,0.17794519908527195,
+ActualYear,MAR: depende do nº de músicas do artista,MAR (bloco sem datas) + MCAR,injetada,150,0.7518139944990486,0.3946172049105736,2.9576282279506355e-05,0.29246311459933816
+ActualYear,MAR: depende do nº de músicas do artista,MAR (bloco sem datas) + MCAR,natural,71,0.11388791246185612,0.9201712764770531,0.30703792367710814,
+Genres,MAR sobre o alvo: depende do quadrante,MNAR provável,injetada,102,5.1707352097788794e-06,0.8542737831113247,0.00947349892076912,
+Genres,MAR sobre o alvo: depende do quadrante,MNAR provável,natural,21,0.06824952455254024,,0.7859673574418861,
+Relevance,MCAR (o controlo),MAR (recolha) + MCAR,injetada,86,0.9352353731215578,0.5709129859749213,0.6718505422813685,0.7690161174173589
+Relevance,MCAR (o controlo),MAR (recolha) + MCAR,natural,70,0.7463892039647051,,0.19289392061644017,

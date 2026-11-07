@@ -1,0 +1,18 @@
+família,defeito,em dev,encontradas,recall,IC 95 % inf.,IC 95 % sup.
+A1,linha duplicada,18,18,1.0,0.82,1.0
+A2,grafia do artista,81,81,1.0,0.95,1.0
+A3,título alterado,65,64,0.98,0.92,1.0
+B1,Duration apagada (MNAR),124,124,1.0,0.97,1.0
+B2,ActualYear apagado (MAR: nº de músicas do artista),152,152,1.0,0.98,1.0
+B3,Genres apagado (MAR: quadrante),104,104,1.0,0.96,1.0
+B4,Relevance apagada (MCAR),86,86,1.0,0.96,1.0
+C1,Duration em milissegundos,46,46,1.0,0.92,1.0
+C2,Duration em minutos,18,18,1.0,0.82,1.0
+C3,sentinela,51,51,1.0,0.93,1.0
+C4,ActualYear no futuro,11,11,1.0,0.74,1.0
+C6,ActualYear antes de LowestYear,32,32,1.0,0.89,1.0
+C7,nº de pesos ≠ nº de tags,30,30,1.0,0.89,1.0
+H1,outlier só no conjunto (Relevance),1,0,0.0,0.0,0.79
+H2,outlier só no conjunto (LowestYear),1,0,0.0,0.0,0.79
+H4,Relevance fora da escala,1,0,0.0,0.0,0.79
+H5,ano antes do início do dataset,1,1,1.0,0.21,1.0
