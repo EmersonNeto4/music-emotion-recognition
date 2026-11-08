@@ -12,6 +12,7 @@ nbstripout
 # Áudio (10.1 / 10.2)
 librosa
 soundfile
+joblib            # extração das features em paralelo (vem com o scikit-learn, mas usamo-lo direto)
 
 # Letras (10.1 / 10.2)
 nltk
