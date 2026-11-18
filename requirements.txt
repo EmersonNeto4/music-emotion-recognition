@@ -21,10 +21,16 @@ nltk
 pillow
 scikit-image
 
-# Representações aprendidas (10.2) — instalar quando os modelos forem disponibilizados
-# torch
-# transformers
-# sentence-transformers
+# Representações aprendidas (10.2): os extratores do professor (references/ECAC_pretrained_extractors/,
+# versões mínimas do requirements.txt dessa pasta). Windows/macOS: o torch do PyPI já é a versão CPU.
+# Linux sem GPU NVIDIA: antes, pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
+torch>=2.1
+torchvision>=0.16
+torchlibrosa==0.1.0          # camadas do espectrograma da CNN14 (áudio)
+sentence-transformers>=2.6
+huggingface_hub>=0.20
+soxr>=0.3                    # reamostragem do áudio para 32 kHz
+tqdm>=4.60
 
 # Ler os slides das teóricas (references/Slides/*.pdf)
 pymupdf
