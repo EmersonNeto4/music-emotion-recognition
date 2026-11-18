@@ -672,6 +672,175 @@ separados, o que basta para uma CV que só corre em dev (#45).
 
 ---
 
+## 9 — Efeito do pré-processamento (notebook 09, Exp. 2)
+
+**O pré-processamento melhorou o score?**
+Não de forma que se consiga demonstrar. Do `raw` ao `scaled` o macro F1 vai de 0,271 a 0,280: **+0,009**,
+menos de um quinto do desvio entre folds do ponto de partida. Como todas as diferenças (0,007 a 0,021) são
+menores do que os desvios (0,015 a 0,054), fiz a comparação emparelhada — `cleaned`, `imputed` e `scaled`
+têm as mesmas 896 músicas e portanto correm nos mesmos folds. Nem assim: a imputação está à frente em
+**2 de 5 folds** apesar da média positiva, e a padronização, a melhor, em 4 de 5. **Nada se separa do
+ruído**, e é a ressalva que deixei escrita na #47 aplicada ao meu próprio resultado.
+O que *é* inequívoco não está na coluna do score: o desvio desce de forma monótona, **0,054 → 0,037 →
+0,024 → 0,015**. Aqui o pré-processamento compra estabilidade, não acerto — e é isso que vai permitir
+separar as nove células da grelha da 12. Evidência: `reports/tables/9_experiencia2.csv`,
+`9.1_emparelhado.csv`, `reports/figures/9.1_passos.png`.
+
+**O `raw` tem 914 linhas e o `cleaned` 896. Isso não invalida a comparação?**
+Enfraquece-a, e está dito na leitura da 9.1: a diferença `raw → cleaned` mistura "menos 18 linhas" com
+"valores corrigidos". É inevitável, porque tirar duplicados *é* parte da limpeza. A 9.4 separa as duas
+coisas, medindo a família 4.1 (só linhas) à parte das outras.
+
+**9.2 — Que passo moveu mais, e porque é decisivo para o kNN em particular?**
+A padronização: +0,015, mais do que os outros dois juntos, e é também a que mais encolhe o desvio
+(0,024 → 0,015). É decisiva para o kNN porque o kNN não tem parâmetros ajustados: só soma diferenças
+coluna a coluna, e numa distância euclidiana o peso de cada coluna é proporcional à sua variância. A
+`Duration` tem desvio-padrão de 62,9 s e as três colunas de anos entre 13,0 e 15,5, logo a `Duration` vale
+sozinha **87 % da distância** e as três datas juntas 13 %. Sem padronizar, o modelo procura vizinhos pela
+duração da faixa, que é das quatro a que menos tem a ver com emoção; depois, pesam 25 % cada. Para uma
+árvore de decisão seria irrelevante, que corta cada coluna à sua própria escala e não soma nada entre
+colunas. Evidência: `reports/tables/9.2_escalas.csv`.
+
+**9.3 — A ordem dos passos importa? Dá um caso deste dataset.**
+Importa, e o caso está construído dentro do código: tanto o `ecac.cleaning.error_masks` como o `fix_errors`
+começam por `sentinels_to_na`, e a docstring diz porquê. A razão são as **88 sentinelas da `Duration`** —
+60 a `0`, 21 a `-1`, 7 a `9999`. Se a regra de unidades de 4.3 ("< 30 s → × 60", "> 4800 s → ÷ 1000") fosse
+avaliada sobre a coluna crua, as 7 músicas com `9999` ficariam com **9,999 s**, uma duração de aspeto
+plausível que passaria por valor real e entraria na mediana da imputação, e as 21 com `-1` ficariam com
+−60 s. A dependência existir é a prova de que a ordem importa. Medi o custo de a ignorar: aplicando só a
+4.3, ficam 730 valores em vez de 642, com mínimo −1 e máximo 9999, e o desvio-padrão passa de **63 s para
+961 s**. Há um segundo caso no mesmo sítio: imputar antes de corrigir unidades encheria a mediana com
+valores em milissegundos (até 367 000, #24). Evidência: `reports/tables/9.3_ordem.csv`,
+`9.3_duration_por_ordem.csv`.
+
+**9.4 — Que parte da limpeza se pagou a si própria?**
+A **4.1, os duplicados**: +0,021, o maior ganho de toda a experiência. Mas o sinal forte não é o score, é o
+**k, que salta de 1 para 7**. Com as cópias presentes, o vizinho mais próximo de uma música é muitas vezes
+a sua própria cópia e `k = 1` acerta sempre; tiradas as 18, `k = 1` deixa de compensar e o modelo precisa
+de sete vizinhos — deixou de poder memorizar. A 4.2 dá +0,012 e a 4.3 **−0,015 face à 4.2** (a 4.3 inclui
+sempre a 4.2, pela razão da 9.3), o que é coerente com o `cleaned` inteiro ter ficado abaixo do `raw`.
+As famílias não somam: +0,021 +0,012 −0,015 daria ≈ +0,018 e o `cleaned` dá −0,014 — as regras interagem.
+
+**Porque é que a 4.4/4.5 dá exatamente 0,0000?**
+Porque é a mesma condição que o `raw`, de propósito. A decisão #29 estabeleceu que a 4.4 assinala e
+documenta mas não altera uma única célula. A linha existe na tabela para mostrar isso: o zero é a
+confirmação da #29 à quarta casa decimal, não um empate nem um erro.
+
+**9.5 — A limpeza baixou o score. O que quer dizer, e fica na mesma?**
+Baixaram dois passos: o `cleaned` (−0,014 face ao `raw`) e, dentro dele, a 4.3 (−0,015 face à 4.2). Três
+explicações, por ordem de quanto acredito nelas. **(1)** Não quer dizer nada: a diferença está dentro do
+ruído, como a comparação emparelhada mostrou. **(2)** A limpeza tira informação distintiva: a 4.3 anula
+anos impossíveis e o resultado é mais valores a serem substituídos pela mediana, que é a mesma para todos
+e portanto não distingue ninguém — trocar um valor errado mas distinto por um correto mas igual aos outros
+pode baixar o score sem tornar o modelo pior. **(3)** A mais incómoda: **os defeitos podem prever o alvo**.
+O dataset foi danificado de propósito e a 6.4 já mostrou que a falta do `Genres` depende do quadrante
+(#39); se um defeito se correlaciona com a classe, limpá-lo *tem* de baixar o score.
+Fica na mesma, e a (3) é o argumento mais forte a favor: se o `raw` ganha por ler o estrago, esse ganho não
+existe fora deste dataset. Além disso a regra 1 obriga a limpar o teste com as mesmas regras (4.6.1), a
+aplicação da 16 recebe músicas que não estão em catálogo nenhum, e o enunciado diz na grelha de avaliação
+que uma decisão que baixou o score e foi mantida por boa razão vale mais do que uma que o subiu e não se
+explica. E há contrapartida medida: mesmo onde a média desce, o desvio entre folds desce sempre.
+
+---
+
+## 10 — Áudio (10a) (notebook 10a)
+
+**Que grupos cobriram, e porquê esses quatro?**
+Ritmo (5 features), dinâmica (4), timbre (10) e harmonia (3) — 22 colunas, 4 dos 8 grupos da ref. [5]
+(decisão #50). O **ritmo** é o correlato de arousal mais estabelecido em MER e dos poucos que se mede bem
+em gravação misturada: o envelope de energia não precisa de separar fontes nem de identificar notas. A
+**dinâmica** é o descritor mais barato das notas (6.3.2), uma passagem pelos dados. O **timbre** é onde as
+notas dão mais ferramentas aplicáveis diretamente (6.3.2 o ZCR, 6.3.3 o centroide, o spectral edge
+frequency e a entropia espectral, 6.3.4 os MFCC). A **harmonia** é o mais pequeno e o mais importante: é o
+único que aponta à valência, os outros três apontam todos ao arousal.
+
+**Porque não expressividade nem textura, que também estão na lista dos oito?**
+Porque as aproximações baratas a esses dois grupos são colunas que já existem noutros: textura mede-se por
+planura espectral, que já está no timbre; expressividade por variação de RMS e amplitude dinâmica, que já
+estão na dinâmica. Pô-las como grupos à parte seria mudar a etiqueta às mesmas medições para inflacionar a
+contagem — cumpria a letra do enunciado e falhava a intenção. Medi-las a sério exige análise ao nível da
+nota (vibrato, articulação) ou separação de fontes, frágeis em gravação polifónica misturada. **Melodia**
+exige extração de f0, pouco fiável em polifonia. **Forma** é a relação entre secções, e 30 s raramente
+contêm mais do que uma.
+
+**Os dados apoiam o eixo esperado?**
+12 das 22 pela regra de desempate (o eixo com maior |ρ| parcial), mas o número agregado esconde o
+resultado. Por eixo esperado: arousal **10 de 12**, nenhum 2 de 7, valência **0 de 3**. Os dados mostram
+**14 features ligadas só ao arousal, 1 só à valência e 4 a nenhum**. A assimetria é o resultado principal:
+a maior |ρ| com a valência em todo o domínio é **0,177** e com o arousal é **0,508** — a melhor feature de
+valência é mais fraca do que a sexta melhor de arousal. As caixas por quadrante mostram-no cru: separam
+Q1+Q2 de Q3+Q4 e não separam dentro de cada par (centroide ~2500–2700 Hz em Q1/Q2 contra ~1700–1780 em
+Q3/Q4; razão harmónica ~0,65 contra ~0,83). **O áudio é um detetor de arousal**, e a fronteira que desenha
+no plano de Russell é horizontal. Confirma o que o enunciado diz (Louro et al.) pelo lado difícil, com três
+apostas explícitas na valência. Consequência para a 12: não contar com o áudio para separar Q1 de Q2 nem
+Q3 de Q4. Evidência: `reports/tables/10.1_audio_associacao.csv`,
+`reports/figures/10.1_audio_por_quadrante.png`.
+
+**Puseram a harmonia lá para captar a valência. Resultou?**
+Em parte, e a resposta tem duas metades. O `mode_major` **está** significativamente associado à valência
+com o sinal esperado — ρ = +0,125, p = 0,0002, sobrevive a Holm sobre os 44 testes. O que não previ foi que
+estivesse *ainda mais* associado ao arousal (−0,156), e por isso a regra do maior |ρ| o rotula "arousal".
+A proporção de modo maior por quadrante confirma a valência por um caminho independente da correlação
+parcial: **0,607 em Q1 contra 0,342 em Q2** (os dois de arousal alto) e **0,816 em Q4 contra 0,646 em Q3**
+(os dois de arousal baixo) — direção certa dentro de cada nível de arousal, nas duas vezes. As outras duas
+apostas falharam: o `harmonic_ratio` é a terceira associação mais forte de todo o conjunto (−0,479) mas com
+o arousal (mais energia percussiva, mais arousal), e o `low_energy_rate` idem. Ganhei uma que não esperava:
+o `beat_interval_sd` é a única ligada **só** à valência (−0,154) e eu classificara-a como "nenhum" —
+pulsação mais irregular, valência mais baixa.
+
+**O andamento devia ser *o* correlato de arousal e dá ρ = −0,047. Expliquem.**
+Não é um resultado nulo, é um **descritor avariado**, e vê-se por dois sinais. Primeiro, os três descritores
+de ritmo não concordam entre si: a densidade de ataques e a força média dos ataques correlacionam uma com a
+outra, como duas medidas do mesmo fenómeno, mas o andamento não correlaciona com nenhuma (−0,04 e −0,09) —
+quando três medidas do mesmo discordam, a isolada é a suspeita. Segundo, a distribuição está apertada à
+volta de 117 BPM (5.º ao 95.º percentil: 92 a 162), estreita de mais para um corpus que vai de baladas a
+punk: o estimador do librosa parte de um *prior* em 120 BPM e, com excertos de 30 s, parece devolver mais o
+prior do que a música. Corrigir erros de oitava — a avaria clássica destes estimadores — **não resolve**
+(ρ passa de −0,047 para +0,002), o que confirma que o problema não é a oitava. **Mantém-se na matriz**: a
+seleção da 11 há de descartá-la dentro do fold, e tirá-la à mão agora seria escolher features pela
+associação com o alvo medida em dev, que é a seleção fora do fold que a regra 2 proíbe.
+
+**Porque é que todo o áudio é lido a 22 050 Hz mono? (decisão #48)**
+Porque os excertos vêm a três taxas — em dev, 627 a 32 kHz, 191 a 22,05 kHz e 78 a 44,1 kHz — e os
+descritores espectrais medem-se até Nyquist, ou seja sobre bandas diferentes (16, 11 ou 22 kHz) conforme o
+ficheiro: duas músicas igualmente brilhantes dariam números diferentes só por causa da codificação. Não é
+fuga — a 4.5.1 já tinha testado e a taxa não depende do quadrante (χ² = 4,5, p = 0,61) —, é comparabilidade,
+e por isso o viés é ruído e não sinal. Medi-o nas 896 de dev, cada música comparada consigo própria: o
+centroide desvia **+0,29 σ** nas de 44,1 kHz e a **planura espectral −1,09 σ nas de 32 kHz *e* nas de
+44,1 kHz**, ou seja em 705 das 896 — a banda a mais é quase toda silêncio depois da compressão com perdas e
+arrasta a média geométrica. Contra os 0,16 σ com que rejeitei a duração do excerto na #32, é quase sete
+vezes mais. Reamostro para baixo e nunca para cima, para não inventar conteúdo nas 78. Evidência:
+`reports/tables/10.1_taxa_amostragem.csv`.
+
+**Porquê a janela de 93 ms?**
+É o compromisso que as notas põem em 6.3.1: a janela tem de ser curta o suficiente para a propriedade medida
+se poder supor constante dentro dela (estacionariedade) e longa o suficiente para a estimar — e um espetro
+sobre M amostras tem resolução f_s/M. 2048 amostras a 22 050 Hz dão 93 ms e 10,8 Hz de resolução; para
+timbre musical o habitual é 50–100 ms. A unidade de análise continua a ser a **música**, não a janela: cada
+descritor é calculado por janela e agregado ao excerto. É de propósito, porque as notas avisam que janelas
+da mesma gravação não são independentes e seriam uma variável de agrupamento — agregando, os grupos da CV
+da secção 8 mantêm-se válidos tal como estão.
+
+**22 colunas. Quantas dimensões, na verdade?**
+Muito menos. São 15 os pares com |ρ| ≥ 0,7, quase todos dentro do timbre: o centroide espectral e o rolloff
+a 85 % dão **0,98** — praticamente a mesma coluna, e não é acaso, ambos resumem onde está a massa do
+espetro, um pela média e o outro por um percentil. Com o ZCR, a planura, a entropia e o `mfcc1` formam um
+bloco entre 0,72 e 0,90: as 10 features de timbre são duas ou três direções independentes. Há ainda
+redundância entre grupos — o `mfcc1_mean` correlaciona 0,77 com o `rms_mean`, porque o primeiro coeficiente
+do MFCC é essencialmente a energia logarítmica (notas 6.3.4) e duplica a dinâmica. Importa porque a
+distância do kNN soma as colunas: seis colunas que medem a mesma coisa fazem com que essa coisa pese seis
+vezes. É o que a secção 11 existe para tratar, e um argumento para a coluna "transformada" da grelha da 12.
+Não retirei nenhuma coluna: decidir pela correlação medida em dev seria seleção fora do fold.
+Evidência: `reports/tables/10.1_audio_correlacao.csv`, `reports/figures/10.1_audio_correlacao.png`.
+
+**Quanto custa produzir a matriz?**
+**13 minutos** para as 1305 músicas, 0,6 s cada em paralelo. É a família mais cara das três por uma ordem de
+grandeza — as letras levam ~1 s no total — porque cada música obriga a descodificar um mp3 de 30 s e a
+correr sobre ele uma STFT, um cromagrama de CQT e uma separação harmónico/percussivo. A matriz sai 1305 × 22
+sem um único valor em falta: o áudio é a única das três fontes que está completa (#22).
+
+---
+
 ## 10 — Letras (10b) e tags (10.5) (notebook 10b)
 
 **Que features das letras extraíram, e porquê estas?**
