@@ -109,6 +109,10 @@ tinha no dia em que correu o notebook. Nada verifica a coerência, e isto já cu
   para o git, por causa do `nbstripout`). Os datasets dos exercícios (`Classnotes/data/`) também não.
 - `references/project_brief.pdf` é o enunciado do projeto (não é material das teóricas, mas vive
   aqui pela mesma razão: é uma cópia que não se edita).
+- `references/ECAC_pretrained_extractors/` são os modelos pré-treinados da 10.2 dados pelo professor
+  (áudio PANNs CNN14, letras all-MiniLM-L6-v2, capas ResNet-50), congelados: ver o README da pasta.
+  Também é uma cópia que não se edita; os pesos descarregam-se para `~/.cache/ecac_extractors` e não
+  vão para o git. A aplicação base da secção 16 ainda não foi publicada.
 - Ler um PDF (slides ou enunciado): `import pymupdf; doc = pymupdf.open(caminho)`, depois
   `page.get_text()` em cada página.
 
