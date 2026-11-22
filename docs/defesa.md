@@ -966,6 +966,52 @@ reproduzi-lo (#52). Na 10.1, as features não precisavam de um quadrado; aqui, a
 
 ---
 
+## 11 — Seleção e transformação (notebook 11)
+
+**O que é o "conjunto engenheirado" onde fizeram a seleção?**
+243 colunas em dev (#53): áudio 22, letras 22, capas 27, 4 numéricas dos metadados, as tags 0/1 e 22
+componentes SVD do TF-IDF das letras. Tudo o que aprende (vocabulários, SVD, medianas, escala) está dentro do
+pipeline (`ecac.selection.engineered_transformer`).
+
+**Porque meteram o TF-IDF reduzido e não completo?**
+Completo (~1400 colunas esparsas) perde para as 22 features das letras (0,456 contra 0,509): em tantas dimensões
+quase vazias, as distâncias ficam parecidas. Reduzido a 22 componentes por SVD e posto ao lado das 22, sobe para
+0,538, a favor em 4 dos 5 folds. Não é conclusivo, mas a direção é consistente.
+
+**Porque não padronizaram as tags?**
+Porque uma tag rara padronizada valeria z ≈ 7 para quem a tem e dominaria a distância. Ficam 0/1: cada tag pesa
+no máximo 1.
+
+**A seleção da 11.1 foi feita em todo o dev. Isso não é fuga?**
+Seria, se a usássemos para medir. A 11.1 só descreve o que cada método escolhe ("on the engineered features of the
+training songs"). Os scores vêm da 11.2/11.3, com o seletor reajustado dentro de cada fold do `evaluate` (notas,
+8.10: "anything chosen by looking at scores must be chosen inside the outer loop"). O teste não entra em nada.
+
+**Os três métodos concordam? (11.1)**
+Filtro e embedded sim: 11 das 16 em comum, contra 1,1 ao acaso. O wrapper discorda dos dois (2 de 16). O filtro
+escolhe descritores de áudio redundantes entre si (mediana |ρ| 0,61); o embedded espalha-se pelos blocos, porque a
+L1 fica com uma de cada grupo correlacionado; o wrapper junta 12 tags de géneros raros, que corrigem vizinhos.
+Sobrevivem aos três só `mfcc1_mean` (áudio → arousal) e `valence_mean` (letras → valência): um eixo por domínio.
+Evidência: `11.1_selecao_sobreposicao.csv`, `11.1_selecao_blocos.csv`.
+
+**Porque escolheram este embedded (L1 com quantis) e não uma Random Forest?**
+Por causa dos valores extremos, que ficaram (#29). Com `StandardScaler`, os extremos decidiriam a escala de cada
+coluna, e a L1 cortaria colunas por isso; os quantis tiram-lhes a alavanca. A Random Forest é robusta, mas a
+importância de impureza favorece as contínuas em relação às tags binárias (#55).
+
+**O embedded usa uma regressão logística, não o kNN. Isso importa? (11.2)**
+Importa para quais features escolhe (só 2 em comum com o wrapper, que usa o kNN). Mas dentro do fold serve melhor
+o kNN do que o filtro, em todas as dimensões (+0,01 a +0,08): o que o ajuda é penalizar a redundância, não
+parecer-se com o kNN. O que o modelo linear não vê são interações, e é aí que o wrapper difere.
+
+**Que método levaram para a 12, e quanto custaria o wrapper? (11.3)**
+O embedded (#56): é o melhor dentro do fold e, a 32 colunas, empata com as 243 (0,670 contra 0,675). Custa 9 s
+por ajuste nas engenheiradas e 111 s nas aprendidas. O wrapper custaria ~0,3 h por linha nas engenheiradas e ~6 h
+nas aprendidas (estimado), com uma terceira CV encaixada. Na curva otimista passa as 243 colunas, o que é sinal de
+se ajustar aos folds e não de ser melhor. Evidência: `11.3_selecao_knn.csv`.
+
+---
+
 ## Visão geral: as quatro fontes e as fases
 
 - **Metadata:** as colunas já existem → perceber, limpar, escolher quais ficam (secções 2–4).
