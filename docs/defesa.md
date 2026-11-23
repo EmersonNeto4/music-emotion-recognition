@@ -257,7 +257,7 @@ teste.
 
 **4.2.3 — Qual é a imputação tentadora e errada?**
 A `Duration` pela mediana de cada quadrante: parece respeitar o mecanismo (a falta "depende" do quadrante).
-Num kNN só com a `Duration`, faz o macro F1 passar de 0,25 (o acaso) para 0,53 sem a coluna ganhar
+Num kNN só com a `Duration`, faz o macro F1 passar de 0,25 (adivinhar com as proporções dá 0,23) para 0,53 sem a coluna ganhar
 informação: as 270 músicas em falta recebem um de quatro valores exatos e o kNN lê neles o rótulo. Usa o
 alvo, a dependência era do ano, e o ganho vem do valor imputado. A outra tentação, ler a duração do mp3,
 daria ~30 s a todas (são excertos). Evidência: `reports/tables/4.2.3_duration_imputacao.csv`.
@@ -870,7 +870,7 @@ do MERGE dizem das letras. Evidência: `reports/figures/10.1_letras_por_quadrant
 **Porque é que o TF-IDF não está na matriz pré-calculada?**
 Porque aprende dos dados: o vocabulário e o IDF vêm das letras de treino. Se fosse calculado em dev inteiro,
 as músicas de validação teriam escolhido o vocabulário. Fica no pipeline (`LyricsText` → `TfidfVectorizer`),
-ajustado em cada fold. São ~1400 colunas esparsas: o kNN só o usa reduzido (11, 12).
+ajustado em cada fold. São ~1600 colunas esparsas (com as stopwords, decisão 60): o kNN só o usa reduzido (11, 12).
 
 **Que colunas de tags se podem usar, e como se codificam (10.5)?**
 `Genres` e `Styles`. `Moods`/`MoodsAll`/`Themes` são a anotação de emoção (leakage, #9, #30) e os
@@ -884,11 +884,12 @@ uma propriedade da música (o metal soa tenso): é o tipo de relação que o mod
 género é outro, e é da 16.4: uma música fora do catálogo não o tem.
 
 **Tiraram as stopwords do TF-IDF. Testaram?**
-Sim (decisão 60). As notas avisam que tirá-las pode ser errado (6.2.4: melhora a CV aleatória e piora a por grupos, porque o
-conteúdo que sobra é específico de cada livro). Mudámos só o `stop_words`, nos dois protocolos: manter as stopwords dá médias
-um pouco maiores, mas nenhuma diferença se separa do ruído; na forma que entra na 11 e na 12 (22 features + SVD 22) é
-+0,008 ± 0,044. O mecanismo das notas aparece na direção: sem stopwords, a CV estratificada é mais otimista (distância de
-0,021 contra 0,003). Ficou como estava, porque mudar obrigava a refazer a 11 por um ganho que não se mede.
+Sim, e deixámos de as tirar (decisão 60). Mudámos só o `stop_words`, nos dois protocolos: manter as stopwords dá médias um
+pouco maiores nas seis comparações, mas nenhuma diferença se separa do ruído; na forma que entra na 11 e na 12 (22 features +
+SVD 22) é +0,008 ± 0,044. O mecanismo da 6.2.4 (a CV aleatória mais otimista sem stopwords) não aparece aqui: a distância
+entre protocolos encolhe numa representação e cresce nas outras duas. Ficou `None` porque, sem diferença medida, tudo o resto
+aponta para aí: as notas (6.2.3: o IDF torna a lista redundante), o aviso do scikit-learn sobre a lista `"english"`, e uma
+escolha arbitrária a menos. Refazer a 11 não é custo: a decisão 44 já manda correr tudo no fim.
 
 **Que modelo usaram para as letras (10.2)?**
 O fornecido pelo professor: all-MiniLM-L6-v2 (sentence-transformers, commit `1110a243…`), congelado, 384 números
@@ -909,9 +910,10 @@ contra 0,657 com a letra vizinha mais próxima) e nada no score (0,532 contra 0,
 fica o modo do professor (#57).
 
 **O MiniLM é melhor do que as vossas features?**
-Só com as letras, no `evaluate`: MiniLM 0,543 ± 0,046, as 22 features 0,509, as 22 + SVD 22 0,538, o TF-IDF
-completo 0,456. Ganha ao TF-IDF em todos os folds (+0,086). Às nossas não se separa (+0,034 ± 0,039 e
-+0,005 ± 0,039): as nossas chegam lá com 22 features com nome mais 22 componentes da SVD (sem nome), contra 384 dimensões sem nome.
+Não: empata. Só com as letras, no `evaluate`: as 22 + SVD 22 dão 0,546, o MiniLM 0,543 ± 0,046, as 22 features 0,509 e
+o TF-IDF completo 0,490. O MiniLM ganha ao TF-IDF em todos os folds (+0,053 ± 0,017); às nossas não se separa (−0,003 ±
+0,028 sobre as 22 + SVD 22, +0,034 ± 0,039 sobre as 22). As nossas chegam lá com 22 features com nome mais 22 componentes
+da SVD (sem nome), contra 384 dimensões sem nome.
 
 **Como garantiram que nada foi ajustado no teste (10.6)?**
 Três famílias. As features engenheiradas não aprendem nada: uma letra calculada sozinha dá o mesmo que dentro da
@@ -1004,9 +1006,9 @@ componentes SVD do TF-IDF das letras. Tudo o que aprende (vocabulários, SVD, me
 pipeline (`ecac.selection.engineered_transformer`).
 
 **Porque meteram o TF-IDF reduzido e não completo?**
-Completo (~1400 colunas esparsas) perde para as 22 features das letras (0,456 contra 0,509): em tantas dimensões
+Completo (~1600 colunas esparsas) perde para as 22 features das letras (0,490 contra 0,509, já com as stopwords, decisão 60): em tantas dimensões
 quase vazias, as distâncias ficam parecidas. Reduzido a 22 componentes por SVD e posto ao lado das 22, sobe para
-0,538, a favor em 4 dos 5 folds. Não é conclusivo, mas a direção é consistente.
+0,546 (+0,037 ± 0,041), a favor em 4 dos 5 folds. Não é conclusivo, mas a direção é consistente.
 
 **Porque não padronizaram as tags?**
 Porque uma tag rara padronizada valeria z ≈ 7 para quem a tem e dominaria a distância. Ficam 0/1: cada tag pesa

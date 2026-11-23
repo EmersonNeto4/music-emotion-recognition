@@ -46,7 +46,7 @@ DIMS = (3, 8, 16, 32)
 MEDIA_FILES = {"áudio": "audio_engineered.csv", "letras": "lyrics_engineered.csv", "capas": "cover_engineered.csv"}
 META_INPUT = NUMERIC + TAGS
 TFIDF_DIM = 22                      # tantas como as features engenheiradas das letras
-TFIDF_PARAMS = dict(min_df=5, stop_words="english", sublinear_tf=True)   # os do 10b
+TFIDF_PARAMS = dict(min_df=5, stop_words=None, sublinear_tf=True)   # os do 10b; sem lista de stopwords (decisão 60)
 
 
 def engineered_data(songs: pd.DataFrame) -> tuple[pd.DataFrame, dict]:

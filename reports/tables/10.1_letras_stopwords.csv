@@ -1,15 +1,15 @@
 protocolo,representação,stopwords,macro F1,± (folds),accuracy,k
-estratificada,TF-IDF completo,sem stopwords (atual),0.478,0.056,0.595,5
-estratificada,TF-IDF → SVD 22,sem stopwords (atual),0.481,0.025,0.619,11
-estratificada,engenheiradas + SVD 22,sem stopwords (atual),0.553,0.016,0.648,9
-estratificada,TF-IDF completo,com stopwords,0.493,0.048,0.607,7
-estratificada,TF-IDF → SVD 22,com stopwords,0.492,0.021,0.602,11
-estratificada,engenheiradas + SVD 22,com stopwords,0.567,0.07,0.655,13
+estratificada,TF-IDF completo,sem stopwords,0.478,0.056,0.595,5
+estratificada,TF-IDF → SVD 22,sem stopwords,0.481,0.025,0.619,11
+estratificada,engenheiradas + SVD 22,sem stopwords,0.553,0.016,0.648,9
+estratificada,TF-IDF completo,com stopwords (atual),0.493,0.048,0.607,7
+estratificada,TF-IDF → SVD 22,com stopwords (atual),0.492,0.021,0.602,11
+estratificada,engenheiradas + SVD 22,com stopwords (atual),0.567,0.07,0.655,13
 estratificada,TF-IDF só das 318 stopwords,—,0.352,0.029,0.462,5
-artist-disjoint,TF-IDF completo,sem stopwords (atual),0.456,0.032,0.59,9
-artist-disjoint,TF-IDF → SVD 22,sem stopwords (atual),0.471,0.03,0.604,7
-artist-disjoint,engenheiradas + SVD 22,sem stopwords (atual),0.538,0.075,0.647,5
-artist-disjoint,TF-IDF completo,com stopwords,0.49,0.049,0.602,7
-artist-disjoint,TF-IDF → SVD 22,com stopwords,0.473,0.027,0.612,21
-artist-disjoint,engenheiradas + SVD 22,com stopwords,0.546,0.049,0.663,9
+artist-disjoint,TF-IDF completo,sem stopwords,0.456,0.032,0.59,9
+artist-disjoint,TF-IDF → SVD 22,sem stopwords,0.471,0.03,0.604,7
+artist-disjoint,engenheiradas + SVD 22,sem stopwords,0.538,0.075,0.647,5
+artist-disjoint,TF-IDF completo,com stopwords (atual),0.49,0.049,0.602,7
+artist-disjoint,TF-IDF → SVD 22,com stopwords (atual),0.473,0.027,0.612,21
+artist-disjoint,engenheiradas + SVD 22,com stopwords (atual),0.546,0.049,0.663,9
 artist-disjoint,TF-IDF só das 318 stopwords,—,0.364,0.04,0.475,5
