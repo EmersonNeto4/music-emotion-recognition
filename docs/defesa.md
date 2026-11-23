@@ -1056,10 +1056,34 @@ Porque nas aprendidas há 4480 colunas para ~717 músicas de treino, e a covari�
 dimensões, sobe de 0,644 para 0,709 nas aprendidas e de 0,709 para 0,720 nas engenheiradas. Evidência:
 `11.4_lda_solver.csv`.
 
+**Com *shrinkage*, já se pode ajustar a LDA fora do fold?**
+Não. O *shrinkage* melhora a separação nas músicas que a LDA não viu (J de 0,36 para 1,41 nas aprendidas), mas
+nas músicas do ajuste o J sobe ainda mais (13,87): continua 9,9× maior do que fora. A LDA continua a decorar as
+músicas em que é ajustada, por isso vai sempre para dentro do fold. Evidência: `11.4_lda_ajuste_vs_fora.csv`.
+
 **Porque deram o mesmo peso a cada domínio nas aprendidas? (#58)**
 Porque, padronizadas coluna a coluna, as capas (2048 colunas) pesavam cinco vezes mais do que as letras (384) só
 por terem mais colunas: ficavam com 62 % do PCA, e as letras com 8 %. Com o mesmo peso por domínio, o kNN com todas
-as colunas sobe de 0,506 para 0,554. Ainda é uma proposta para o grupo, porque muda a 12.
+as colunas sobe de 0,506 para 0,554, a favor em 4 dos 5 folds. Evidência: `11.4_peso_blocos.csv`,
+`11.4_peso_blocos_folds.csv`.
+
+**E na linha "both", porque metade para cada família e não os quatro blocos iguais? (#58)**
+Porque com os quatro blocos iguais as aprendidas ficavam com 3/4 da distância só por serem três domínios, e a
+"both" ficava perto da "learned" à partida. A Exp. 3 compara famílias (engenheiradas, aprendidas, ambas), por isso
+cada família fica com metade. Foi escolhido pelo desenho, não pelo score: metade por família dá 0,623 e os quatro
+blocos iguais 0,604, a favor em só 3 de 5 folds. (Observação do Gonçalo na review do #65.)
+
+**Porque é que as células "selected" não têm o peso por bloco? (#58)**
+O peso serve para o PCA e a LDA, que combinam todas as colunas. Numa seleção de 3 a 32 colunas, com peso, uma coluna
+das letras valia ~2,3× uma das capas na distância (√(2048/384)) só por vir de um domínio mais pequeno. Sem peso, cada
+coluna escolhida fica padronizada sozinha. As colunas escolhidas são as mesmas nos dois casos, porque o embedded as
+ordena depois de as passar a quantis. Padronizar de novo depois do seletor também resolvia, mas punha as tags 0/1 a
+valer até ±7.
+
+**E as 88 músicas de dev sem capa, nas aprendidas?**
+O bloco das capas leva a mediana do fold, por isso essas músicas ficam parecidas umas com as outras nesse terço
+da distância. Não é um sinal do alvo: a falta de capa não está associada ao quadrante (7–11 % em cada um; χ²
+p = 0,65, V de Cramér 0,04). É ruído, não fuga. (Teste do Gonçalo no #65, repetido por nós.)
 
 **Quanta variância guardam 32 componentes? (11.4)**
 73 % nas engenheiradas e 32 % nas aprendidas. A análise paralela (cada coluna baralhada à parte como referência

@@ -1,10 +1,10 @@
 representação,colunas de entrada,redução,dimensões,saída máx.,um ajuste (s),var. explicada a 32
-engenheiradas,243,selected,"3, 8, 16, 32",32,8.3,
-engenheiradas,243,pca,"3, 8, 16, 32",32,0.1,0.727
-engenheiradas,243,lda,3,3,0.1,
-aprendidas,4480,selected,"3, 8, 16, 32",32,107.3,
-aprendidas,4480,pca,"3, 8, 16, 32",32,1.6,0.315
-aprendidas,4480,lda,3,3,23.3,
-ambas,4723,selected,"3, 8, 16, 32",32,111.0,
-ambas,4723,pca,"3, 8, 16, 32",32,1.5,0.352
-ambas,4723,lda,3,3,26.8,
+engenheiradas,243,selected,"3, 8, 16, 32",32,23.6,
+engenheiradas,243,pca,"3, 8, 16, 32",32,0.3,0.727
+engenheiradas,243,lda,3,3,0.2,
+aprendidas,4480,selected,"3, 8, 16, 32",32,269.0,
+aprendidas,4480,pca,"3, 8, 16, 32",32,5.7,0.315
+aprendidas,4480,lda,3,3,45.8,
+ambas,4723,selected,"3, 8, 16, 32",32,292.4,
+ambas,4723,pca,"3, 8, 16, 32",32,6.0,0.452
+ambas,4723,lda,3,3,54.3,

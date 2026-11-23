@@ -21,9 +21,13 @@ grelha da 12 custaria demasiado (é a resposta à 11.3).
 
 **As outras linhas da 12** (11.4): `learned_data` + `learned_transformer` (os vetores pré-treinados
 dos três domínios, 4480 colunas) e `both_data` + `both_transformer` (as engenheiradas ao lado das
-aprendidas). Cada domínio é padronizado e, por omissão, recebe o mesmo peso na distância
-(`EqualWeight`, decisão #58). **As colunas da 12** saem de `reducer(kind, dim)`: o embedded, o PCA ou
-a LDA com *shrinkage* (`lda`, decisão #59; no máximo 3 dimensões).
+aprendidas). Cada domínio é padronizado e recebe um peso fixo na distância (`EqualWeight`, decisão #58):
+nas aprendidas, o mesmo em cada domínio; em "both", metade para cada família (as engenheiradas e as
+aprendidas), e a metade das aprendidas repartida pelos três domínios. **As colunas da 12** saem de
+`reducer(kind, dim)`: o embedded, o PCA ou a LDA com *shrinkage* (`lda`, decisão #59; no máximo 3
+dimensões). O transformador de cada célula sai de `representation_transformer(row, kind, ...)`: nas
+células "selected" não há peso por bloco (#58), porque as poucas colunas escolhidas devem pesar o mesmo
+cada uma, e não consoante o tamanho do domínio de onde vêm.
 """
 from __future__ import annotations
 
@@ -104,22 +108,26 @@ def learned_data(songs: pd.DataFrame, domains=LEARNED) -> tuple[pd.DataFrame, di
 
 
 class EqualWeight(TransformerMixin, BaseEstimator):
-    """Divide o bloco inteiro pela raiz da sua variância total no treino, para que a soma das variâncias
-    das suas colunas seja 1. Postos lado a lado, blocos assim pesam todos o mesmo na distância euclidiana do
-    kNN, tenham 384 colunas ou 2048 (decisão #58; notas, 13.8: "the block with the larger numbers" domina)."""
+    """Multiplica o bloco inteiro por uma constante, ajustada no treino, para que a soma das variâncias das
+    suas colunas seja `share` (por omissão 1). Postos lado a lado, blocos com o mesmo `share` pesam o mesmo
+    na distância euclidiana do kNN, tenham 384 colunas ou 2048 (decisão #58; notas, 13.8: "the block with
+    the larger numbers" domina). As colunas constantes não contam, porque têm variância 0."""
+
+    def __init__(self, share: float = 1.0):
+        self.share = share
 
     def fit(self, X, y=None):
         total = float(np.asarray(X, dtype=float).var(axis=0).sum())
-        self.scale_ = 1.0 / np.sqrt(total) if total > 0 else 1.0
+        self.scale_ = np.sqrt(self.share / total) if total > 0 else 1.0
         return self
 
     def transform(self, X):
         return np.asarray(X, dtype=float) * self.scale_
 
 
-def _learned_branch(weight: bool) -> Pipeline:
+def _learned_branch(weight: bool, share: float = 1.0) -> Pipeline:
     steps = [("impute", SimpleImputer(strategy="median")), ("scale", StandardScaler())]
-    return Pipeline(steps + ([("weight", EqualWeight())] if weight else []))
+    return Pipeline(steps + ([("weight", EqualWeight(share))] if weight else []))
 
 
 def learned_transformer(blocks: dict, weight: bool = True) -> ColumnTransformer:
@@ -128,13 +136,47 @@ def learned_transformer(blocks: dict, weight: bool = True) -> ColumnTransformer:
     return ColumnTransformer([(d, _learned_branch(weight), cols) for d, cols in blocks.items()])
 
 
-def both_transformer(eng_blocks: dict, learned_blocks: dict, weight: bool = True) -> ColumnTransformer:
+BOTH_WEIGHTS = ("family", "domain", None)
+
+
+def both_transformer(eng_blocks: dict, learned_blocks: dict, weight: str | None = "family") -> ColumnTransformer:
     """A linha "both" da 12: o conjunto engenheirado (um bloco) ao lado dos vetores aprendidos (um bloco
-    por domínio). Com `weight`, cada um dos quatro blocos pesa o mesmo na distância (#58)."""
+    por domínio). `weight`:
+
+    - `"family"` (#58): metade da distância para cada família, as engenheiradas e as aprendidas; cada um
+      dos três domínios aprendidos fica com 1/6;
+    - `"domain"`: os quatro blocos pesam o mesmo, e as aprendidas ficam com 3/4;
+    - `None`: cada coluna padronizada vale o mesmo, e as ~4480 colunas aprendidas abafam as ~220
+      engenheiradas."""
+    if weight not in BOTH_WEIGHTS:
+        raise ValueError(f"weight tem de ser um de {BOTH_WEIGHTS}")
     eng_cols = [c for cols in eng_blocks.values() for c in cols] + META_INPUT + ["lyrics_text"]
-    eng = Pipeline([("eng", engineered_transformer(eng_blocks))] + ([("weight", EqualWeight())] if weight else []))
-    return ColumnTransformer([("engineered", eng, eng_cols)] +
-                             [(d, _learned_branch(weight), cols) for d, cols in learned_blocks.items()])
+    eng_steps = [("eng", engineered_transformer(eng_blocks))] + ([("weight", EqualWeight())] if weight else [])
+    share = 1.0 / len(learned_blocks) if weight == "family" else 1.0
+    return ColumnTransformer([("engineered", Pipeline(eng_steps), eng_cols)] +
+                             [(d, _learned_branch(weight is not None, share), cols)
+                              for d, cols in learned_blocks.items()])
+
+
+ROWS = ("engineered", "learned", "both")
+
+
+def representation_transformer(row: str, kind: str, eng_blocks: dict | None = None,
+                               learned_blocks: dict | None = None):
+    """O passo de representação de uma célula da 12 (linha `row` × redução `kind`).
+
+    O peso por bloco (#58) só entra antes do PCA e da LDA, que combinam todas as colunas e onde o tamanho de
+    cada domínio pesaria. Nas células `"selected"`, cada coluna fica padronizada sozinha: o embedded escolhe
+    as mesmas colunas com e sem peso (ordena-as depois de as passar a quantis), mas com peso uma coluna das
+    letras valeria ~2,3× uma das capas na distância (√(2048/384)) só por vir de um domínio mais pequeno."""
+    if row not in ROWS:
+        raise ValueError(f"linha desconhecida: {row}")
+    weighted = kind != "selected"
+    if row == "engineered":
+        return engineered_transformer(eng_blocks)
+    if row == "learned":
+        return learned_transformer(learned_blocks, weight=weighted)
+    return both_transformer(eng_blocks, learned_blocks, weight="family" if weighted else None)
 
 
 def both_data(songs: pd.DataFrame) -> tuple[pd.DataFrame, dict, dict]:
@@ -157,7 +199,7 @@ def lda(n_components: int = 3) -> LinearDiscriminantAnalysis:
 
 def reducer(kind: str, dim: int):
     """O passo de redução de uma célula da 12: `"selected"` (o embedded, #56), `"pca"` ou `"lda"`.
-    A LDA não passa de 3 (C − 1 com quatro classes)."""
+    A LDA não passa de 3 (C − 1 com quatro classes). Vai a seguir a `representation_transformer(row, kind)`."""
     if kind == "selected":
         return L1PathSelector(k=dim)
     if kind == "pca":
