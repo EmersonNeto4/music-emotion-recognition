@@ -883,13 +883,36 @@ O tamanho é parecido, o mecanismo não. O `MoodsAll` é a própria anotação d
 uma propriedade da música (o metal soa tenso): é o tipo de relação que o modelo deve aprender. O problema do
 género é outro, e é da 16.4: uma música fora do catálogo não o tem.
 
-**Como garantiram que nada foi ajustado no teste (10.6)?**
-Duas famílias. As features engenheiradas não aprendem nada: uma letra calculada sozinha dá o mesmo que dentro
-da matriz (verificado em 25 músicas). O que aprende (TF-IDF, tags, imputer) é um transformador sklearn,
-ajustado só no treino de cada fold pelo `evaluate`. A associação com o alvo foi medida só em dev.
+**Que modelo usaram para as letras (10.2)?**
+O fornecido pelo professor: all-MiniLM-L6-v2 (sentence-transformers, commit `1110a243…`), congelado, 384 números
+por letra. Não é escolhido por nós, por isso não fica preso à aplicação da 16. Foi extraído uma vez, na máquina do
+Emerson (#51); a re-extração de 40 letras de dev bate com o CSV até 5,5·10⁻⁷.
 
-**E a 10.2?**
-À espera dos modelos que os professores prometeram e da aplicação base da 16, onde o modelo tem de correr.
+**Para que foi treinado, e quão longe está da emoção (10.3)?**
+Para medir semelhança de significado (cerca de mil milhões de pares de textos relacionados). Pesa a forma e o tema
+mais do que a polaridade: *"I am happy"* fica mais perto de *"I am not happy"* (0,72) do que de *"I am sad"* (0,42).
+Nenhuma dimensão é "a valência": 288 das 384 não se associam a nenhum eixo, e a melhor na valência tem ρ parcial
+0,26, abaixo do nosso `negative_words` (0,39).
+
+**O que espera o modelo, o que fizeram às letras, o que se perdeu (10.4)?**
+No máximo 256 sub-palavras, sem maiúsculas. O extrator tira as linhas vazias, parte a letra pelas linhas em pedaços
+e faz a média pesada pelo tamanho. 48 % das letras de dev passam do limite: com os pedaços não se perde texto, mas
+perdem-se as maiúsculas, as estrofes e a ordem entre pedaços. Ler só o início mudaria pouco o vetor (cosseno 0,967,
+contra 0,657 com a letra vizinha mais próxima) e nada no score (0,532 contra 0,537, não se separam), por isso
+fica o modo do professor (#57).
+
+**O MiniLM é melhor do que as vossas features?**
+Só com as letras, no `evaluate`: MiniLM 0,543 ± 0,046, as 22 features 0,509, as 22 + SVD 22 0,538, o TF-IDF
+completo 0,456. Ganha ao TF-IDF em todos os folds (+0,086). Às nossas não se separa (+0,034 ± 0,039 e
++0,005 ± 0,039): as nossas chegam lá com 44 colunas com nome, em vez de 384 sem nome.
+
+**Como garantiram que nada foi ajustado no teste (10.6)?**
+Três famílias. As features engenheiradas não aprendem nada: uma letra calculada sozinha dá o mesmo que dentro da
+matriz (verificado em 25 músicas). O MiniLM está congelado: é uma transformação *stateless* (notas, 13.5 e 13.8), o
+mesmo ficheiro dá sempre o mesmo vetor (verificado em 40 letras), por isso extraiu-se tudo de uma vez, teste
+incluído, e as linhas de teste só se leem na 14. O que aprende (TF-IDF, tags, imputer; depois escala, seleção, PCA,
+LDA) é um transformador sklearn, ajustado só no treino de cada fold pelo `evaluate`. A associação com o alvo e as
+comparações foram medidas só em dev.
 
 ---
 
@@ -1090,8 +1113,8 @@ tratamento, que é o que as Exp. 3 e 4 leem.
 - [x] ~~O que fazer às 281 músicas Q3 sem áudio (4.2 / 4.5)~~ → não existem: cópia local incompleta (#22, 2026-10-24).
 - [x] ~~Letras trocadas? *Getting Closer* (McCartney) e *Getting Better* (Beatles) têm Jaccard 0,72 → 4.3.~~ → não se faz nada: a música de dev já saiu (#14) e corrigir obrigaria a decidir pelo conteúdo do teste; fica como limitação (#36, 2026-11-06).
 - [ ] **4.1:** validar com Gonçalo e Martim o grupo da CV (opção B, decisão #16) e a retirada do dev das versões de músicas de teste (#14). — **Gonçalo: validado (2026-11-06)**; falta o Martim. Registado na decisão #43 (2026-11-07): na prática já se segue (a #31 do Martim parte da opção B e a #37 aplicou-a), falta o acordo explícito.
-- [ ] **4.4:** validar com Emerson e Gonçalo que 4.4 não retira nenhuma linha (#29) — afeta o dataset de 4.6 — e o espaço multivariado sem `LowestYear` (#28). — **Gonçalo: #29 validada (2026-11-06)**; a #28 fica por ver.
+- [ ] **4.4:** validar com Emerson e Gonçalo que 4.4 não retira nenhuma linha (#29) — afeta o dataset de 4.6 — e o espaço multivariado sem `LowestYear` (#28). — **Gonçalo: #29 validada (2026-11-06); #28 validada (2026-11-23)**; falta o Emerson.
 - [x] **4.5:** validar a decisão #31 (acrescentar "mesma capa" ao grupo da CV) com o Emerson, que tem a secção 8, e abrir um PR `infra/` para a inversão com vírgula no `artist_key` (`The Heptones` / `Heptones, The`). — **Gonçalo: de acordo com a #31 (2026-11-06)**; aplicadas pelo Gonçalo, com o acordo do Emerson (decisão #37, 2026-11-06).
-- [ ] **7–14 (reprodutibilidade):** validar com Gonçalo e Martim a decisão #44 — cada comparação corre numa só máquina e os números do relatório são gerados no fim, numa só máquina. Na 4.2.3 o mesmo código dá accuracy 0,344 (macOS) e 0,375 (Windows).
-- [ ] **7.1 / 9:** validar com o Gonçalo a ressalva à #35 (#46): a Exp. 1 e o passo "raw" da Exp. 2 usam os dados crus da #45; o limpo é a entrada a partir do passo "cleaned". E com o Martim, dono da 9, as colunas do passo "raw" (#45).
-- [ ] **8.4:** validar com Gonçalo e Martim o protocolo daqui em diante = artist-disjoint (#47).
+- [x] **7–14 (reprodutibilidade):** validar com Gonçalo e Martim a decisão #44 — cada comparação corre numa só máquina e os números do relatório são gerados no fim, numa só máquina. Na 4.2.3 o mesmo código dá accuracy 0,344 (macOS) e 0,375 (Windows). — **validada pelos três (Gonçalo, 2026-11-23)**; fica por fazer o `requirements-lock.txt` (ressalva do Martim).
+- [ ] **7.1 / 9:** validar com o Gonçalo a ressalva à #35 (#46): a Exp. 1 e o passo "raw" da Exp. 2 usam os dados crus da #45; o limpo é a entrada a partir do passo "cleaned". E com o Martim, dono da 9, as colunas do passo "raw" (#45). — **Gonçalo: #46 validada (2026-11-23)**; falta o Martim na #45.
+- [x] **8.4:** validar com Gonçalo e Martim o protocolo daqui em diante = artist-disjoint (#47). — **validada pelos três (Gonçalo, 2026-11-23)**.
