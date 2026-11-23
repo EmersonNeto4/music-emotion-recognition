@@ -883,6 +883,13 @@ O tamanho é parecido, o mecanismo não. O `MoodsAll` é a própria anotação d
 uma propriedade da música (o metal soa tenso): é o tipo de relação que o modelo deve aprender. O problema do
 género é outro, e é da 16.4: uma música fora do catálogo não o tem.
 
+**Tiraram as stopwords do TF-IDF. Testaram?**
+Sim (decisão 58). As notas avisam que tirá-las pode ser errado (6.2.4: melhora a CV aleatória e piora a por grupos, porque o
+conteúdo que sobra é específico de cada livro). Mudámos só o `stop_words`, nos dois protocolos: manter as stopwords dá médias
+um pouco maiores, mas nenhuma diferença se separa do ruído; na forma que entra na 11 e na 12 (22 features + SVD 22) é
++0,008 ± 0,044. O mecanismo das notas aparece na direção: sem stopwords, a CV estratificada é mais otimista (distância de
+0,021 contra 0,003). Ficou como estava, porque mudar obrigava a refazer a 11 por um ganho que não se mede.
+
 **Que modelo usaram para as letras (10.2)?**
 O fornecido pelo professor: all-MiniLM-L6-v2 (sentence-transformers, commit `1110a243…`), congelado, 384 números
 por letra. Não é escolhido por nós, por isso não fica preso à aplicação da 16. Foi extraído uma vez, na máquina do
