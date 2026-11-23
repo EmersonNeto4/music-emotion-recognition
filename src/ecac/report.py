@@ -12,7 +12,7 @@ from .config import TABLES
 
 _LATEX_SPECIAL = {"\\": r"\textbackslash{}", "&": r"\&", "%": r"\%", "$": r"\$", "#": r"\#",
                   "_": r"\_", "{": r"\{", "}": r"\}", "~": r"\textasciitilde{}", "^": r"\textasciicircum{}"}
-_UNICODE_MATH = {"±": r"$\pm$", "→": r"$\to$", "≥": r"$\geq$", "≤": r"$\leq$", "−": r"$-$", "×": r"$\times$",
+_UNICODE_MATH = {"±": r"$\pm$", "→": r"$\to$", "≥": r"$\geq$", "≤": r"$\leq$", "≠": r"$\neq$", "−": r"$-$", "×": r"$\times$",
                  "ρ": r"$\rho$", "ε": r"$\varepsilon$", "²": r"\textsuperscript{2}", "∪": r"$\cup$"}
 _NUMBER = re.compile(r"^-?\d+\.\d+$")
 
