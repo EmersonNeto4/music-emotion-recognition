@@ -29,7 +29,9 @@ falso positivo: o dataset publicado tem defeitos próprios, que o \texttt{truth/
 \q{6.2} Sortearam-se dez (\texttt{SEED}) na proporção de cada detetor: 1 das regras, 2 do DBSCAN e 7 do
 univariado. Nenhum é um erro. Cinco são extremos legítimos (por exemplo, uma faixa de 372~s de Neil Diamond) e
 cinco pertencem a subpopulações reais, sobretudo à música dos anos 1950--70 (o grupo de 43 músicas de 4.4.3). O
-caso das regras (\texttt{Sample} = 0) mostrou que a regra estava mal formulada, não o dado. Isto apoia a \#29:
+caso das regras (\texttt{Sample} = 0) mostrou que a regra estava mal formulada, não o dado; fica como está
+(corrigi-la agora seria decidir com o \texttt{truth/}, como na \#38), sem efeito, porque o \texttt{Sample} é
+descartado (\#9). Isto apoia a \#29:
 apagar o que a 4.4 assinala apagaria música verdadeira.
 
 % 6.3 — Compare imputation methods on one column against the real values.
@@ -37,7 +39,8 @@ apagar o que a 4.4 assinala apagaria música verdadeira.
 mediana tem um erro absoluto médio de 0,9 anos e acerta exatamente 94\,\%. O \texttt{KNNImputer} ($k = 5$) erra
 2,3 anos, a mediana global 9,8 e a mediana do quadrante 9,7, além de usar o alvo. A regra acerta as 198 células
 que têm uma data irmã; o erro vem das 13 sem nenhuma (14,1 anos). Na \texttt{Duration}, a mediana subestima as
-124 durações que o \texttt{truth/} apagou em 79~s (mediana real 257~s, imputada 205~s).
+124 durações que o \texttt{truth/} apagou: todas recebem 205~s, a mediana real delas é 257~s, e o erro é de
+$-79$~s em média (89~s em valor absoluto).
 
 % 6.4 — What do these numbers allow one to conclude about the columns for which no ground truth exists?
 \q{6.4} A precisão de uma regra é uma propriedade da lógica, e transfere-se. O recall só vale para os padrões que

@@ -904,7 +904,7 @@ fica o modo do professor (#57).
 **O MiniLM é melhor do que as vossas features?**
 Só com as letras, no `evaluate`: MiniLM 0,543 ± 0,046, as 22 features 0,509, as 22 + SVD 22 0,538, o TF-IDF
 completo 0,456. Ganha ao TF-IDF em todos os folds (+0,086). Às nossas não se separa (+0,034 ± 0,039 e
-+0,005 ± 0,039): as nossas chegam lá com 44 colunas com nome, em vez de 384 sem nome.
++0,005 ± 0,039): as nossas chegam lá com 22 features com nome mais 22 componentes da SVD (sem nome), contra 384 dimensões sem nome.
 
 **Como garantiram que nada foi ajustado no teste (10.6)?**
 Três famílias. As features engenheiradas não aprendem nada: uma letra calculada sozinha dá o mesmo que dentro da

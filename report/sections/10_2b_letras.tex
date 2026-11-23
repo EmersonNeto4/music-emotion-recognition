@@ -7,7 +7,8 @@
 \texttt{1110a243}), com 384 números por letra. A re-extração de 40 letras de dev bate com os vetores guardados até
 $5{,}5\cdot10^{-7}$. Só com as letras, o MiniLM tem o macro F1 mais alto (tabela~\ref{tab:10.2b}). Ganha ao TF-IDF
 completo em todos os folds ($+0{,}086 \pm 0{,}042$), mas não se separa das nossas features ($+0{,}034 \pm 0{,}039$
-sobre as 22; $+0{,}005 \pm 0{,}039$ com a SVD), que chegam lá com 44 colunas com nome.
+sobre as 22; $+0{,}005 \pm 0{,}039$ com a SVD), que chegam lá com 22 features com nome e 22 componentes da SVD, contra
+384 dimensões sem nome.
 \emph{(10.3)} Foi treinado para medir semelhança de significado, em cerca de mil milhões de pares de textos. Pesa a
 forma e o tema mais do que a polaridade: \emph{``I am happy''} fica mais perto de \emph{``I am not happy''} (cosseno
 0,72) do que de \emph{``I am sad''} (0,42). Com a medida da 10.1, 288 das 384 dimensões não se associam a nenhum
