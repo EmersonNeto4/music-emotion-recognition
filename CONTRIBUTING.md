@@ -82,7 +82,7 @@ apontar com a variável `ECAC_DATA`.
 git clone https://github.com/EmersonNeto4/ecac-mer.git   # numa pasta fora do OneDrive/iCloud
 cd ecac-mer
 git switch dev                    # trabalha-se sempre a partir de dev
-python -m venv .venv               # macOS: python3 -m venv .venv
+python -m venv .venv               # Python 3.14 (o lock só serve nesta versão); macOS: python3 -m venv .venv
 .venv\Scripts\activate            # Windows (PowerShell)
 # source .venv/bin/activate        # macOS
 pip install -r requirements-lock.txt   # versões exatas: todos com o mesmo ambiente (decisão 44)

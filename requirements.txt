@@ -1,5 +1,9 @@
-# Python 3.10+. As bibliotecas que o projeto usa; as versões exatas estão no requirements-lock.txt, que é o que se
-# instala (ver o cabeçalho dele). Nova dependência: acrescentá-la aqui e voltar a gerar o lock no mesmo commit.
+# Python 3.14. As bibliotecas que o projeto usa. O que se instala é o requirements-lock.txt, gerado a partir daqui
+# com as versões exatas para Windows, macOS e Linux (decisão 44: todos com as mesmas versões das bibliotecas).
+# Nova dependência: acrescentá-la aqui e, no mesmo commit, regenerar o lock (igual em Windows e macOS):
+#   pip install uv
+#   uv pip compile requirements.txt --universal --python-version 3.14 -c requirements-lock.txt -o requirements-lock.txt
+# (o "-c requirements-lock.txt" mantém as versões que já lá estão e só resolve o que for novo)
 numpy
 pandas
 scipy
