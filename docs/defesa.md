@@ -1010,6 +1010,65 @@ por ajuste nas engenheiradas e 111 s nas aprendidas. O wrapper custaria ~0,3 h p
 nas aprendidas (estimado), com uma terceira CV encaixada. Na curva otimista passa as 243 colunas, o que é sinal de
 se ajustar aos folds e não de ser melhor. Evidência: `11.3_selecao_knn.csv`.
 
+**Qual é a diferença entre PCA e LDA? (11.4)**
+O PCA procura as direções de maior variância e não sabe nada da classe. A LDA procura as direções que maximizam a
+dispersão entre as médias das classes a dividir pela dispersão dentro das classes, e por isso precisa dos rótulos
+(notas, 10.2 e 10.7). As duas aprendem coisas dos dados, por isso ficam dentro do pipeline.
+
+**Quantas dimensões dá a LDA com quatro classes, e porquê? (11.4)**
+No máximo 3 (C − 1). A matriz de dispersão entre classes é feita com as 4 médias das classes, centradas na média
+geral. Essas 4 médias centradas somam zero (pesadas pelo tamanho das classes), por isso só 3 são independentes. O
+scikit-learn recusa `n_components=4`, e a coluna LDA da 12 só existe a 3.
+
+**O que é que a LDA, por usar os rótulos, exige do protocolo? (11.4)**
+Ser ajustada só no treino de cada fold. Mostrámo-lo sem kNN, com o critério que a própria LDA maximiza (J, a
+separação entre classes / dentro das classes). Nas aprendidas sem regularizar, J é 5,8 nas músicas em que a LDA foi
+ajustada e 0,36 nas que ela não viu. Na figura `11.4_projecoes_2d.png`, as músicas do ajuste formam grupos limpos,
+e as outras misturam-se. Ajustada fora do fold, a LDA pareceria quase perfeita. O PCA não vê os rótulos, mas também
+aprende a média e as direções, por isso também vai para dentro (notas, 10.10). Evidência: `11.4_lda_ajuste_vs_fora.csv`.
+
+**Porque usaram LDA com *shrinkage*? (#59)**
+Porque nas aprendidas há 4480 colunas para ~717 músicas de treino, e a covariância dentro das classes é singular
+(notas, 10.7: "has to be regularized"). O *shrinkage* de Ledoit–Wolf puxa-a para uma diagonal. Dentro do fold, a 3
+dimensões, sobe de 0,644 para 0,709 nas aprendidas e de 0,709 para 0,720 nas engenheiradas. Evidência:
+`11.4_lda_solver.csv`.
+
+**Porque deram o mesmo peso a cada domínio nas aprendidas? (#58)**
+Porque, padronizadas coluna a coluna, as capas (2048 colunas) pesavam cinco vezes mais do que as letras (384) só
+por terem mais colunas: ficavam com 62 % do PCA, e as letras com 8 %. Com o mesmo peso por domínio, o kNN com todas
+as colunas sobe de 0,506 para 0,554. Ainda é uma proposta para o grupo, porque muda a 12.
+
+**Quanta variância guardam 32 componentes? (11.4)**
+73 % nas engenheiradas e 32 % nas aprendidas. A análise paralela (cada coluna baralhada à parte como referência
+sem estrutura) deixa 19 componentes acima do ruído nas engenheiradas e 112 nas aprendidas. Mas variância não é
+informação sobre o quadrante (notas, 10.3): a LDA, que nem sequer procura variância, é a que tem melhor score na
+11, só com 3 dimensões. Evidência: `11.4_pca_variancia.csv`, `11.4_variancia_explicada.png`.
+
+**O que significa uma dimensão de um embedding? (11.5)**
+Sozinha, nada: não tem nome, nem unidade, e a base é arbitrária (notas, 12.2 e 13.2). Mostrámo-lo rodando os
+vetores com uma matriz ortogonal ao acaso, o que não muda nenhuma distância. O kNN com todas as coordenadas e o PCA
+dão exatamente o mesmo. O filtro escolhe 16 coordenadas completamente diferentes (0 em comum), com praticamente o
+mesmo score. Nem nas capas, onde a ReLU privilegia a base, as coordenadas originais foram melhores do que direções
+ao acaso. Evidência: `11.5_rotacao.csv`.
+
+**E o que se segue para selecionar entre elas? (11.5)**
+Que selecionar coordenadas de um embedding é escolher eixos arbitrários: o resultado depende da base, não se
+interpreta, e cada coordenada sozinha vale pouco. Nas letras, 16 coordenadas escolhidas dão 0,476, todas dão 0,543,
+e o PCA a 16 dá 0,556, porque cada componente combina todas as coordenadas. A expectativa para a 12 é a
+transformação ganhar à seleção nas aprendidas.
+
+**O que acontece às distâncias quando a dimensão cresce, com ~700 músicas? (11.6)**
+Perdem contraste: a distância ao vizinho mais próximo aproxima-se da distância ao mais distante (notas, 10.1). Em
+ruído, a razão vai de 0,02 com 2 dimensões a 0,93 com 3179. Nos nossos dados é mais suave (0,39 com as aprendidas
+todas), porque os dados vivem perto de estruturas de dimensão menor. Mas a fração de vizinhos do mesmo quadrante
+deixa de subir a partir de ~1000 colunas aprendidas e desce com todas. Evidência: `11.6_concentracao.png`.
+
+**Então porque é que nenhuma representação se compara na dimensão nativa? (11.6)**
+Porque as dimensões nativas são 243, 4480 e 4723, e comparar assim mistura a representação com a dimensão. As
+aprendidas seriam penalizadas por terem mais colunas, não por serem piores (0,554 com todas, 0,709 reduzidas a 3
+por LDA). Com d > n também nada se estima bem. Na mesma dimensão, a diferença que sobra é a da representação ou do
+tratamento, que é o que as Exp. 3 e 4 leem.
+
 ---
 
 ## Visão geral: as quatro fontes e as fases
