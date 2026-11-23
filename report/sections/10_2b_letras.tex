@@ -14,8 +14,9 @@ forma e o tema mais do que a polaridade: \emph{``I am happy''} fica mais perto d
 eixo, e a melhor na valência ($0{,}26$) fica abaixo do \texttt{negative\_words}.
 \emph{(10.4)} O modelo lê no máximo 256 sub-palavras, sem maiúsculas. O extrator tira as linhas vazias, parte a letra
 pelas linhas em pedaços e faz a média pesada pelo tamanho. 48\,\% das letras de dev passam do limite: não se perde
-texto, mas perdem-se as maiúsculas, as estrofes e a ordem entre pedaços. Ler só o início mudaria pouco (cosseno
-0,967, contra 0,657 com a letra vizinha mais próxima), por isso fica o modo do professor (\#57).
+texto, mas perdem-se as maiúsculas, as estrofes e a ordem entre pedaços. Ler só o início mudaria pouco o vetor
+(cosseno 0,967, contra 0,657 com a letra vizinha mais próxima) e nada no score (0,532 contra 0,537; $+0{,}005 \pm
+0{,}054$), por isso fica o modo do professor (\#57).
 
 \begin{table}[ht]\centering\small
 \tabela{10.2_letras_knn}
