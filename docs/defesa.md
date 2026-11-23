@@ -897,8 +897,9 @@ Nenhuma dimensão é "a valência": 288 das 384 não se associam a nenhum eixo, 
 **O que espera o modelo, o que fizeram às letras, o que se perdeu (10.4)?**
 No máximo 256 sub-palavras, sem maiúsculas. O extrator tira as linhas vazias, parte a letra pelas linhas em pedaços
 e faz a média pesada pelo tamanho. 48 % das letras de dev passam do limite: com os pedaços não se perde texto, mas
-perdem-se as maiúsculas, as estrofes e a ordem entre pedaços. Ler só o início mudaria pouco (cosseno 0,967, contra
-0,657 com a letra vizinha mais próxima), por isso fica o modo do professor (#57).
+perdem-se as maiúsculas, as estrofes e a ordem entre pedaços. Ler só o início mudaria pouco o vetor (cosseno 0,967,
+contra 0,657 com a letra vizinha mais próxima) e nada no score (0,532 contra 0,537, não se separam), por isso
+fica o modo do professor (#57).
 
 **O MiniLM é melhor do que as vossas features?**
 Só com as letras, no `evaluate`: MiniLM 0,543 ± 0,046, as 22 features 0,509, as 22 + SVD 22 0,538, o TF-IDF
