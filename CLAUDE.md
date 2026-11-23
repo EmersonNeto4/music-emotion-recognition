@@ -71,8 +71,9 @@ mesma numeração.
   um dono por ficheiro, **no máximo 12 páginas**. Tabelas entram por `\tabela{nome}`, geradas dos CSV
   de `reports/tables/` por `report/tabelas.py`; nunca copiar números à mão.
 - `data/` nunca vai para o git (CC BY-NC, GB de áudio).
-- Python 3.10+, pandas, scikit-learn ≥1.4, imbalanced-learn, librosa, matplotlib/seaborn.
-  Nova dependência → acrescentar a `requirements.txt` no mesmo commit.
+- Python 3.14, pandas, scikit-learn ≥1.4, imbalanced-learn, librosa, matplotlib/seaborn.
+  Instala-se do `requirements-lock.txt` (versões exatas). Nova dependência → acrescentar a `requirements.txt`
+  e regenerar o lock no mesmo commit, com o comando do cabeçalho do `requirements.txt` (`uv pip compile …`).
 
 ## `artifacts/` é estado local, não verdade partilhada
 
