@@ -246,7 +246,7 @@ Numa regressão logística com ano e quadrante, o quadrante deixa de contar (p 0
 A pergunta que decide não é o mecanismo, é "há uma coluna observada que saiba o valor que falta?".
 - Datas: sim, a irmã (`Year` = `ActualYear` em 92 %) → regra, sem aprender nada; mediana só para as 70
   músicas sem nenhuma data.
-- `Genres`: sim, os `Styles` → mapa estilo → género, 95 % de acerto em artistas não vistos (moda: 52 %).
+- `Genres`: sim, os `Styles` → mapa estilo → género, 94 % de acerto em artistas não vistos (moda: 51 %).
 - `Duration`: não (o ano quase não a prevê, Spearman 0,19) → mediana; a da década mudaria só −5 s.
 Evidência: decisões #19–#21, `ecac.imputation.MetadataImputer`.
 
