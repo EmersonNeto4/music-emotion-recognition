@@ -2,17 +2,28 @@
 
 Correr depois de os notebooks escreverem os CSV, a partir da raiz do repositório:
     python report/tabelas.py
-Cada secção acrescenta aqui as suas tabelas. Uma tabela por linha: nome do CSV, colunas, cabeçalhos.
+Cada secção acrescenta aqui as suas tabelas. Uma tabela por linha: nome do CSV, colunas, cabeçalhos e,
+opcionalmente, um dicionário com outros argumentos de `csv_to_tex` (ex.: `align` para colunas de texto longo).
 """
 from ecac.report import csv_to_tex
 
 TABLES = [
+    # 4.2–4.6, 5 (notebooks 04 e 06; Gonçalo)
+    ("4.2.3_duration_imputacao", ["imputação", "macro F1", "± F1", "accuracy", "± acc"], None),
+    ("4.6.2_custo", ["decisão", "o que faz", "linhas retiradas (dev)", "valores mexidos (dev)"],
+     {"linhas retiradas (dev)": "linhas", "valores mexidos (dev)": "valores"}),
+    ("5_baselines", None, None),
+    # 6 (notebook 07; Gonçalo)
+    ("6.1_detetores", ["detetor", "assinala", "no truth", "fora do truth", "precisão (contra o truth)"],
+     {"precisão (contra o truth)": "precisão"}),
+    # 10.2 letras (notebook 10b; Gonçalo)
+    ("10.2_letras_knn", ["representação", "colunas", "macro F1", "± (folds)", "accuracy"], {"± (folds)": "±"}),
     # 7–8 (notebook 08)
     ("7.2_baseline", ["pipeline", "macro F1", "accuracy"], None),
     ("8.1_protocolos", ["protocolo", "macro F1", "accuracy"], None),
 ]
 
 if __name__ == "__main__":
-    for name, columns, rename in TABLES:
-        csv_to_tex(name, columns=columns, rename=rename)
+    for name, columns, rename, *extra in TABLES:
+        csv_to_tex(name, columns=columns, rename=rename, **(extra[0] if extra else {}))
         print("escrita:", f"reports/tables/{name}.tex")

@@ -13,4 +13,4 @@ decisão,secção,o que faz,linhas retiradas (dev),linhas retiradas (teste),valo
 #20,4.2.2,Duration em falta → mediana de dev,0,0,270,119,todas ficam com a mesma duração
 #21,4.2.2,Genres em falta → género dos Styles,0,0,94,40,~5 % de géneros errados
 #29,4.4,"outliers assinalados, nenhum apagado",0,0,0,0,nenhuma (66 de dev ficam assinalados)
-#31,4.5,mesma capa no grupo da CV (pendente),0,0,0,0,nenhuma: muda o group de 5 músicas
+#31,4.5,mesma capa no grupo da CV (#37),0,0,0,0,nenhuma: muda o group de 5 músicas
