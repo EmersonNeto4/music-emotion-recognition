@@ -1,16 +1,50 @@
 % Secção 6 do enunciado. Dono: Gonçalo. Orçamento: ~0.6 página(s) (total ≤ 12).
 % Cada resposta fica sob o número da sua pergunta (\q{N.N}). Uma figura ou tabela não é
 % resposta sem a frase que a lê. Números só de tabelas geradas pelo código (\input{...}).
+% Evidência: notebook 07 (o único que lê data/truth/); reports/tables/6.*.csv; decisão #38.
 \section{Avaliação da limpeza}\label{sec:6}
 
 % 6.1 — Using truth/, evaluate the detectors of 4 as classifiers. What was found, what was missed, what was flagged and had never been damaged?
-\q{6.1} \todo
+\q{6.1} O \texttt{truth/} só foi aberto depois de todas as decisões de limpeza estarem tomadas, e só em dev (804
+células; as 336 do teste ficaram por ver). Cada detetor é tratado como um classificador de células
+(tabela~\ref{tab:6.1}). As regras de 4.3 são o melhor: 174 das 183 células que assinalam estão no
+\texttt{truth/}. Encontram todos os erros de unidade, de ano futuro, de par de datas e de pesos (137 células), e
+as reparações de unidade devolvem o valor original em 64 de 64. A 4.1 encontra os 18 duplicados exatos, e a sua
+chave junta a grafia danificada com a original em 81 de 81 artistas e em 64 de 65 títulos. Ficaram por apanhar
+três coisas. A primeira é o \texttt{ActualYear} = 1900, uma sentinela que a lista não tem. Das 9 ocorrências, 6
+caíram na regra do par; as outras 3 só foram assinaladas pela 4.4, que não apaga nada (\#29), e ficam no dataset
+limpo (\#38). A segunda é um apóstrofo curvo que a normalização do título apaga em vez de converter. A terceira
+são três outliers plantados: dois na \texttt{Relevance}, descartada, e um \texttt{LowestYear} só anómalo no conjunto.
+Assinalado e nunca danificado é quase tudo o que a 4.2 e a 4.4 assinalam. Na 4.2, é a falta do próprio dataset,
+que o \texttt{truth/} não regista. Na 4.4, um valor raro não é um defeito.
+
+\begin{table}[ht]\centering\small
+\tabela{6.1_detetores}
+\caption{6.1: cada detetor como classificador de células, em dev. ``Fora do truth'' não é automaticamente um
+falso positivo: o dataset publicado tem defeitos próprios, que o \texttt{truth/} não regista.}
+\label{tab:6.1}
+\end{table}
 
 % 6.2 — Take ten records flagged by a detector and absent from truth/. For each: an error, a legitimate extreme, or a member of a real sub-population?
-\q{6.2} \todo
+\q{6.2} Sortearam-se dez (\texttt{SEED}) na proporção de cada detetor: 1 das regras, 2 do DBSCAN e 7 do
+univariado. Nenhum é um erro. Cinco são extremos legítimos (por exemplo, uma faixa de 372~s de Neil Diamond) e
+cinco pertencem a subpopulações reais, sobretudo à música dos anos 1950--70 (o grupo de 43 músicas de 4.4.3). O
+caso das regras (\texttt{Sample} = 0) mostrou que a regra estava mal formulada, não o dado. Isto apoia a \#29:
+apagar o que a 4.4 assinala apagaria música verdadeira.
 
 % 6.3 — Compare imputation methods on one column against the real values.
-\q{6.3} \todo
+\q{6.3} No \texttt{ActualYear}, nas 211 células em falta com valor real conhecido, a regra das irmãs com a
+mediana tem um erro absoluto médio de 0,9 anos e acerta exatamente 94\,\%. O \texttt{KNNImputer} ($k = 5$) erra
+2,3 anos, a mediana global 9,8 e a mediana do quadrante 9,7, além de usar o alvo. A regra acerta as 198 células
+que têm uma data irmã; o erro vem das 13 sem nenhuma (14,1 anos). Na \texttt{Duration}, a mediana subestima as
+124 durações que o \texttt{truth/} apagou em 79~s (mediana real 257~s, imputada 205~s).
 
 % 6.4 — What do these numbers allow one to conclude about the columns for which no ground truth exists?
-\q{6.4} \todo
+\q{6.4} A precisão de uma regra é uma propriedade da lógica, e transfere-se. O recall só vale para os padrões que
+alguém pensou procurar: o 1900 passou. Um valor assinalado pela 4.4 não é evidência de erro (6.2). A regra das
+irmãs transfere-se para qualquer data com irmã, mas a mediana não: é boa numa coluna MCAR e enviesada numa MNAR,
+e sem verdade não se sabe qual das duas é. A falta injetada na \texttt{Duration} era MNAR (depende do valor real,
+$p \approx 10^{-17}$), invisível nos dados observados, onde a 4.2.1 viu MAR pelo ano. O \texttt{ActualYear} dependia do
+número de músicas do artista ($p = 3\cdot10^{-5}$), uma coluna que tínhamos e não testámos. E o \texttt{Genres}
+era MAR sobre o alvo, não MNAR. ``Não depende de nada do que testámos'' não é o mesmo que MCAR. Os números
+pequenos garantem pouco: 11 de 11 só assegura, a 95\,\%, um recall acima de 0,74 (Wilson).

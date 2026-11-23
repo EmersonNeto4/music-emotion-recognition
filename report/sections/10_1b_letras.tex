@@ -1,5 +1,24 @@
 % Parte da 10.1 do enunciado: letras. Dono: Gonçalo. Orçamento: ~0.35 página(s) (total ≤ 12).
 % Cada resposta fica sob o número da sua pergunta (\q{N.N}). Uma figura ou tabela não é
 % resposta sem a frase que a lê. Números só de tabelas geradas pelo código (\tabela{...}).
+% Evidência: notebook 10b; ecac.lyrics; reports/tables/10.1_letras_features.csv, 10.1_letras_associacao.csv;
+% decisões #40–#42.
 % 10.1 — Extract engineered features from each domain. The choice of features and of tools is free. Audio, lyrics and cover have at least 10 columns each, covering at least: domain groups covered audio 4 of: melody, harmony, rhythm, dynamics, tone colour, expressivity, texture, form [5] lyrics 3 of: content, style, song structure, semantics [6] cover 3 of: colour, texture, composition, content [7] The metadata contributes the columns kept in 3. A feature is one column: the mean and the standard deviation of a descriptor are two. Each feature is documented with what it measures, how it is computed and with which parameters, and the axis of Figure 1 it is expected to inform: valence, arousal or neither. Features computed the same way are documented together. Does the data support the expected axis? Compare it with the association of each feature with valence and with arousal, on the training songs.
-\paragraph{Letras.} \todo
+\paragraph{Letras.} 22 features em três grupos de Malheiro et al.~\cite{malheiro}. \emph{Estrutura} (6):
+comprimento em palavras e em linhas, número de secções, repetição de linhas, refrão e título na letra.
+\emph{Estilo} (10): diversidade lexical (MATTR), comprimento das palavras, exclamações, interrogações,
+maiúsculas, vocalizações, vozes de fundo, calão e foco no ``eu'' e no ``tu''. \emph{Semântica} (6): valência e
+arousal médios das palavras no léxico de Warriner et al.~\cite{warriner} (13\,905 lemas), palavras positivas,
+negativas e intensas, e negações. O quarto grupo, o \emph{conteúdo}, é o TF-IDF: como aprende o vocabulário, vive
+no pipeline (1418 palavras no treino de um fold). Tudo é regex e um léxico fixo, por isso a aplicação da 16
+recalcula as features sem modelos.
+
+Em dev, a valência e o arousal têm $\rho = 0{,}58$, e quase tudo o que se associa a um eixo arrasta o outro. Por
+isso o veredito usa a correlação parcial de Spearman, com o outro eixo fixo (Holm a 1\,\%,
+$|\rho| \geq 0{,}1$). Os dados apoiam o eixo esperado em 12 das 22 features. A semântica é valência, e é o grupo
+mais forte (\texttt{negative\_words} $-0{,}39$, \texttt{valence\_mean} $0{,}36$, \texttt{positive\_words}
+$0{,}23$). O comprimento e os sinais de excitação são arousal (\texttt{n\_words} e \texttt{n\_lines} $0{,}29$,
+exclamações $0{,}22$, calão $0{,}21$). Duas saem num eixo inesperado: as secções são arousal, porque voltam a
+medir o comprimento, e a repetição é valência ($0{,}14$). As outras 8 não informam nenhum eixo (pronomes,
+negações, diversidade lexical, refrão). O maior $\varepsilon^2$ contra o quadrante é 0,28 (\texttt{valence\_mean}):
+as letras separam bem mais do que as capas.

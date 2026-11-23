@@ -14,6 +14,11 @@ TABLES = [
     ("4.6.2_custo", ["decisão", "o que faz", "linhas retiradas (dev)", "valores mexidos (dev)"],
      {"linhas retiradas (dev)": "linhas", "valores mexidos (dev)": "valores"}),
     ("5_baselines", None, None),
+    # 6 (notebook 07; Gonçalo)
+    ("6.1_detetores", ["detetor", "assinala", "no truth", "fora do truth", "precisão (contra o truth)"],
+     {"precisão (contra o truth)": "precisão"}),
+    # 10.2 letras (notebook 10b; Gonçalo)
+    ("10.2_letras_knn", ["representação", "colunas", "macro F1", "± (folds)", "accuracy"], {"± (folds)": "±"}),
     # 7–8 (notebook 08)
     ("7.2_baseline", ["pipeline", "macro F1", "accuracy"], None),
     ("8.1_protocolos", ["protocolo", "macro F1", "accuracy"], None),
