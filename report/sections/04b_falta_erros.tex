@@ -7,54 +7,43 @@
 \subsection*{4.2 Valores em falta}
 
 % 4.2.1 — Classify the missingness mechanism of each column. Justify from the data, not from the column name.
-\q{4.2.1} ``Em falta'' inclui as sentinelas: valores exatos muito repetidos e fora do domínio (\texttt{Duration}
-0 aparece 59 vezes, a duração real mais comum 10; \#18). O mecanismo vem do que a falta acompanha em dev:
-recolha, ano, falta das outras colunas, quadrante. \texttt{Styles}, \texttt{Moods}, \texttt{Sample} e
-\texttt{Relevance} faltam a 100\,\% na recolha \texttt{New} (MAR pela recolha), e 42 músicas \texttt{Old} não
-têm nenhuma data; fora desse bloco o \texttt{ActualYear} não depende do quadrante ($p = 0{,}66$; MCAR). A
-\texttt{Duration} (30\,\%) falta mais nas músicas antigas ($p = 6\cdot10^{-4}$), e a dependência do quadrante
-($p = 0{,}04$) desaparece com o ano ($p = 0{,}58$): MAR pelo ano. O \texttt{Genres} (14\,\%) depende só do
-quadrante (Q4 21\,\%, Q1 6\,\%, $p = 2\cdot10^{-5}$), que é o alvo: MNAR provável (a secção~\ref{sec:6} corrige
-o nome).
+\q{4.2.1} ``Em falta'' inclui as sentinelas, valores exatos muito repetidos e fora do domínio (\texttt{Duration} 0
+aparece 59 vezes, a duração real mais comum 10; \#18). O mecanismo vem do que a falta acompanha em dev.
+\texttt{Styles}, \texttt{Moods}, \texttt{Sample} e \texttt{Relevance} faltam em toda a recolha \texttt{New} (MAR
+pela recolha), e 42 músicas \texttt{Old} não têm datas; fora delas, o \texttt{ActualYear} não depende do quadrante
+($p = 0{,}66$; MCAR). A \texttt{Duration} (30\,\%) falta mais nas músicas antigas, e a dependência do quadrante
+desaparece com o ano ($p$ de 0,04 para 0,58): MAR pelo ano. O \texttt{Genres} depende só do quadrante (Q4
+21\,\%, Q1 6\,\%), que é o alvo: MNAR provável (a secção~\ref{sec:6} corrige o nome).
 
 % 4.2.2 — Impute. Why should the method differ between columns?
-\q{4.2.2} O método muda porque o que o decide é haver, ou não, uma coluna observada que saiba o valor que falta
-(decisões \#19--\#21). Nas datas há: a irmã (\texttt{Year} = \texttt{ActualYear} em 92\,\% dos 631 pares). As
-datas preenchem-se por regra, e a mediana só entra nas 70 músicas sem nenhuma data. No \texttt{Genres} também:
-o género mais frequente de cada estilo acerta 94\,\% em artistas não vistos, contra 51\,\% da moda. Na
-\texttt{Duration} não, porque o ano quase não a prevê ($\rho = 0{,}19$): fica a mediana, e a da década mudaria o
-valor imputado só em $-5$~s, em média. As medianas e o mapa estilo $\to$ género aprendem-se no treino de cada fold.
+\q{4.2.2} O que decide é haver uma coluna observada que saiba o valor (\#19--\#21). Nas datas há a irmã
+(\texttt{Year} = \texttt{ActualYear} em 92\,\% dos pares): regra, e a mediana só nas 70 músicas sem nenhuma data.
+No \texttt{Genres}, os \texttt{Styles}: o género mais frequente de cada estilo acerta 94\,\% em artistas não vistos
+(a moda, 51\,\%). Na \texttt{Duration} não há ($\rho = 0{,}19$ com o ano): mediana. Tudo o que aprende
+(medianas, mapa estilo $\to$ género) é ajustado no treino de cada fold.
 
 % 4.2.3 — One column is missing in a way that makes a particular imputation both tempting and wrong. Which, and why?
-\q{4.2.3} A \texttt{Duration} pela mediana de cada quadrante: parece respeitar o mecanismo, porque a falta
-``depende'' do quadrante. Está errada três vezes. Usa o alvo, que não existe no teste. A dependência era do ano.
-E as 270 músicas em falta recebem um de quatro valores exatos, onde o kNN lê o rótulo. Sozinha, a
-\texttt{Duration} não se associa ao quadrante (Kruskal--Wallis $p = 0{,}74$). A mediana do quadrante inventa uma
-associação ($p = 0{,}0002$), e um kNN só com a \texttt{Duration} passa de macro F1 0,25, o acaso, a 0,53
-(tabela~\ref{tab:4.2.3}; decisão \#34).
+\q{4.2.3} A \texttt{Duration} pela mediana de cada quadrante: parece seguir o mecanismo, mas usa o alvo, a
+dependência era do ano, e as 270 músicas em falta recebem um de quatro valores exatos, onde o kNN lê o rótulo.
+Inventa uma associação que não existia (Kruskal--Wallis $p$ de 0,74 para 0,0002) e leva um kNN só com a
+\texttt{Duration} de macro F1 0,25, o acaso, a 0,53 (tabela~\ref{tab:4.2.3}; \#34).
 
-\begin{table}[ht]\centering\small
+\begin{table}[ht]\centering\footnotesize\renewcommand{\arraystretch}{0.9}
 \tabela{4.2.3_duration_imputacao}
-\caption{4.2.3: kNN só com a \texttt{Duration}, CV artist-disjoint nas 896 músicas de dev (média $\pm$ desvio
-entre 5 folds). A coluna não muda; muda o valor posto nas 270 músicas em falta.}
+\caption{4.2.3: kNN só com a \texttt{Duration} (dev, CV artist-disjoint); muda só o valor posto nas 270 em falta.}
 \label{tab:4.2.3}
 \end{table}
 
 \subsection*{4.3 Erros}
 
 % 4.3.1 — Identify the impossible values: sentinel codes, values outside the domain of the column, dates that have not happened.
-\q{4.3.1} Por regras cujo limite vem do domínio, sem estatística (\texttt{ecac.cleaning}). Além das sentinelas
-(4.2.1), a \texttt{Duration} não pode ser mais curta do que o excerto de 30~s nem mais longa do que um CD
-(4800~s). Os 16 valores abaixo e os 44 acima formam dois blocos isolados (2,52--5,93 e 52\,000--367\,000), sem
-nada entre eles e as durações normais. É a mesma grandeza em minutos e em milissegundos, por isso
-repara-se (decisão \#24): convertidos, dão 151--356~s e 52--367~s. Anos no futuro (9 \texttt{ActualYear}) e
-ilegíveis (3) passam a em falta (\#26). Nenhuma \texttt{Valence} ou \texttt{Arousal} sai de $[0, 1]$.
+\q{4.3.1} Regras com limites do domínio, sem estatística (\texttt{ecac.cleaning}). A \texttt{Duration} não pode ser
+menor do que o excerto (30~s) nem maior do que um CD (4800~s): os 16 valores abaixo e os 44 acima formam dois
+blocos isolados, minutos e milissegundos, e repara-se a unidade (dão 151--356~s e 52--367~s; \#24). Anos no
+futuro (9) e ilegíveis (3) passam a em falta (\#26).
 
 % 4.3.2 — Identify the values that are impossible only next to another column, where each one alone is unremarkable. Which rule finds them?
-\q{4.3.2} As relações que o dicionário promete. \texttt{LowestYear} depois de \texttt{ActualYear} (38 em dev):
-cada ano sozinho é normal, mas a primeira edição não pode ser posterior. A terceira data desempata: em 36 o
-\texttt{Year} coincide com o \texttt{LowestYear}, e nos outros 2 é posterior a ele. É sempre o
-\texttt{ActualYear} que está errado, por isso passa a em falta e a regra das irmãs recupera-o do \texttt{Year}
-(\#26). Tags e pesos com número de itens diferente (15): não se sabe qual dos dois está errado, por isso saem os
-pesos (\#25). Escapa o \texttt{ActualYear} = 1900: das 9 ocorrências, a regra do par apanha 6. As outras 3 não
-têm \texttt{LowestYear}, e 1900 é um ano possível.
+\q{4.3.2} As relações que o dicionário promete. \texttt{LowestYear} depois do \texttt{ActualYear} (38): cada ano
+sozinho é normal, e a terceira data mostra que o errado é sempre o \texttt{ActualYear}, que passa a em falta e é
+recuperado do \texttt{Year} (\#26). Tags e pesos com contagens diferentes (15): não se sabe qual está errado, e saem
+os pesos (\#25). Escapa o \texttt{ActualYear} = 1900 sem \texttt{LowestYear} (3 de 9).

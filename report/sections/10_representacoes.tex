@@ -16,9 +16,9 @@ esperado, comparado com a associação real com a valência e o arousal nas mús
 % 10.2 — Extract learned representations with pre-trained models, at least one for each of audio, lyrics and cover. The models provided may be used, or others chosen by the group. A model chosen by the group is identified by name, version and source, is used without further training on this dataset, and must run in the base application of 16.
 % 10.3 — What was each model trained to do? How far is that task from recognising emotion?
 % 10.4 — Each model expects its input in a particular form. What does each one expect, and what had to be done to the audio, the lyrics and the covers to meet it? What was lost in the process?
-\q{10.2--10.4} Um modelo fornecido por domínio (PANNs CNN14, all-MiniLM-L6-v2, ResNet-50), congelado e sem
-treino nas nossas músicas. Os vetores foram extraídos uma só vez, para todos os ficheiros, e cada cópia é
-verificada pelo SHA-256 (\#51).
+\par\smallskip\noindent Na 10.2--10.4 usa-se um modelo fornecido por domínio (PANNs CNN14, all-MiniLM-L6-v2,
+ResNet-50), congelado e sem treino nas nossas músicas; os vetores foram extraídos uma só vez, para todos os
+ficheiros, e cada cópia é verificada pelo SHA-256 (\#51). As respostas estão por domínio.
 \input{sections/10_2a_audio}
 \input{sections/10_2b_letras}
 \input{sections/10_2c_capas}

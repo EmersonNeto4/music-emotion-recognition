@@ -5,23 +5,20 @@
 \section{Distribuição de classes}\label{sec:5}
 
 % 5.1 — Report the distribution and the ratio between the largest and smallest class.
-\q{5.1} Nas 896 músicas de dev, depois da limpeza: Q1 356 (39,7\,\%), Q3 342 (38,2\,\%), Q2 111 (12,4\,\%),
-Q4 87 (9,7\,\%). A classe maior tem 4,09 vezes a menor, contra 4,16 antes da limpeza: o desequilíbrio é do
-dataset, não dos duplicados.
+\q{5.1} Em dev, depois da limpeza: Q1 356 (39,7\,\%), Q3 342 (38,2\,\%), Q2 111 (12,4\,\%), Q4 87 (9,7\,\%). A
+maior tem 4,09 vezes a menor (4,16 antes da limpeza: o desequilíbrio é do dataset).
 
 % 5.2 — Which metrics stop being informative at that ratio?
-\q{5.2} A accuracy e o F1 ponderado, que pesam cada classe pelo seu tamanho. Responder sempre Q1 dá accuracy
-0,40, mais do que adivinhar com as proporções (0,33). O macro F1 e a accuracy equilibrada dão o mesmo peso às
-quatro classes e põem esse classificador no fundo, com 0,14 e 0,25 (tabela~\ref{tab:5.3}). Exemplo do projeto: o
-kNN só com a \texttt{Duration} (4.2.3) tem accuracy 0,34, abaixo da maioritária, e macro F1 0,25, acima dela. Por
-isso o macro F1 é a métrica de todas as comparações, com a accuracy ao lado.
+\q{5.2} A accuracy e o F1 ponderado, que pesam cada classe pelo tamanho: responder sempre Q1 dá accuracy 0,40,
+mais do que adivinhar com as proporções (0,33). O macro F1 e a accuracy equilibrada põem-no no fundo (0,14 e
+0,25; tabela~\ref{tab:5.3}). No kNN só com a \texttt{Duration} (4.2.3), a accuracy (0,34) fica abaixo da
+maioritária e o macro F1 (0,25) acima dela: por isso o macro F1 decide, com a accuracy ao lado.
 
 % 5.3 — What does a majority-class classifier obtain? Read IMBALANCE.md before 13.
-\q{5.3} Accuracy 0,40 e macro F1 0,14: o F1 de Q1 é 0,57 (precisão 0,40, recall 1) e o das outras três é 0. É o
-chão do projeto em macro F1.
+\q{5.3} Accuracy 0,40 e macro F1 0,14 (F1 de Q1 0,57, das outras três 0): o chão do projeto em macro F1.
 
-\begin{table}[ht]\centering\small
+\begin{table}[ht]\centering\footnotesize\renewcommand{\arraystretch}{0.9}
 \tabela{5_baselines}
-\caption{5.2--5.3: classificadores sem features nas 896 músicas de dev, nos folds artist-disjoint.}
+\caption{5.2--5.3: classificadores sem features (dev, folds artist-disjoint).}
 \label{tab:5.3}
 \end{table}
