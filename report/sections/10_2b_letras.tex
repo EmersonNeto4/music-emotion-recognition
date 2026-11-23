@@ -9,7 +9,8 @@
 números por letra; 40 letras de dev re-extraídas batem com os vetores guardados até $5{,}5\cdot10^{-7}$. Só com as
 letras, empata com as nossas features (tabela~\ref{tab:10.2b}): as 22 com 22 componentes da SVD dão 0,546 e o MiniLM
 0,543 ($-0{,}003 \pm 0{,}028$); sobre as 22 sozinhas, $+0{,}034 \pm 0{,}039$. Só ganha ao TF-IDF completo, em todos os
-folds ($+0{,}053 \pm 0{,}017$). As nossas chegam lá com 22 colunas com nome; o MiniLM com 384 sem nome.
+folds ($+0{,}053 \pm 0{,}017$). As nossas chegam lá com 22 colunas com nome mais 22 componentes da SVD; o MiniLM
+com 384 sem nome.
 
 % 10.3 — What was each model trained to do? How far is that task from recognising emotion?
 \q{10.3 (letras)} Foi treinado para medir semelhança de significado (cerca de mil milhões de pares de textos), e pesa

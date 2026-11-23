@@ -10,8 +10,7 @@ from ecac.report import csv_to_tex
 TABLES = [
     # 4.2–4.6, 5 (notebooks 04 e 06; Gonçalo)
     ("4.2.3_duration_imputacao", ["imputação", "macro F1", "± F1", "accuracy", "± acc"], None),
-    ("4.6.2_custo", ["decisão", "o que faz", "linhas retiradas (dev)", "valores mexidos (dev)"],
-     {"linhas retiradas (dev)": "linhas", "valores mexidos (dev)": "valores"}),
+    ("4.6.2_custo", ["decisão", "o que faz", "valores mexidos (dev)"], {"valores mexidos (dev)": "valores em dev"}),
     ("5_baselines", None, None),
     # 6 (notebook 07; Gonçalo)
     ("6.1_detetores", ["detetor", "assinala", "no truth", "fora do truth", "precisão (contra o truth)"],
