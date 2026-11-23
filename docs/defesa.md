@@ -884,7 +884,7 @@ uma propriedade da música (o metal soa tenso): é o tipo de relação que o mod
 género é outro, e é da 16.4: uma música fora do catálogo não o tem.
 
 **Tiraram as stopwords do TF-IDF. Testaram?**
-Sim (decisão 58). As notas avisam que tirá-las pode ser errado (6.2.4: melhora a CV aleatória e piora a por grupos, porque o
+Sim (decisão 60). As notas avisam que tirá-las pode ser errado (6.2.4: melhora a CV aleatória e piora a por grupos, porque o
 conteúdo que sobra é específico de cada livro). Mudámos só o `stop_words`, nos dois protocolos: manter as stopwords dá médias
 um pouco maiores, mas nenhuma diferença se separa do ruído; na forma que entra na 11 e na 12 (22 features + SVD 22) é
 +0,008 ± 0,044. O mecanismo das notas aparece na direção: sem stopwords, a CV estratificada é mais otimista (distância de
