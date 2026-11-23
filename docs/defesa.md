@@ -933,6 +933,37 @@ visual do género (metal, punk), e as capas repetem em parte as tags. Evidência
 13 pares com |ρ| ≥ 0,8: textura e detalhe (`glcm_homogeneity`–`edge_density` −0,93), as classes do LBP (somam 1)
 e brilho–escuridão. Trabalho para a 11.
 
+**Que representação aprendida usaram para as capas, e porquê essa?**
+O ResNet-50 com os pesos `IMAGENET1K_V2` do torchvision, sem a última camada: 2048 números por capa. É o modelo
+fornecido pelo professor, congelado. Por não ser escolhido por nós, não fica preso à aplicação base da 16 (10.2).
+Os vetores foram extraídos uma só vez, para todos os ficheiros, numa só máquina (#51). Evidência:
+`ecac.pretrained`, `artifacts/features/pretrained/models_used.json`.
+
+**Porque é que podem extrair os vetores do teste antes da 14?**
+Porque o modelo está congelado: não vê rótulos nem outras capas, e o mesmo ficheiro dá sempre o mesmo vetor
+(notas, 13.5: "stateless […] may be computed once for the whole dataset before any split"). Verificámos isso: a
+re-extração de 40 capas bate com o CSV até 5·10⁻⁶. O que aprende (escala, imputação, seleção, PCA/LDA) fica dentro
+do fold.
+
+**Para que foi treinado, e quão longe está da emoção? (10.3)**
+Para dizer que objeto está numa fotografia (1000 classes do ImageNet). Nas nossas capas, a rede vê sobretudo
+`book jacket` (30 %) e `comic book` (14 %), e a 1.ª escolha tem probabilidade mediana 0,16: reconhece "uma capa",
+não o que ela transmite. A classe que vê associa-se pouco ao quadrante (V de Cramér 0,11), e o padrão parece ser o
+género (guitarras e chapéus de cowboy → Q3 em 64–69 %, contra 38 %), não a emoção. Hipótese a confirmar na 15.
+Evidência: `10.3_capas_imagenet.csv`.
+
+**O que espera o modelo, e o que se perdeu? (10.4)**
+Espera RGB 224 × 224, normalizado com as médias do ImageNet. O extrator reduz o lado menor para 232 px e corta o
+quadrado central. Perdas: a resolução (mediana de 6,7 pixels de origem por pixel de entrada), 6,8 % das margens em
+todas as capas e até 53 % nas 43 capas mais alongadas, e a posição (o *average pooling* final diz que padrões há,
+não onde estão; não medido). Evidência: `10.4_capas_entrada.csv`, `reports/figures/10.4_capas_corte.png`.
+
+**Na 10.1 rejeitaram cortar a capa (#49). Porque aceitam o corte aqui?**
+Porque o corte quase não mexe na vizinhança. Nas 43 capas mais cortadas, o vetor da capa inteira tem cosseno 0,95
+com o do corte, contra 0,61 com a capa vizinha mais próxima. Só em 2 das 43 a capa inteira ficaria mais longe do
+que a vizinha. Mudar o pré-processamento daria à rede imagens diferentes das do treino e obrigaria a 16 a
+reproduzi-lo (#52). Na 10.1, as features não precisavam de um quadrado; aqui, a rede exige-o.
+
 ---
 
 ## Visão geral: as quatro fontes e as fases
