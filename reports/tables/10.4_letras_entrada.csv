@@ -1,0 +1,9 @@
+,valor
+letras de dev,896
+sub-palavras por letra: mediana,250
+letras com mais de 254 sub-palavras,429 (47.9%)
+pedaços por letra,"1: 467, 2: 303, 3: 74, 4: 31, 5: 19, 6: 2"
+sub-palavras desconhecidas ([UNK]),0
+o tokenizador distingue maiúsculas?,False
+letras com palavras em maiúsculas,8%
+letras com linhas vazias (estrofes),99%

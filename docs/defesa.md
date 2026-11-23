@@ -883,13 +883,35 @@ O tamanho é parecido, o mecanismo não. O `MoodsAll` é a própria anotação d
 uma propriedade da música (o metal soa tenso): é o tipo de relação que o modelo deve aprender. O problema do
 género é outro, e é da 16.4: uma música fora do catálogo não o tem.
 
-**Como garantiram que nada foi ajustado no teste (10.6)?**
-Duas famílias. As features engenheiradas não aprendem nada: uma letra calculada sozinha dá o mesmo que dentro
-da matriz (verificado em 25 músicas). O que aprende (TF-IDF, tags, imputer) é um transformador sklearn,
-ajustado só no treino de cada fold pelo `evaluate`. A associação com o alvo foi medida só em dev.
+**Que modelo usaram para as letras (10.2)?**
+O fornecido pelo professor: all-MiniLM-L6-v2 (sentence-transformers, commit `1110a243…`), congelado, 384 números
+por letra. Não é escolhido por nós, por isso não fica preso à aplicação da 16. Foi extraído uma vez, na máquina do
+Emerson (#51); a re-extração de 40 letras de dev bate com o CSV até 5,5·10⁻⁷.
 
-**E a 10.2?**
-À espera dos modelos que os professores prometeram e da aplicação base da 16, onde o modelo tem de correr.
+**Para que foi treinado, e quão longe está da emoção (10.3)?**
+Para medir semelhança de significado (cerca de mil milhões de pares de textos relacionados). Pesa a forma e o tema
+mais do que a polaridade: *"I am happy"* fica mais perto de *"I am not happy"* (0,72) do que de *"I am sad"* (0,42).
+Nenhuma dimensão é "a valência": 288 das 384 não se associam a nenhum eixo, e a melhor na valência tem ρ parcial
+0,26, abaixo do nosso `negative_words` (0,39).
+
+**O que espera o modelo, o que fizeram às letras, o que se perdeu (10.4)?**
+No máximo 256 sub-palavras, sem maiúsculas. O extrator tira as linhas vazias, parte a letra pelas linhas em pedaços
+e faz a média pesada pelo tamanho. 48 % das letras de dev passam do limite: com os pedaços não se perde texto, mas
+perdem-se as maiúsculas, as estrofes e a ordem entre pedaços. Ler só o início mudaria pouco (cosseno 0,967, contra
+0,657 com a letra vizinha mais próxima), por isso fica o modo do professor (#57).
+
+**O MiniLM é melhor do que as vossas features?**
+Só com as letras, no `evaluate`: MiniLM 0,543 ± 0,046, as 22 features 0,509, as 22 + SVD 22 0,538, o TF-IDF
+completo 0,456. Ganha ao TF-IDF em todos os folds (+0,086). Às nossas não se separa (+0,034 ± 0,039 e
++0,005 ± 0,039): as nossas chegam lá com 44 colunas com nome, em vez de 384 sem nome.
+
+**Como garantiram que nada foi ajustado no teste (10.6)?**
+Três famílias. As features engenheiradas não aprendem nada: uma letra calculada sozinha dá o mesmo que dentro da
+matriz (verificado em 25 músicas). O MiniLM está congelado: é uma transformação *stateless* (notas, 13.5 e 13.8), o
+mesmo ficheiro dá sempre o mesmo vetor (verificado em 40 letras), por isso extraiu-se tudo de uma vez, teste
+incluído, e as linhas de teste só se leem na 14. O que aprende (TF-IDF, tags, imputer; depois escala, seleção, PCA,
+LDA) é um transformador sklearn, ajustado só no treino de cada fold pelo `evaluate`. A associação com o alvo e as
+comparações foram medidas só em dev.
 
 ---
 
