@@ -1,0 +1,4 @@
+família,colunas,músicas,tempo total (s),ms por letra,aprende dos dados?
+engenheiradas (10.1),22,1305,1.4,1.1,não (léxico fixo)
+TF-IDF (conteúdo),1418,717,0.1,0.2,sim: em cada fold
+aprendidas (MiniLM),384,2216,168.1,75.9,não (congelado)
