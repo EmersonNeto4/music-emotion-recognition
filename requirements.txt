@@ -1,4 +1,5 @@
-# Python 3.10+. Fixar versões exatas quando o pipeline estabilizar (pip freeze > requirements-lock.txt)
+# Python 3.10+. As bibliotecas que o projeto usa; as versões exatas estão no requirements-lock.txt, que é o que se
+# instala (ver o cabeçalho dele). Nova dependência: acrescentá-la aqui e voltar a gerar o lock no mesmo commit.
 numpy
 pandas
 scipy

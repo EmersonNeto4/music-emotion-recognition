@@ -72,7 +72,8 @@ mesma numeração.
   de `reports/tables/` por `report/tabelas.py`; nunca copiar números à mão.
 - `data/` nunca vai para o git (CC BY-NC, GB de áudio).
 - Python 3.10+, pandas, scikit-learn ≥1.4, imbalanced-learn, librosa, matplotlib/seaborn.
-  Nova dependência → acrescentar a `requirements.txt` no mesmo commit.
+  Instala-se do `requirements-lock.txt` (versões exatas). Nova dependência → acrescentar a `requirements.txt`
+  e voltar a gerar o `requirements-lock.txt` no mesmo commit.
 
 ## `artifacts/` é estado local, não verdade partilhada
 
