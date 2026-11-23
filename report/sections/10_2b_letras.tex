@@ -1,0 +1,31 @@
+% Parte da 10.2–10.4 do enunciado: letras. Dono: Gonçalo. Orçamento: ~0.3 página(s) (total ≤ 12; a rever no grupo).
+% Cada resposta fica sob o número da sua pergunta (\q{N.N}). Uma figura ou tabela não é
+% resposta sem a frase que a lê. Números só de tabelas geradas pelo código (\tabela{...}).
+% Evidência: notebook 10b (PR #62); ecac.pretrained; reports/tables/10.2_letras_*.csv, 10.3_letras_*.csv,
+% 10.4_letras_*.csv; decisões #51, #53, #57.
+
+% 10.2 — Extract learned representations with pre-trained models (…)
+\q{10.2 (letras)} O modelo fornecido, all-MiniLM-L6-v2 (sentence-transformers, commit \texttt{1110a243}), com 384
+números por letra; 40 letras de dev re-extraídas batem com os vetores guardados até $5{,}5\cdot10^{-7}$. Só com as
+letras, tem o macro F1 mais alto (tabela~\ref{tab:10.2b}). Ganha ao TF-IDF em todos os folds
+($+0{,}086 \pm 0{,}042$), mas não se separa das nossas 22 features ($+0{,}034 \pm 0{,}039$) nem destas com 22
+componentes da SVD ($+0{,}005 \pm 0{,}039$), contra 384 dimensões sem nome.
+
+% 10.3 — What was each model trained to do? How far is that task from recognising emotion?
+\q{10.3 (letras)} Foi treinado para medir semelhança de significado (cerca de mil milhões de pares de textos), e pesa
+a forma mais do que a polaridade: \emph{``I am happy''} fica mais perto de \emph{``I am not happy''} (cosseno 0,72)
+do que de \emph{``I am sad''} (0,42). Com a medida da 10.1, 288 das 384 dimensões não se associam a nenhum eixo, e
+a melhor na valência (0,26) fica abaixo do \texttt{negative\_words} (0,39).
+
+% 10.4 — Each model expects its input in a particular form (…) What was lost in the process?
+\q{10.4 (letras)} Lê no máximo 256 sub-palavras, sem maiúsculas. O extrator tira as linhas vazias, parte a letra
+pelas linhas e faz a média pesada dos pedaços: 48\,\% das letras de dev passam do limite e não se perde texto, mas
+perdem-se as maiúsculas, as estrofes e a ordem dos pedaços. Ler só o início mudaria pouco o vetor (cosseno 0,967,
+contra 0,657 com a vizinha mais próxima) e nada no score (0,532 contra 0,537), por isso fica o modo do professor
+(\#57).
+
+\begin{table}[ht]\centering\footnotesize\renewcommand{\arraystretch}{0.9}
+\tabela{10.2_letras_knn}
+\caption{10.2: só as letras, no protocolo do projeto, na mesma corrida (\#44).}
+\label{tab:10.2b}
+\end{table}
