@@ -17,6 +17,9 @@ TABLES = [
      {"precisão (contra o truth)": "precisão"}),
     # 10.2 letras (notebook 10b; Gonçalo)
     ("10.2_letras_knn", ["representação", "colunas", "macro F1", "± (folds)", "accuracy"], {"± (folds)": "±"}),
+    # 13 (notebook 13; Gonçalo)
+    ("13.1_condicoes", ["condição", "macro F1", "± (folds)", "recall Q1", "recall Q2", "recall Q3", "recall Q4"],
+     {"± (folds)": "±", "recall Q1": "rec. Q1", "recall Q2": "rec. Q2", "recall Q3": "rec. Q3", "recall Q4": "rec. Q4"}),
     # 7–8 (notebook 08)
     ("7.2_baseline", ["pipeline", "macro F1", "accuracy"], None),
     ("8.1_protocolos", ["protocolo", "macro F1", "accuracy"], None),
