@@ -1,4 +1,4 @@
-condição,recall Q2,recall Q4
-SMOTE,0.85,1.23
-PriorKNN,0.81,0.84
-distância ao teto (teto − sem tratamento),0.24,0.36
+,F1 Q2,F1 Q4
+SMOTE,,0.59
+PriorKNN,,0.81
+distância ao teto (teto − sem tratamento),-0.04,0.04

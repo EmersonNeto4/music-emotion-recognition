@@ -1137,8 +1137,10 @@ Q4 repostas do `merge_original/` só no treino (decisão 62). Todas no mesmo `ev
 
 **Que fração da distância ao teto recupera cada remédio (13.1)?**
 Depende da medida. No macro F1, nenhuma: o SMOTE perde 0,081 e o `PriorKNN` 0,019, e o próprio teto fica abaixo do
-sem tratamento (0,627 contra 0,660), por isso não há distância a recuperar. No recall das classes raras, o SMOTE
-recupera 85 % (Q2) e 123 % (Q4) e o `PriorKNN` 81 % e 84 %, mas os dois pagam no Q1 e no Q3 (decisão 63).
+sem tratamento (0,627 contra 0,660), por isso não há distância a recuperar. No F1 de cada classe rara (o recall
+engana, porque sobe só por se prever mais a classe): no Q4, o SMOTE recupera 59 % da distância ao teto e o
+`PriorKNN` 81 %; no Q2, o teto fica abaixo do sem tratamento e não há fração, e só o `PriorKNN` melhora o F1 do Q2.
+Os dois pagam no Q1 e no Q3 (decisão 63).
 
 **Porque é que o "teto" fica abaixo do sem tratamento?**
 Porque as proporções mudam e a avaliação não. Com as repostas, o treino tem mais Q2 e Q4 do que Q1 e Q3 (no dataset
@@ -1159,8 +1161,10 @@ reais são Q3). O SMOTE não acrescenta informação ao kNN, só muda os votos; 
 músicas.
 
 **Como demonstraram que reamostrar no sítio errado inflaciona o resultado (13.4)?**
-Com a mesma matriz e o mesmo protocolo, o SMOTE antes da CV dá 0,737 e dentro do fold 0,591 (+0,146). Cada
-sintética nasce de duas músicas reais; se uma delas estiver na validação, o treino tem pontos no caminho para ela.
+Com a mesma matriz e o mesmo protocolo, o SMOTE antes da CV dá 0,737 e dentro do fold 0,591 (+0,146). A maior parte
+vem de validar em 528 músicas sintéticas, com as classes equilibradas: só nas 896 reais, a versão errada dá 0,619. O
+resto (+0,028) é a fuga pelo segmento: cada sintética nasce de duas músicas reais, e se uma estiver na validação, o
+treino tem pontos no caminho para ela.
 
 **Como garantiram que as repostas não traziam fuga?**
 Só entram no treino, nunca na validação, e só quando nenhum grupo de dev a que estão ligadas (artista, gravação,
