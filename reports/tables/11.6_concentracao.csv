@@ -1,0 +1,31 @@
+d,fonte,perto / longe,vizinhos do mesmo quadrante
+2,aprendidas,0.004,0.362
+3,aprendidas,0.006,0.351
+8,aprendidas,0.032,0.371
+16,aprendidas,0.061,0.396
+32,aprendidas,0.113,0.436
+64,aprendidas,0.189,0.45
+128,aprendidas,0.273,0.474
+256,aprendidas,0.298,0.495
+512,aprendidas,0.35,0.517
+1024,aprendidas,0.368,0.521
+3179,aprendidas,0.392,0.501
+2,engenheiradas,0.004,0.314
+3,engenheiradas,0.009,0.379
+8,engenheiradas,0.036,0.406
+16,engenheiradas,0.087,0.443
+32,engenheiradas,0.189,0.47
+64,engenheiradas,0.246,0.552
+128,engenheiradas,0.329,0.576
+224,engenheiradas,0.374,0.605
+2,ruído gaussiano,0.019,
+3,ruído gaussiano,0.057,
+8,ruído gaussiano,0.211,
+16,ruído gaussiano,0.357,
+32,ruído gaussiano,0.497,
+64,ruído gaussiano,0.611,
+128,ruído gaussiano,0.717,
+256,ruído gaussiano,0.784,
+512,ruído gaussiano,0.843,
+1024,ruído gaussiano,0.888,
+3179,ruído gaussiano,0.932,
