@@ -11,7 +11,7 @@ células que assinalam, apanham todos os erros de unidade, ano futuro, par de da
 o valor original em 64 de 64. A 4.1 apanha os 18 duplicados exatos e junta 81 de 81 artistas e 64 de 65 títulos
 danificados. Falharam: o \texttt{ActualYear} = 1900, uma sentinela fora da lista (6 de 9 caíram na regra do par;
 os outros 3 só a 4.4 os assinala, e ficam, \#38); um apóstrofo curvo que a normalização apaga; e três outliers
-plantados (dois na \texttt{Relevance}, descartada). Quase tudo o que a 4.2 e a 4.4 assinalam nunca foi danificado:
+plantados (dois na \texttt{Relevance}, descartada, e um \texttt{LowestYear} só anómalo no conjunto). Quase tudo o que a 4.2 e a 4.4 assinalam nunca foi danificado:
 é a falta própria do dataset, ou valores raros que não são defeitos.
 
 \begin{table}[ht]\centering\footnotesize\renewcommand{\arraystretch}{0.9}

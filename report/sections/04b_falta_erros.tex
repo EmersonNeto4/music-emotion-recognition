@@ -13,7 +13,7 @@ aparece 59 vezes, a duração real mais comum 10; \#18). O mecanismo vem do que 
 pela recolha), e 42 músicas \texttt{Old} não têm datas; fora delas, o \texttt{ActualYear} não depende do quadrante
 ($p = 0{,}66$; MCAR). A \texttt{Duration} (30\,\%) falta mais nas músicas antigas, e a dependência do quadrante
 desaparece com o ano ($p$ de 0,04 para 0,58): MAR pelo ano. O \texttt{Genres} depende só do quadrante (Q4
-21\,\%, Q1 6\,\%), que é o alvo: MNAR provável (a secção~\ref{sec:6} corrige o nome).
+21\,\%, Q1 6\,\%, $p = 2\cdot10^{-5}$), que é o alvo: MNAR provável (a secção~\ref{sec:6} corrige o nome).
 
 % 4.2.2 — Impute. Why should the method differ between columns?
 \q{4.2.2} O que decide é haver uma coluna observada que saiba o valor (\#19--\#21). Nas datas há a irmã
@@ -26,7 +26,7 @@ No \texttt{Genres}, os \texttt{Styles}: o género mais frequente de cada estilo 
 \q{4.2.3} A \texttt{Duration} pela mediana de cada quadrante: parece seguir o mecanismo, mas usa o alvo, a
 dependência era do ano, e as 270 músicas em falta recebem um de quatro valores exatos, onde o kNN lê o rótulo.
 Inventa uma associação que não existia (Kruskal--Wallis $p$ de 0,74 para 0,0002) e leva um kNN só com a
-\texttt{Duration} de macro F1 0,25, o acaso, a 0,53 (tabela~\ref{tab:4.2.3}; \#34).
+\texttt{Duration} de macro F1 0,25 (adivinhar com as proporções dá 0,23) a 0,53 (tabela~\ref{tab:4.2.3}; \#34).
 
 \begin{table}[ht]\centering\footnotesize\renewcommand{\arraystretch}{0.9}
 \tabela{4.2.3_duration_imputacao}
