@@ -1,16 +1,51 @@
 % Secção 13 do enunciado. Dono: Gonçalo. Orçamento: ~0.6 página(s) (total ≤ 12).
 % Cada resposta fica sob o número da sua pergunta (\q{N.N}). Uma figura ou tabela não é
 % resposta sem a frase que a lê. Números só de tabelas geradas pelo código (\input{...}).
+% Evidência: notebook 13; ecac.balancing; evaluate(extra=) (#69); reports/tables/13*.csv;
+% reports/figures/13.3_smote_2d.png; decisões #61–#63.
+% NOTA: representação provisória (o conjunto engenheirado); os números mudam quando a 12 escolher.
 \section{Balanceamento de classes}\label{sec:13}
 
+Quatro condições no mesmo \texttt{evaluate}, nos mesmos folds (tabela~\ref{tab:13.1}): sem tratamento; SMOTE
+dentro do fold; um kNN com os votos divididos pelas proporções das classes no treino do fold
+(\texttt{PriorKNN}: muda a decisão e não os dados, \#61); e o teto. No teto entram as 881 músicas Q2 e Q4
+repostas do \texttt{merge\_original/}, limpas com as regras da secção~\ref{sec:4}. Das 893 em falta, saem 10
+versões de músicas de teste e 2 gravações repetidas. As repostas entram só no treino, e só quando nenhum grupo
+de dev a que estão ligadas está na validação (\#62).
+
+\begin{table}[ht]\centering\footnotesize\renewcommand{\arraystretch}{0.9}
+\tabela{13.1_condicoes}
+\caption{Exp.~5 em dev (CV artist-disjoint; representação provisória: o conjunto engenheirado). A última linha
+é um diagnóstico, não uma condição: o teto com os votos corrigidos pelas proporções.}
+\label{tab:13.1}
+\end{table}
+
 % 13.1 — What proportion of the gap to the ceiling does each remedy recover?
-\q{13.1} \todo
+\q{13.1} No macro F1, nenhuma: o SMOTE perde 0,081 e o \texttt{PriorKNN} 0,019 (não se separa). O próprio teto
+fica abaixo do sem tratamento ($-0{,}033$), porque as proporções mudam e a avaliação não. Com as repostas, o
+treino tem mais Q2 e Q4 do que Q1 e Q3 (no dataset publicado, o Q2 é a maior classe), e o kNN passa a prever
+essas classes demasiadas vezes. Com os votos corrigidos, as repostas valem $+0{,}050 \pm 0{,}033$, a favor nos 5
+folds. A fração lê-se no F1 de cada classe rara (\#63): o recall sobe só por se prever mais a classe. No Q4, o
+SMOTE recupera 59\,\% da distância ao teto e o \texttt{PriorKNN} 81\,\%. No Q2, o teto fica abaixo do sem
+tratamento e não há fração, e só o \texttt{PriorKNN} melhora o F1. Os dois remédios pagam no Q1 e no Q3.
 
 % 13.2 — The two subsampled classes are equally rare and do not behave the same way. Explain the difference, per class and not on the average.
-\q{13.2} \todo
+\q{13.2} O Q2 está separado: 54\,\% das 15 vizinhas de treino de uma música Q2 são Q2, embora o Q2 seja 12\,\% de
+dev. Os remédios sobem-lhe o recall de 0,72 para 0,92--0,93 com precisão 0,62--0,69. O Q4 sobrepõe-se ao Q3: só
+23\,\% das vizinhas de uma música Q4 são Q4, e 50\,\% são Q3. Sem tratamento, 49\,\% das músicas Q4 vão para Q3. Os
+remédios sobem o recall do Q4 de 0,25 para 0,55--0,69, mas a precisão cai de 0,43 para cerca de 0,24: só trocam
+erros de um lado da fronteira pelo outro.
 
 % 13.3 — SMOTE builds its samples with nearest neighbours too. What does that imply for a classifier that then looks for nearest neighbours?
-\q{13.3} \todo
+\q{13.3} Cada sintética é uma combinação de duas vizinhas que o kNN já tinha: não acrescenta informação, só muda
+os votos. E ocupa o interior das regiões das classes. No 1.º fold, as sintéticas são 37\,\% do treino, mas
+60--80\,\% das 15 vizinhas das músicas de validação, e a grelha passa a escolher $k = 1$. As sintéticas Q4 caem
+na zona de sobreposição com o Q3 (41\,\% das suas vizinhas reais são Q3), e daí vêm os falsos Q4. O
+\texttt{PriorKNN} corrige os votos sem fabricar músicas, e perde menos.
 
 % 13.4 — Resampling applied in the wrong place inflates the result. Demonstrate it.
-\q{13.4} \todo
+\q{13.4} Com a mesma matriz e o mesmo protocolo, o SMOTE aplicado ao dev inteiro antes da CV dá macro F1 0,737;
+dentro de cada fold, 0,591 (+0,146). A maior parte vem de validar em 528 músicas sintéticas, com as classes
+equilibradas: só nas 896 reais, a versão errada dá 0,619. O resto ($+0{,}028$) é a fuga pelo segmento: cada
+sintética nasce de duas músicas reais, e se uma delas estiver na validação, o treino tem pontos no caminho até
+ela. Por isso o SMOTE é um passo do \texttt{imblearn.pipeline}, que só reamostra no \texttt{fit}.
