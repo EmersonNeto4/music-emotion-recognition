@@ -47,6 +47,8 @@ class Result:
     f1: list = field(default_factory=list)
     acc: list = field(default_factory=list)
     best_params: list = field(default_factory=list)
+    test_idx: list = field(default_factory=list)   # por fold: posições (em X) das músicas de validação
+    pred: list = field(default_factory=list)       # por fold: as previsões para essas músicas (recall por classe…)
 
     def summary(self) -> dict:
         common = Counter(tuple(sorted(p.items())) for p in self.best_params).most_common(1)[0][0]
@@ -79,25 +81,39 @@ def evaluate(pipeline, X, y, groups=None, protocol: str = "artist",
     groups = None if groups is None else np.asarray(groups)
     if protocol == "artist" and groups is None:
         raise ValueError("protocol='artist' precisa de groups (artista normalizado)")
-    if extra is not None:
+    n = len(y)
+    if extra is None:
+        X_all, y_all, links = X, y, []
+    else:
         if protocol != "artist":
             raise ValueError("extra só faz sentido com protocol='artist' (as ligações são a grupos de dev)")
-        return _evaluate_with_extra(pipeline, X, y, groups, grid, n_splits, seed, extra)
+        X_all, y_all, links = _with_extra(X, y, groups, extra)
+    take = (lambda a, i: a.iloc[i]) if isinstance(X, pd.DataFrame) else (lambda a, i: a[i])
 
     outer = make_cv(protocol, n_splits, seed)
     res = Result()
-    take = (lambda a, i: a.iloc[i]) if isinstance(X, pd.DataFrame) else (lambda a, i: a[i])
-
     split_groups = groups if protocol == "artist" else None
     for tr, te in outer.split(X, y, split_groups):
+        # treino do fold externo = as músicas de dev do treino + as linhas extra sem ligação à validação
+        extra_pos = _eligible(links, set(groups[te]), n) if links else np.array([], dtype=int)
+        fit_idx = np.concatenate([tr, extra_pos])
+        # CV interna: os folds de sempre, só nas músicas de dev do treino; em cada um, as linhas extra sem
+        # ligação à sua validação entram no treino (posições relativas a fit_idx)
         inner = make_cv(protocol, n_splits, seed + 1)
-        gs = GridSearchCV(clone(pipeline), grid or KNN_GRID, cv=inner,
-                          scoring="f1_macro", n_jobs=-1)
-        gs.fit(take(X, tr), y[tr], **({"groups": groups[tr]} if protocol == "artist" else {}))
+        inner_groups = groups[tr] if protocol == "artist" else None
+        splits = []
+        for itr, ite in inner.split(take(X, tr), y[tr], inner_groups):
+            keep = (_eligible([links[p - n] for p in extra_pos], set(inner_groups[ite]), len(tr))
+                    if len(extra_pos) else np.array([], dtype=int))
+            splits.append((np.concatenate([itr, keep]), ite))
+        gs = GridSearchCV(clone(pipeline), grid or KNN_GRID, cv=splits, scoring="f1_macro", n_jobs=-1)
+        gs.fit(take(X_all, fit_idx), y_all[fit_idx])
         pred = gs.predict(take(X, te))
         res.f1.append(f1_score(y[te], pred, average="macro"))
         res.acc.append(accuracy_score(y[te], pred))
         res.best_params.append(gs.best_params_)
+        res.test_idx.append(te)
+        res.pred.append(pred)
     return res
 
 
@@ -106,43 +122,23 @@ def _eligible(links, valid_groups: set, offset: int) -> np.ndarray:
     return np.array([offset + j for j, link in enumerate(links) if not (link & valid_groups)], dtype=int)
 
 
-def _evaluate_with_extra(pipeline, X, y, groups, grid, n_splits, seed, extra) -> Result:
-    """O `evaluate` com linhas só de treino (ver a docstring de `evaluate`, argumento `extra`)."""
+def _with_extra(X, y, groups, extra):
+    """`(X_all, y_all, links)`: X e y com as linhas extra no fim, e as ligações validadas."""
     X_extra, y_extra, links = extra
     links = [frozenset(link) for link in links]
     y_extra = np.asarray(y_extra)
     if len(links) != len(y_extra) or len(X_extra) != len(y_extra):
         raise ValueError("extra: X_extra, y_extra e links têm de ter o mesmo número de linhas")
+    # um rótulo de outro tipo (texto contra número) nunca intersetaria os grupos da validação, e todas as
+    # linhas extra entrariam no treino sem erro: a fuga que a regra quer evitar
+    unknown = set().union(*links) - set(groups.tolist())
+    if unknown:
+        raise ValueError(f"extra: {len(unknown)} rótulos dos links não existem em groups (ex.: {sorted(map(repr, unknown))[:3]})")
     if isinstance(X, pd.DataFrame):
         X_extra = pd.DataFrame(X_extra).reset_index(drop=True)
         if list(X_extra.columns) != list(X.columns):
             raise ValueError("extra: X_extra tem de ter as mesmas colunas que X, pela mesma ordem")
         X_all = pd.concat([X, X_extra], ignore_index=True)
-        take = lambda a, i: a.iloc[i]
     else:
         X_all = np.concatenate([X, np.asarray(X_extra)])
-        take = lambda a, i: a[i]
-    y_all = np.concatenate([y, y_extra])
-    n = len(y)
-
-    outer = make_cv("artist", n_splits, seed)
-    res = Result()
-    for tr, te in outer.split(X, y, groups):
-        # treino do fold externo = as músicas de dev do treino + as linhas extra sem ligação à validação
-        extra_pos = _eligible(links, set(groups[te]), n)
-        fit_idx = np.concatenate([tr, extra_pos])
-        # CV interna: os mesmos folds que o evaluate sem extra (só nas músicas de dev do treino), e em cada
-        # um as linhas extra sem ligação à sua validação, só no treino; posições relativas a fit_idx
-        inner = make_cv("artist", n_splits, seed + 1)
-        g_tr = groups[tr]
-        splits = []
-        for itr, ite in inner.split(take(X, tr), y[tr], g_tr):
-            keep = _eligible([links[p - n] for p in extra_pos], set(g_tr[ite]), len(tr))
-            splits.append((np.concatenate([itr, keep]), ite))
-        gs = GridSearchCV(clone(pipeline), grid or KNN_GRID, cv=splits, scoring="f1_macro", n_jobs=-1)
-        gs.fit(take(X_all, fit_idx), y_all[fit_idx])
-        pred = gs.predict(take(X, te))
-        res.f1.append(f1_score(y[te], pred, average="macro"))
-        res.acc.append(accuracy_score(y[te], pred))
-        res.best_params.append(gs.best_params_)
-    return res
+    return X_all, np.concatenate([y, y_extra]), links
