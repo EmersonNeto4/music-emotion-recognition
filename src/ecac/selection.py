@@ -18,6 +18,16 @@ features das letras, e reduzido por SVD acrescenta-lhes um pouco (#53).
 (11.3, regra 2): `SelectKBest(kruskal_scores, k)` (filtro) e `L1PathSelector(k)` (embedded). O
 wrapper (`wrapper_order`) é uma função à parte: só corre na análise da 11.1, porque dentro da
 grelha da 12 custaria demasiado (é a resposta à 11.3).
+
+**As outras linhas da 12** (11.4): `learned_data` + `learned_transformer` (os vetores pré-treinados
+dos três domínios, 4480 colunas) e `both_data` + `both_transformer` (as engenheiradas ao lado das
+aprendidas). Cada domínio é padronizado e recebe um peso fixo na distância (`EqualWeight`, decisão #58):
+nas aprendidas, o mesmo em cada domínio; em "both", metade para cada família (as engenheiradas e as
+aprendidas), e a metade das aprendidas repartida pelos três domínios. **As colunas da 12** saem de
+`reducer(kind, dim)`: o embedded, o PCA ou a LDA com *shrinkage* (`lda`, decisão #59; no máximo 3
+dimensões). O transformador de cada célula sai de `representation_transformer(row, kind, ...)`: nas
+células "selected" não há peso por bloco (#58), porque as poucas colunas escolhidas devem pesar o mesmo
+cada uma, e não consoante o tamanho do domínio de onde vêm.
 """
 from __future__ import annotations
 
@@ -27,7 +37,8 @@ import sklearn
 from scipy import stats
 from sklearn.base import BaseEstimator, TransformerMixin
 from sklearn.compose import ColumnTransformer
-from sklearn.decomposition import TruncatedSVD
+from sklearn.decomposition import PCA, TruncatedSVD
+from sklearn.discriminant_analysis import LinearDiscriminantAnalysis
 from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.feature_selection import SelectorMixin
 from sklearn.impute import SimpleImputer
@@ -38,6 +49,7 @@ from sklearn.preprocessing import FunctionTransformer, QuantileTransformer, Stan
 from .config import ARTIFACTS, SEED
 from .imputation import NUMERIC, TAGS, MetadataImputer, numeric_part
 from .lyrics import LyricsText
+from .pretrained import load_learned
 from .tags import TagEncoder
 
 # Dimensões-alvo da 11 e da 12 (proposta, decisão #54): quatro valores, um deles 3 (o máximo da LDA).
@@ -47,6 +59,7 @@ MEDIA_FILES = {"áudio": "audio_engineered.csv", "letras": "lyrics_engineered.cs
 META_INPUT = NUMERIC + TAGS
 TFIDF_DIM = 22                      # tantas como as features engenheiradas das letras
 TFIDF_PARAMS = dict(min_df=5, stop_words=None, sublinear_tf=True)   # os do 10b; sem lista de stopwords (decisão 60)
+LEARNED = ("audio", "lyrics", "covers")   # os vetores da linha "learned" (as tags AudioSet do PANNs ficam de fora)
 
 
 def engineered_data(songs: pd.DataFrame) -> tuple[pd.DataFrame, dict]:
@@ -82,6 +95,124 @@ def engineered_transformer(blocks: dict) -> ColumnTransformer:
     ])
 
 
+def learned_data(songs: pd.DataFrame, domains=LEARNED) -> tuple[pd.DataFrame, dict]:
+    """`(X, blocos)`: os vetores pré-treinados (10.2) de `domains`, lado a lado, uma linha por música de
+    `songs` (pela mesma ordem, índice reiniciado), e `{domínio: [colunas]}`. As colunas levam o prefixo do
+    domínio (`audio_0`, `lyrics_0`, …). Uma música sem capa fica com o bloco das capas em NA."""
+    parts, blocks = [], {}
+    for domain in domains:
+        m = load_learned(domain, songs).add_prefix(f"{domain}_").reset_index(drop=True)
+        parts.append(m)
+        blocks[domain] = list(m.columns)
+    return pd.concat(parts, axis=1), blocks
+
+
+class EqualWeight(TransformerMixin, BaseEstimator):
+    """Multiplica o bloco inteiro por uma constante, ajustada no treino, para que a soma das variâncias das
+    suas colunas seja `share` (por omissão 1). Postos lado a lado, blocos com o mesmo `share` pesam o mesmo
+    na distância euclidiana do kNN, tenham 384 colunas ou 2048 (decisão #58; notas, 13.8: "the block with
+    the larger numbers" domina). As colunas constantes não contam, porque têm variância 0."""
+
+    def __init__(self, share: float = 1.0):
+        self.share = share
+
+    def fit(self, X, y=None):
+        total = float(np.asarray(X, dtype=float).var(axis=0).sum())
+        self.scale_ = np.sqrt(self.share / total) if total > 0 else 1.0
+        return self
+
+    def transform(self, X):
+        return np.asarray(X, dtype=float) * self.scale_
+
+
+def _learned_branch(weight: bool, share: float = 1.0) -> Pipeline:
+    steps = [("impute", SimpleImputer(strategy="median")), ("scale", StandardScaler())]
+    return Pipeline(steps + ([("weight", EqualWeight(share))] if weight else []))
+
+
+def learned_transformer(blocks: dict, weight: bool = True) -> ColumnTransformer:
+    """O passo que transforma `learned_data` na matriz aprendida: em cada domínio, mediana do treino nas
+    linhas em falta (músicas sem capa), padronização e, com `weight`, o mesmo peso por domínio (#58)."""
+    return ColumnTransformer([(d, _learned_branch(weight), cols) for d, cols in blocks.items()])
+
+
+BOTH_WEIGHTS = ("family", "domain", None)
+
+
+def both_transformer(eng_blocks: dict, learned_blocks: dict, weight: str | None = "family") -> ColumnTransformer:
+    """A linha "both" da 12: o conjunto engenheirado (um bloco) ao lado dos vetores aprendidos (um bloco
+    por domínio). `weight`:
+
+    - `"family"` (#58): metade da distância para cada família, as engenheiradas e as aprendidas; cada um
+      dos três domínios aprendidos fica com 1/6;
+    - `"domain"`: os quatro blocos pesam o mesmo, e as aprendidas ficam com 3/4;
+    - `None`: cada coluna padronizada vale o mesmo, e as ~4480 colunas aprendidas abafam as ~220
+      engenheiradas."""
+    if weight not in BOTH_WEIGHTS:
+        raise ValueError(f"weight tem de ser um de {BOTH_WEIGHTS}")
+    eng_cols = [c for cols in eng_blocks.values() for c in cols] + META_INPUT + ["lyrics_text"]
+    eng_steps = [("eng", engineered_transformer(eng_blocks))] + ([("weight", EqualWeight())] if weight else [])
+    share = 1.0 / len(learned_blocks) if weight == "family" else 1.0
+    return ColumnTransformer([("engineered", Pipeline(eng_steps), eng_cols)] +
+                             [(d, _learned_branch(weight is not None, share), cols)
+                              for d, cols in learned_blocks.items()])
+
+
+ROWS = ("engineered", "learned", "both")
+
+
+def representation_transformer(row: str, kind: str, eng_blocks: dict | None = None,
+                               learned_blocks: dict | None = None):
+    """O passo de representação de uma célula da 12 (linha `row` × redução `kind`).
+
+    O peso por bloco (#58) só entra antes do PCA e da LDA, que combinam todas as colunas e onde o tamanho de
+    cada domínio pesaria. Nas células `"selected"`, cada coluna fica padronizada sozinha: o embedded escolhe
+    as mesmas colunas com e sem peso (ordena-as depois de as passar a quantis), mas com peso uma coluna das
+    letras valeria ~2,3× uma das capas na distância (√(2048/384)) só por vir de um domínio mais pequeno."""
+    if row not in ROWS:
+        raise ValueError(f"linha desconhecida: {row}")
+    weighted = kind != "selected"
+    if row == "engineered":
+        return engineered_transformer(eng_blocks)
+    if row == "learned":
+        return learned_transformer(learned_blocks, weight=weighted)
+    return both_transformer(eng_blocks, learned_blocks, weight="family" if weighted else None)
+
+
+def both_data(songs: pd.DataFrame) -> tuple[pd.DataFrame, dict, dict]:
+    """`(X, blocos engenheirados, blocos aprendidos)` para o `both_transformer`."""
+    Xe, eng_blocks = engineered_data(songs)
+    Xl, learned_blocks = learned_data(songs)
+    return pd.concat([Xe, Xl], axis=1), eng_blocks, learned_blocks
+
+
+# ---------------------------------------------------------------------------------------------------
+# Transformação (11.4): PCA e LDA
+
+def lda(n_components: int = 3) -> LinearDiscriminantAnalysis:
+    """LDA como redução (notas, 10.7), com covariância por *shrinkage* de Ledoit–Wolf (decisão #59).
+    Com 4 classes dá no máximo 3 direções. Nas aprendidas há mais colunas do que músicas de treino, e a
+    covariância dentro das classes estimada sem regularizar é singular: a LDA separa na perfeição as
+    músicas em que foi ajustada e mal as outras (11.4)."""
+    return LinearDiscriminantAnalysis(n_components=n_components, solver="eigen", shrinkage="auto")
+
+
+def reducer(kind: str, dim: int):
+    """O passo de redução de uma célula da 12: `"selected"` (o embedded, #56), `"pca"` ou `"lda"`.
+    A LDA não passa de 3 (C − 1 com quatro classes). Vai a seguir a `representation_transformer(row, kind)`."""
+    if kind == "selected":
+        return L1PathSelector(k=dim)
+    if kind == "pca":
+        # SVD completo: exato, e as componentes de 3, 8 e 16 são as primeiras das de 32 (o aleatorizado,
+        # que o scikit-learn escolheria nestas dimensões, é aproximado)
+        return PCA(n_components=dim, svd_solver="full")
+    if kind == "lda":
+        if dim > 3:
+            raise ValueError("a LDA com 4 classes dá no máximo 3 dimensões")
+        return lda(dim)
+    raise ValueError(f"redução desconhecida: {kind}")
+
+
 def feature_names(ct: ColumnTransformer) -> np.ndarray:
     """Nome de cada coluna de saída de um `engineered_transformer` já ajustado."""
     names = []
@@ -103,6 +234,40 @@ def feature_blocks(names) -> pd.Series:
                  for c in pd.read_csv(ARTIFACTS / "features" / f, nrows=0, encoding="utf-8").columns}
     return pd.Series([domain_of.get(n) or ("metadados" if n in NUMERIC else "tags" if "=" in n
                       else "letras (TF-IDF)" if n.startswith("tfidf_svd") else "?") for n in names], index=names)
+
+
+# ---------------------------------------------------------------------------------------------------
+# Cache dos passos do pipeline, segura com processos em paralelo no Windows
+
+class SafeMemory:
+    """Para o `memory=` de um `Pipeline`: a cache do joblib numa pasta, mas tolerante a acessos simultâneos.
+
+    Dentro do `GridSearchCV` (n_jobs=-1), vários processos ajustam o mesmo passo no mesmo fold ao mesmo
+    tempo. No Windows, um pode tentar ler o `output.pkl` que outro ainda está a escrever, e o joblib
+    levanta `PermissionError` (aconteceu no notebook 11). Aqui, uma leitura/escrita falhada espera e
+    tenta de novo; à quinta, calcula o passo sem cache. O resultado é sempre o mesmo, só o tempo muda."""
+
+    def __init__(self, location):
+        self.location = str(location)
+
+    def cache(self, func, **kwargs):
+        from joblib import Memory
+        return _RetryCached(Memory(self.location, verbose=0).cache(func, **kwargs), func)
+
+
+class _RetryCached:
+    def __init__(self, cached, func):
+        self.cached, self.func = cached, func
+
+    def __call__(self, *args, **kwargs):
+        import pickle
+        import time
+        for attempt in range(5):
+            try:
+                return self.cached(*args, **kwargs)
+            except (PermissionError, EOFError, pickle.UnpicklingError):
+                time.sleep(0.2 * (attempt + 1))
+        return self.func(*args, **kwargs)
 
 
 # ---------------------------------------------------------------------------------------------------
