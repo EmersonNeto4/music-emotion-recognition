@@ -3,7 +3,9 @@
 # Nova dependência: acrescentá-la aqui e, no mesmo commit, regenerar o lock (igual em Windows e macOS):
 #   pip install uv
 #   uv pip compile requirements.txt --universal --python-version 3.14 -c requirements-lock.txt -o requirements-lock.txt
-# (o "-c requirements-lock.txt" mantém as versões que já lá estão e só resolve o que for novo)
+# (o "-c requirements-lock.txt" mantém as versões que já lá estão e só resolve o que for novo). Se a dependência nova
+# pedir uma versão mais recente de um pacote já fixado, o comando falha: tira-se a linha desse pacote do lock e
+# volta-se a correr, para ele ser resolvido de novo.
 numpy
 pandas
 scipy
