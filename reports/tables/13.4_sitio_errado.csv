@@ -1,4 +1,7 @@
-,macro F1,± (folds),accuracy
-SMOTE dentro do fold (certo),0.5911659218836397,0.026905604615223195,0.5982495344506518
-"SMOTE antes da CV (errado), todas as linhas",0.7365072506657656,0.016955171517608652,0.7500074128984433
-"SMOTE antes da CV (errado), só as músicas reais",0.6188016093326636,0.022256282675738082,0.6147611981979588
+pipeline,SMOTE,macro F1,± (folds),accuracy,accuracy nas sintéticas,k por fold
+célula final (com LDA),dentro do fold (certo),0.758,0.043,0.794,,"21, 29, 21, 25, 23"
+célula final (com LDA),"antes da CV (errado), todas as linhas",0.791,0.045,0.794,0.809,"13, 25, 25, 19, 23"
+célula final (com LDA),"antes da CV (errado), só as músicas reais",0.746,0.039,0.784,,"13, 25, 25, 19, 23"
+comparação: sem LDA,dentro do fold (certo),0.591,0.027,0.598,,"1, 1, 1, 1, 1"
+comparação: sem LDA,"antes da CV (errado), todas as linhas",0.737,0.017,0.75,0.979,"1, 1, 1, 1, 1"
+comparação: sem LDA,"antes da CV (errado), só as músicas reais",0.619,0.022,0.615,,"1, 1, 1, 1, 1"
