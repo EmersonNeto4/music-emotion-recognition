@@ -1199,6 +1199,53 @@ hiperparâmetros de cada fold. Evidência: `12_para_14.1.csv`.
 
 ---
 
+## 13 — Balanceamento de classes (notebook 13, Exp. 5)
+
+Números com a representação provisória (o conjunto engenheirado), até a 12 escolher a vencedora.
+
+**Quais são as quatro condições?**
+Sem tratamento; SMOTE dentro do fold; o `PriorKNN` (o outro remédio, decisão 61); e o teto, com as 881 músicas Q2 e
+Q4 repostas do `merge_original/` só no treino (decisão 62). Todas no mesmo `evaluate`, nos mesmos folds.
+
+**Que fração da distância ao teto recupera cada remédio (13.1)?**
+Depende da medida. No macro F1, nenhuma: o SMOTE perde 0,081 e o `PriorKNN` 0,019, e o próprio teto fica abaixo do
+sem tratamento (0,627 contra 0,660), por isso não há distância a recuperar. No F1 de cada classe rara (o recall
+engana, porque sobe só por se prever mais a classe): no Q4, o SMOTE recupera 59 % da distância ao teto e o
+`PriorKNN` 81 %; no Q2, o teto fica abaixo do sem tratamento e não há fração, e só o `PriorKNN` melhora o F1 do Q2.
+Os dois pagam no Q1 e no Q3 (decisão 63).
+
+**Porque é que o "teto" fica abaixo do sem tratamento?**
+Porque as proporções mudam e a avaliação não. Com as repostas, o treino tem mais Q2 e Q4 do que Q1 e Q3 (no dataset
+publicado, o Q2 é a maior classe), e o kNN passa a prever essas classes demasiadas vezes; a validação continua
+desequilibrada. Com os votos corrigidos pelas proporções do treino, o mesmo teto dá 0,691, e as repostas valem
++0,050, a favor nos 5 folds. Os dados ajudam; a mudança de proporções é que os anulava.
+
+**O Q2 e o Q4 são igualmente raros. Porque não se comportam da mesma maneira (13.2)?**
+O Q2 está separado: 54 % das 15 vizinhas de uma música Q2 são Q2 (com 12 % de dev). O Q4 sobrepõe-se ao Q3: só 23 %
+das vizinhas são Q4 e 50 % são Q3, e sem tratamento 49 % das músicas Q4 são classificadas como Q3. Por isso os
+remédios recuperam o Q2 quase sem custo (precisão 0,62–0,69) e, no Q4, só trocam erros de lado: o recall sobe para
+0,55–0,69, mas a precisão cai de 0,43 para ~0,24.
+
+**O SMOTE também usa vizinhos. O que é que isso implica para o kNN (13.3)?**
+As sintéticas ficam no interior das regiões das classes: são 37 % do treino, mas 60–80 % das vizinhas das músicas
+de validação, e a grelha escolhe k = 1. As sintéticas Q4 caem na zona de sobreposição com o Q3 (41 % das suas vizinhas
+reais são Q3). O SMOTE não acrescenta informação ao kNN, só muda os votos; o `PriorKNN` faz o mesmo sem fabricar
+músicas.
+
+**Como demonstraram que reamostrar no sítio errado inflaciona o resultado (13.4)?**
+Com a mesma matriz e o mesmo protocolo, o SMOTE antes da CV dá 0,737 e dentro do fold 0,591 (+0,146). A maior parte
+vem de validar em 528 músicas sintéticas, com as classes equilibradas: só nas 896 reais, a versão errada dá 0,619. O
+resto (+0,028) é a fuga pelo segmento: cada sintética nasce de duas músicas reais, e se uma estiver na validação, o
+treino tem pontos no caminho para ela.
+
+**Como garantiram que as repostas não traziam fuga?**
+Só entram no treino, nunca na validação, e só quando nenhum grupo de dev a que estão ligadas (artista, gravação,
+canção, capa) está na validação, também na CV interna (`evaluate(extra=)`, #69, com 6 testes). Saíram as 10 que eram
+versões de músicas de teste (decisão 14). Do `merge_original/` só se leram essas linhas, nunca os valores originais
+das músicas que já estavam no dataset.
+
+---
+
 ## Visão geral: as quatro fontes e as fases
 
 - **Metadata:** as colunas já existem → perceber, limpar, escolher quais ficam (secções 2–4).

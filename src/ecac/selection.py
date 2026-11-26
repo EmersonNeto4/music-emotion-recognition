@@ -64,17 +64,21 @@ TFIDF_PARAMS = dict(min_df=5, stop_words=None, sublinear_tf=True)   # os do 10b;
 LEARNED = ("audio", "lyrics", "covers")   # os vetores da linha "learned" (as tags AudioSet do PANNs ficam de fora)
 
 
-def engineered_data(songs: pd.DataFrame) -> tuple[pd.DataFrame, dict]:
+def engineered_data(songs: pd.DataFrame, media: dict | None = None) -> tuple[pd.DataFrame, dict]:
     """`(X, blocos)`: as colunas de entrada do `engineered_transformer`, uma linha por música de `songs`
     (pela mesma ordem, índice reiniciado), e `{domínio: [colunas densas]}`.
 
     As matrizes da 10.1 vêm de `artifacts/features/` (não aprendem nada). Os metadados entram como
     texto, como o `MetadataImputer` os espera. O texto da letra é pré-calculado (`LyricsText` não aprende
-    nada), para o TF-IDF não ler os ficheiros em cada ajuste."""
+    nada), para o TF-IDF não ler os ficheiros em cada ajuste.
+
+    `media` (opcional): `{domínio: matriz da 10.1 indexada por Audio_Song}` a usar em vez dos ficheiros de
+    `artifacts/features/`, com as mesmas colunas (as músicas repostas do teto da 13, `ecac.balancing`)."""
     songs = songs.reset_index(drop=True)
     parts, blocks = [], {}
     for domain, file in MEDIA_FILES.items():
-        m = pd.read_csv(ARTIFACTS / "features" / file, encoding="utf-8").set_index("Audio_Song")
+        m = (media[domain] if media and domain in media
+             else pd.read_csv(ARTIFACTS / "features" / file, encoding="utf-8").set_index("Audio_Song"))
         parts.append(m.reindex(songs.Audio_Song).reset_index(drop=True))
         blocks[domain] = list(m.columns)
     X = pd.concat(parts + [songs[META_INPUT]], axis=1)
@@ -181,9 +185,9 @@ def representation_transformer(row: str, kind: str, eng_blocks: dict | None = No
     return both_transformer(eng_blocks, learned_blocks, weight="family" if weighted else None)
 
 
-def both_data(songs: pd.DataFrame) -> tuple[pd.DataFrame, dict, dict]:
-    """`(X, blocos engenheirados, blocos aprendidos)` para o `both_transformer`."""
-    Xe, eng_blocks = engineered_data(songs)
+def both_data(songs: pd.DataFrame, media: dict | None = None) -> tuple[pd.DataFrame, dict, dict]:
+    """`(X, blocos engenheirados, blocos aprendidos)` para o `both_transformer` (`media`: ver `engineered_data`)."""
+    Xe, eng_blocks = engineered_data(songs, media)
     Xl, learned_blocks = learned_data(songs)
     return pd.concat([Xe, Xl], axis=1), eng_blocks, learned_blocks
 
