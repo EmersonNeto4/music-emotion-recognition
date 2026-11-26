@@ -49,6 +49,8 @@ class Result:
     best_params: list = field(default_factory=list)
     test_idx: list = field(default_factory=list)   # por fold: posições (em X) das músicas de validação
     pred: list = field(default_factory=list)       # por fold: as previsões para essas músicas (recall por classe…)
+    train_idx: list = field(default_factory=list)  # por fold, só com keep_models: posições (em X) das músicas de treino
+    models: list = field(default_factory=list)     # por fold, só com keep_models: o pipeline ajustado (best_estimator_)
 
     def summary(self) -> dict:
         common = Counter(tuple(sorted(p.items())) for p in self.best_params).most_common(1)[0][0]
@@ -62,7 +64,8 @@ class Result:
 
 
 def evaluate(pipeline, X, y, groups=None, protocol: str = "artist",
-             grid: dict | None = None, n_splits: int = 5, seed: int = SEED, extra=None) -> Result:
+             grid: dict | None = None, n_splits: int = 5, seed: int = SEED, extra=None,
+             keep_models: bool = False) -> Result:
     """CV aninhada: fold externo mede, fold interno (só no treino do externo) escolhe hiperparâmetros.
 
     Tudo o que é ajustado aos dados (imputer, scaler, encoder, vocabulário, PCA/LDA,
@@ -75,6 +78,10 @@ def evaluate(pipeline, X, y, groups=None, protocol: str = "artist",
     `j` entra no treino só se nenhum desses grupos estiver na validação desse fold. Os folds e as músicas
     em que se mede são os mesmos de sempre, por isso o resultado compara-se com o das outras condições.
     Sem `extra`, o comportamento é exatamente o de antes.
+
+    `keep_models` (para a interpretação da secção 15): guarda em `Result.models` o pipeline ajustado de cada fold
+    (com os hiperparâmetros escolhidos no fold interno, reajustado no treino do fold) e em `Result.train_idx` as
+    posições das músicas de dev desse treino. Não muda nenhum número: só guarda o que já se calculava.
     """
     X = X.reset_index(drop=True) if isinstance(X, (pd.DataFrame, pd.Series)) else np.asarray(X)
     y = np.asarray(y)
@@ -114,6 +121,9 @@ def evaluate(pipeline, X, y, groups=None, protocol: str = "artist",
         res.best_params.append(gs.best_params_)
         res.test_idx.append(te)
         res.pred.append(pred)
+        if keep_models:
+            res.train_idx.append(tr)
+            res.models.append(gs.best_estimator_)
     return res
 
 

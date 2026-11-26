@@ -1,4 +1,4 @@
-"""Testes do protocolo único (`ecac.evaluation.evaluate`), em especial do argumento `extra` (PR #69).
+"""Testes do protocolo único (`ecac.evaluation.evaluate`): o argumento `extra` (PR #69) e o `keep_models`.
 
 O `evaluate` é o protocolo de todas as experiências (regra 3): uma mudança que alterasse os folds ou os
 hiperparâmetros escolhidos mudaria todos os números do projeto em silêncio. Estes testes comparam-no com uma
@@ -111,6 +111,17 @@ def test_a_regra_evita_a_fuga():
     leaked = evaluate(pipe, X, y, groups=groups, extra=(X, y, [set()] * len(y)))
     assert abs(np.mean(guarded.f1) - base) < 0.05
     assert np.mean(leaked.f1) > 0.95 and all(p["knn__n_neighbors"] == 1 for p in leaked.best_params)
+
+
+
+def test_keep_models_nao_muda_nada_e_guarda_os_modelos_de_cada_fold():
+    X, y, groups, pipe = _data()
+    plain = evaluate(pipe, X, y, groups=groups)
+    kept = evaluate(pipe, X, y, groups=groups, keep_models=True)
+    assert _same(plain, kept) and plain.models == [] and plain.train_idx == []
+    for tr, te, model, pred in zip(kept.train_idx, kept.test_idx, kept.models, kept.pred):
+        assert not set(tr) & set(te) and len(tr) + len(te) == len(y)            # treino e validação do fold
+        assert (model.predict(X.iloc[te]) == pred).all()                         # o modelo guardado é o que previu
 
 
 if __name__ == "__main__":
