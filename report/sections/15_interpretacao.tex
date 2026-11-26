@@ -1,13 +1,40 @@
 % Secção 15 do enunciado. Dono: Gonçalo. Orçamento: ~0.6 página(s) (total ≤ 12).
 % Cada resposta fica sob o número da sua pergunta (\q{N.N}). Uma figura ou tabela não é
 % resposta sem a frase que a lê. Números só de tabelas geradas pelo código (\input{...}).
+% Evidência: notebook 15; ecac.interpretation; evaluate(keep_models=) (#71); reports/tables/15*.csv;
+% reports/figures/15.1_importancia.png.
+% NOTA: modelo provisório (o conjunto engenheirado, sem tratamento); os números mudam com o modelo da 14.
 \section{Interpretação}\label{sec:15}
 
 % 15.1 — Which features does the model use? Use a model-agnostic method.
-\q{15.1} \todo
+\q{15.1} Importância por permutação, só em dev: em cada fold artist-disjoint, baralha-se uma entrada nas músicas de
+validação (10 vezes) e mede-se a queda do macro F1. Como se baralha a entrada antes de qualquer transformação, o
+método não depende do modelo. O modelo usa sobretudo o \textbf{áudio}: o bloco inteiro custa 0,232, nos 5 folds.
+As letras custam 0,093 e o seu TF-IDF 0,054; as capas, as tags e os metadados, menos de 0,03. Nenhuma entrada sozinha
+passa de 0,044 (figura~\ref{fig:15.1}): as features do áudio repetem-se entre si. O sentido bate com a 10.1: as
+letras falam da valência (\texttt{negative\_words} $\rho = -0{,}41$) e o áudio do arousal (\texttt{zcr\_mean}
+$0{,}68$, \texttt{harmonic\_ratio} $-0{,}63$).
+
+\begin{figure}[ht]\centering
+\includegraphics[width=0.85\linewidth]{15.1_importancia.png}
+\caption{15.1: as 12 entradas cuja permutação mais faz cair o macro F1 (média dos 5 folds $\pm$ desvio) e o sentido
+de cada efeito ($\rho$ de Spearman com o lado previsto de cada eixo; à direita do zero, mais valor leva a prever o
+lado positivo ou alto). Modelo provisório.}
+\label{fig:15.1}
+\end{figure}
 
 % 15.2 — Explain two songs classified correctly and two classified incorrectly, through their nearest neighbours.
-\q{15.2} \todo
+\q{15.2} Quatro músicas escolhidas por regra (as mais confiantes de quatro casos), nenhuma com vizinhas do mesmo
+artista. Certas: \emph{Reborn in Blasphemy} (Dismember, Q2) tem 5 vizinhas de metal extremo Q2, próximas no áudio e
+nas capas: no Q2, o género coincide com a emoção. \emph{Feels Just Like It Should} (Jamiroquai, Q1) tem vizinhas de
+pop de dança Q1, próximas sobretudo nas letras. Erradas: \emph{Can't Help Lovin' Dat Man} (Billie Holiday, Q4) tem
+9 vizinhas de blues e jazz antigos Q3. Os metadados pesam 13\,\% da distância (3--5\,\% nas outras), porque tem
+\texttt{ActualYear} = 1900, uma das sentinelas que a limpeza deixou passar (\#38). \emph{The Invasion} (Burning
+Spear, Q4) tem vizinhas Q1 animadas: o ritmo do reggae parece energia ao áudio.
 
 % 15.3 — Does the model agree with 3? If a feature identified there as leakage is still present, find it.
-\q{15.3} \todo
+\q{15.3} Nenhuma coluna de fuga da secção~\ref{sec:3} entra no modelo (\#9). Nas 6 colunas dos metadados que
+ficaram, a ordem concorda com a 3 ($\rho = 0{,}94$: as tags primeiro, a \texttt{Duration} no fim), o peso não: as
+tags tinham efeito 0,26--0,28 na 3.3 e valem cerca de 0,018 no modelo, porque o género que dão já vem no áudio. Não
+há fuga ainda presente: a entrada mais associada à \texttt{Relevance} é o \texttt{valence\_mean} ($\rho = 0{,}27$),
+ligados pela valência verdadeira (o léxico é independente do AllMusic), e nenhuma tag tem o nome de uma tag de humor.
