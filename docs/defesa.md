@@ -1127,6 +1127,78 @@ tratamento, que é o que as Exp. 3 e 4 leem.
 
 ---
 
+## 12 — Representação contra tratamento (notebook 12)
+
+**O que é uma "célula" da grelha, e porque são 27?**
+Uma condição: uma linha (engenheiradas, aprendidas, ambas), um tratamento (selected, PCA, LDA) e uma dimensão.
+Com 4 dimensões (3, 8, 16, 32) e a LDA só a 3 ("its column is filled at three only"): 3 × (4 + 4 + 1) = 27. Todas
+correm no mesmo `evaluate`, nos mesmos 5 folds artist-disjoint, por isso comparam-se fold a fold.
+
+**Como decidem que uma célula ganha a outra?**
+Pela diferença fold a fold (`paired_difference`): separa-se se o sinal é o mesmo nos 5 folds; 4 de 5 é uma
+direção; 3 ou menos é empate. Com 5 folds não há poder para um teste. É a ressalva do Martim na #47: dentro da
+variação entre folds, diz-se que não se separam em vez de escolher a maior.
+
+**Que representação ganha? Muda com o tratamento? (12.1)**
+Muda. Sob LDA as três empatam (ambas − engenheiradas +0,006 ± 0,079, 2 de 5). Sob PCA, as que têm vetores
+aprendidos ganham às engenheiradas em 5 de 5 a 3, 8 e 16 dimensões. Sob selected, nada se separa. Evidência:
+`12.1_linhas.csv`, `12.1_lda.csv`.
+
+**O melhor tratamento depende da representação? (12.2)**
+Não: a LDA a 3 ganha ao PCA a 3 em 5 de 5 nas três linhas, e a melhor LDA ganha à melhor célula sem rótulos
+(ambas × selected × 32) por +0,034, em 5 de 5. Podia depender: uma dimensão de um vetor aprendido não significa
+nada sozinha e o sinal está espalhado (11.5), o que favorece transformar; cada engenheirada mede uma coisa, o que
+favorece selecionar. A direção prevista aparece nas aprendidas, mas fraca, e entre selected e PCA nada se separa.
+A LDA ganha em todas porque usa o rótulo: 3 dimensões onde as classes estão afastadas valem mais para o kNN do que
+32 escolhidas sem rótulo (11.6). Evidência: `12.2_tratamentos.csv`.
+
+**Em que dimensão estabiliza o score? (12.3)**
+A LDA só existe a 3. O PCA estabiliza por volta de 8. O selected ainda sobe aos 32 (32 contra 16: 5 de 5 nas
+engenheiradas, 4 de 5 nas outras). Evidência: `12.3_score_dimensao.png`, `12.3_dimensao.csv`.
+
+**Juntar duas representações deixa a maior dominar. Como juntaram e como o evitaram? (12.4)**
+Lado a lado, com metade da distância para cada família (#58): no PCA, a variância total de cada uma é a mesma.
+Sem peso, as capas (2048 colunas) ficariam com 56–60 % do PCA. Mas o peso não equilibra tudo: as engenheiradas,
+correlacionadas entre si, ficam com 75–80 % das primeiras componentes. Não o corrigimos depois de ver a grelha
+(#64). Nas células selected, que não levam peso, o embedded da "both" escolhe só colunas do PANNs até 8 dimensões.
+Por isso ambas e aprendidas dão o mesmo aí. Evidência: `12.4_pca_blocos.csv`, `12.4_selected_blocos.csv`.
+
+**Que distância serve cada representação? (12.5)**
+Não aparece uma distância própria de cada representação. O padrão vem do tratamento: depois do PCA, a grelha
+escolhe euclidiana em 43 de 60 folds; no selected, metade e metade (manhattan em 12 de 20 nas engenheiradas, que
+têm valores extremos). O peso `distance` é escolhido em 110 de 135. Evidência: `12.5_hiperparametros.csv`.
+
+**Que domínio transporta o sinal? (12.6)**
+Em ambas × LDA, o áudio: sozinho dá 0,678 contra 0,718 com tudo, abaixo em 4 de 5 (não se separa), e passa as
+letras (0,594) em 5 de 5. As capas sozinhas ficam muito atrás (0,382). Nas engenheiradas, nenhum domínio chega
+sozinho (todos abaixo em 5 de 5), e as letras (0,595) e os metadados (0,550) empatam. Repetimos as duas células
+porque empatam (#65). Evidência: `12.6_dominios_comparacao.csv`.
+
+**Como mediram o custo, e a que preço a opção barata ainda compensa? (12.7)**
+À parte da grelha (#66): um ajuste no treino de um fold, sem cache e sem a procura de hiperparâmetros, mais a
+extração por música. O tempo da grelha depende do estado da cache: ambas × PCA × 16 levou 3110 s na grelha e o
+ajuste leva menos de 2 s. Engenheiradas × LDA ajusta em menos de 1 s, ambas × LDA em 20–25 s, e a extração aprendida soma cerca de
+1,35 s por música. Como ambas não se separa das engenheiradas, a opção barata compensa a qualquer preço: não há
+ganho a pagar. Evidência: `12.7_custo.csv`, `12.7_extracao.csv`, `12.7_custo_score.png`.
+
+**Que célula levaram para o pipeline final, e porque não a de maior média?**
+Engenheiradas × LDA × 3 (#67). A regra foi fixada antes da grelha: a maior média, a não ser que uma mais simples
+não se separe dela. Ambas × LDA × 3 tem mais 0,006, a favor em 2 de 5: empatam. Fica a mais simples, sem modelos
+pré-treinados e dezenas de vezes mais rápida a ajustar (menos de 1 s contra 20–25 s).
+
+**Mas o desvio das engenheiradas é mais do dobro (0,072 contra 0,030). Isso não pesa?**
+Vimo-lo, e testámo-lo: com 5 folds, o teste de Pitman–Morgan (duas variâncias emparelhadas) dá p = 0,19, não se
+distinguem. Trocar para ambas por causa do desvio seria mudar o critério depois de ver os números. O que o desvio
+esconde está no recall: as engenheiradas acertam mais em Q3 (0,868 contra 0,792) e muito menos em Q4 (0,231 contra
+0,366). É a mesma confusão Q4/Q3 da 13.2, e passa à 13. Evidência: `12_celula_final_recall.csv`.
+
+**O que entra na tabela da 14.1 vindo da 12?**
+Duas linhas, como o enunciado pede: a melhor linha contra a seguinte (ambas × LDA contra engenheiradas × LDA; fica
+a mais simples) e a melhor coluna contra a seguinte (LDA contra selected; fica a LDA, 5 de 5), com os
+hiperparâmetros de cada fold. Evidência: `12_para_14.1.csv`.
+
+---
+
 ## Visão geral: as quatro fontes e as fases
 
 - **Metadata:** as colunas já existem → perceber, limpar, escolher quais ficam (secções 2–4).
@@ -1151,3 +1223,4 @@ tratamento, que é o que as Exp. 3 e 4 leem.
 - [x] **7–14 (reprodutibilidade):** validar com Gonçalo e Martim a decisão #44 — cada comparação corre numa só máquina e os números do relatório são gerados no fim, numa só máquina. Na 4.2.3 o mesmo código dá accuracy 0,344 (macOS) e 0,375 (Windows). — **validada pelos três (Gonçalo, 2026-11-23)**; a ressalva do Martim (fixar as versões das bibliotecas) ficou feita no `requirements-lock.txt` (#64).
 - [ ] **7.1 / 9:** validar com o Gonçalo a ressalva à #35 (#46): a Exp. 1 e o passo "raw" da Exp. 2 usam os dados crus da #45; o limpo é a entrada a partir do passo "cleaned". E com o Martim, dono da 9, as colunas do passo "raw" (#45). — **Gonçalo: #46 validada (2026-11-23)**; falta o Martim na #45.
 - [x] **8.4:** validar com Gonçalo e Martim o protocolo daqui em diante = artist-disjoint (#47). — **validada pelos três (Gonçalo, 2026-11-23)**.
+- [ ] **12:** validar com Gonçalo e Martim as decisões #64–#67, sobretudo a célula final (#67, engenheiradas × LDA × 3), e combinar com o Gonçalo a troca da representação provisória da 13 por essa célula.
