@@ -82,12 +82,20 @@ def evaluate(pipeline, X, y, groups=None, protocol: str = "artist",
     `keep_models` (para a interpretação da secção 15): guarda em `Result.models` o pipeline ajustado de cada fold
     (com os hiperparâmetros escolhidos no fold interno, reajustado no treino do fold) e em `Result.train_idx` as
     posições das músicas de dev desse treino. Não muda nenhum número: só guarda o que já se calculava.
+    **Não se combina com `extra`** (dá `ValueError`): com `extra`, o modelo de cada fold é ajustado também nas
+    linhas extra, que não estão em `X`, e quem lesse as vizinhas a partir de `train_idx` (como
+    `ecac.interpretation.neighbours`) procurá-las-ia num treino diferente daquele em que o modelo foi ajustado. O
+    `extra` só serve o teto da 13, que não chega ao modelo final (regra 6), por isso nenhuma experiência precisa
+    das duas coisas (revisão do #72).
     """
     X = X.reset_index(drop=True) if isinstance(X, (pd.DataFrame, pd.Series)) else np.asarray(X)
     y = np.asarray(y)
     groups = None if groups is None else np.asarray(groups)
     if protocol == "artist" and groups is None:
         raise ValueError("protocol='artist' precisa de groups (artista normalizado)")
+    if keep_models and extra is not None:
+        raise ValueError("keep_models não se combina com extra: o modelo de cada fold seria ajustado também nas "
+                         "linhas extra, que train_idx não inclui (ver a docstring)")
     n = len(y)
     if extra is None:
         X_all, y_all, links = X, y, []
