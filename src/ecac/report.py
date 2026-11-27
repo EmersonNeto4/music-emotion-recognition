@@ -28,16 +28,20 @@ def _cell(value: str, decimals: int) -> str:
 
 
 def csv_to_tex(name: str, columns=None, rename: dict | None = None, decimals: int = 3,
-               align: str | None = None) -> str:
+               align: str | None = None, query: str | None = None) -> str:
     """Converte `reports/tables/<name>.csv` num `tabular` com booktabs em `reports/tables/<name>.tex`.
 
     `columns`: as colunas a mostrar, por ordem (por omissão, todas); `rename`: novos cabeçalhos;
     `decimals`: casas para os números com mais casas do que isto; `align`: a especificação de colunas
-    do LaTeX (por omissão, a primeira à esquerda e as outras à direita). Devolve o texto escrito.
+    do LaTeX (por omissão, a primeira à esquerda e as outras à direita); `query`: as linhas a mostrar, como
+    em `DataFrame.query`, sobre os nomes originais das colunas (os valores são texto, como no CSV). Devolve o
+    texto escrito.
     Só escreve o `tabular`: a legenda e o `\\label` ficam no relatório, junto da frase que lê a tabela.
     """
     df = pd.read_csv(TABLES / f"{name}.csv", dtype=str, keep_default_na=False)
     df = df.rename(columns=lambda c: "" if c.startswith("Unnamed") else c)
+    if query is not None:
+        df = df.query(query)
     if columns is not None:
         df = df[list(columns)]
     if rename:
