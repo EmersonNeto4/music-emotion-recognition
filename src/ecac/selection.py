@@ -31,6 +31,8 @@ cada uma, e não consoante o tamanho do domínio de onde vêm.
 """
 from __future__ import annotations
 
+from pathlib import Path
+
 import numpy as np
 import pandas as pd
 import sklearn
@@ -201,11 +203,12 @@ def lda(n_components: int = 3) -> LinearDiscriminantAnalysis:
     return LinearDiscriminantAnalysis(n_components=n_components, solver="eigen", shrinkage="auto")
 
 
-def reducer(kind: str, dim: int):
+def reducer(kind: str, dim: int, memory=None):
     """O passo de redução de uma célula da 12: `"selected"` (o embedded, #56), `"pca"` ou `"lda"`.
-    A LDA não passa de 3 (C − 1 com quatro classes). Vai a seguir a `representation_transformer(row, kind)`."""
+    A LDA não passa de 3 (C − 1 com quatro classes). Vai a seguir a `representation_transformer(row, kind)`.
+    `memory` só serve ao embedded: o caminho L1 é calculado uma vez e partilhado pelas dimensões."""
     if kind == "selected":
-        return L1PathSelector(k=dim)
+        return L1PathSelector(k=dim, memory=memory)
     if kind == "pca":
         # SVD completo: exato, e as componentes de 3, 8 e 16 são as primeiras das de 32 (o aleatorizado,
         # que o scikit-learn escolheria nestas dimensões, é aproximado)
@@ -306,6 +309,34 @@ def l1_logistic(C: float) -> LogisticRegression:
     return LogisticRegression(solver="saga", C=C, max_iter=5000, tol=1e-3, random_state=SEED, **l1)
 
 
+def l1_path_order(X, y, Cs) -> tuple[np.ndarray, np.ndarray]:
+    """O caminho de regularização L1 de `L1PathSelector`: `(entrada, ordem)`. `entrada[j]` é o índice
+    do primeiro C (por ordem crescente) em que a coluna j tem coeficiente diferente de 0 (`inf` se nunca
+    entra); `ordem` são as colunas da primeira a entrar para a última.
+
+    Não depende de quantas colunas se vão guardar: é por isso que é uma função à parte, que a cache de
+    `L1PathSelector(memory=...)` calcula uma vez e serve às quatro dimensões da 12 (12.7)."""
+    X = np.asarray(X, dtype=float)
+    binary = np.all(np.isin(X, (0.0, 1.0)), axis=0)
+    if (~binary).any():
+        quantile = QuantileTransformer(n_quantiles=min(1000, len(X)), random_state=SEED)
+        X = X.copy()
+        X[:, ~binary] = quantile.fit_transform(X[:, ~binary])
+    entry = np.full(X.shape[1], np.inf)
+    size = np.zeros(X.shape[1])
+    # warm start: cada C parte da solução do anterior. Nos 2048 vetores das capas: 74 s em vez de 331 s,
+    # com a mesma ordem nas 16 primeiras (31 das 32), a menos da tolerância de convergência
+    model = l1_logistic(min(Cs)).set_params(warm_start=True)
+    for i, C in enumerate(sorted(Cs)):
+        w = np.abs(model.set_params(C=C).fit(X, y).coef_).sum(axis=0)
+        new = (w > 0) & np.isinf(entry)
+        entry[new], size[new] = i, w[new]
+        if np.isfinite(entry).all():
+            break
+    # ordem: quem entra primeiro; no mesmo C, maior |coef|; as que nunca entram ficam no fim
+    return entry, np.lexsort((-size, entry))
+
+
 class L1PathSelector(SelectorMixin, BaseEstimator):
     """Seleção embedded: as `k` features que entram primeiro no caminho de regularização L1.
 
@@ -317,40 +348,24 @@ class L1PathSelector(SelectorMixin, BaseEstimator):
     quantis em [0, 1] (`QuantileTransformer`), e as binárias (0/1) ficam como estão. Assim os extremos
     não decidem a escala nem têm alavanca sobre os coeficientes, e contínuas e tags ficam na mesma
     escala, que é o que a penalização L1 assume.
+
+    **`memory`** (uma pasta, ou um objeto com `.cache`, como `SafeMemory`): guarda o caminho
+    (`l1_path_order`) em disco, pela matriz e pelos `Cs`, e não pelo `k`. A cache do `Pipeline` distingue
+    os passos pelos parâmetros, e sem isto cada dimensão da 12 voltaria a calcular o mesmo caminho.
     """
 
-    def __init__(self, k: int = 16, Cs=tuple(np.logspace(-3, 1, 25))):
+    def __init__(self, k: int = 16, Cs=tuple(np.logspace(-3, 1, 25)), memory=None):
         self.k = k
         self.Cs = Cs
+        self.memory = memory
 
     def fit(self, X, y):
-        X = np.asarray(X, dtype=float)
-        self.binary_ = np.all(np.isin(X, (0.0, 1.0)), axis=0)
-        self.quantile_ = QuantileTransformer(n_quantiles=min(1000, len(X)), random_state=SEED)
-        if (~self.binary_).any():
-            self.quantile_.fit(X[:, ~self.binary_])
-        Xr = self._robust(X)
-        entry = np.full(X.shape[1], np.inf)
-        size = np.zeros(X.shape[1])
-        # warm start: cada C parte da solução do anterior. Nos 2048 vetores das capas: 74 s em vez de 331 s,
-        # com a mesma ordem nas 16 primeiras (31 das 32), a menos da tolerância de convergência
-        model = l1_logistic(min(self.Cs)).set_params(warm_start=True)
-        for i, C in enumerate(sorted(self.Cs)):
-            w = np.abs(model.set_params(C=C).fit(Xr, y).coef_).sum(axis=0)
-            new = (w > 0) & np.isinf(entry)
-            entry[new], size[new] = i, w[new]
-            if np.isfinite(entry).all():
-                break
-        self.entry_ = entry
-        # ordem: quem entra primeiro; no mesmo C, maior |coef|; as que nunca entram ficam no fim
-        self.ranking_ = np.lexsort((-size, entry))
+        order = l1_path_order
+        if self.memory is not None:
+            mem = SafeMemory(self.memory) if isinstance(self.memory, (str, Path)) else self.memory
+            order = mem.cache(l1_path_order)
+        self.entry_, self.ranking_ = order(np.asarray(X, dtype=float), np.asarray(y), tuple(self.Cs))
         return self
-
-    def _robust(self, X):
-        X = X.copy()
-        if (~self.binary_).any():
-            X[:, ~self.binary_] = self.quantile_.transform(X[:, ~self.binary_])
-        return X
 
     def _get_support_mask(self):
         mask = np.zeros(len(self.entry_), dtype=bool)

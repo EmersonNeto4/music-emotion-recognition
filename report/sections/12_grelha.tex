@@ -1,25 +1,85 @@
 % Secção 12 do enunciado. Dono: todos (corre Emerson). Orçamento: ~1.3 página(s) (total ≤ 12).
 % Cada resposta fica sob o número da sua pergunta (\q{N.N}). Uma figura ou tabela não é
 % resposta sem a frase que a lê. Números só de tabelas geradas pelo código (\input{...}).
+% Evidência: notebook 12; ecac.grid; reports/tables/12*.csv; reports/figures/12.3_score_dimensao.png,
+% 12.7_custo_score.png; decisões #54, #56, #58, #59, #64–#67.
 \section{Representação contra tratamento}\label{sec:12}
 
+Cada célula é uma condição no mesmo \texttt{evaluate}, nos mesmos 5 folds artist-disjoint
+(tabela~\ref{tab:12}). As linhas são as engenheiradas da secção~\ref{sec:10}, os vetores aprendidos (PANNs,
+MiniLM e ResNet-50 lado a lado, 4480 colunas) e os dois juntos. As colunas são o embedded da 11 (L1 com
+quantis, \#56), o PCA e a LDA com \emph{shrinkage} (\#59), a 3, 8, 16 e 32 dimensões (\#54). As comparações
+são fold a fold: uma diferença só se separa se tiver o mesmo sinal nos 5 folds. Com 4 de 5 é uma direção, e
+com menos é um empate (\#47).
+
+\begin{table}[ht]\centering\footnotesize\renewcommand{\arraystretch}{0.9}
+\tabela{12_grelha_relatorio}
+\caption{A grelha em dev: macro F1 $\pm$ desvio entre folds, em cada dimensão (CV artist-disjoint, kNN com
+\texttt{KNN\_GRID} dentro de cada fold). A LDA só existe a 3 dimensões.}
+\label{tab:12}
+\end{table}
+
 % 12.1 — Which representation wins, under which treatment, at which dimension? Does the winner change with the treatment?
-\q{12.1} \todo
+\q{12.1} Depende do tratamento. Sob LDA, as três empatam: nenhum par se separa (2, 3 e 3 folds a favor). Sob
+PCA, as linhas com vetores aprendidos ganham às engenheiradas em 5 de 5 a 3, 8 e 16 dimensões (cerca de
+$+0{,}048$). Sob selected, a ordem é a mesma, mas nada se separa. Sem rótulos, os vetores aprendidos estão à
+frente. Projetadas nas 3 direções que separam as classes, as cerca de 220 engenheiradas (214 a 228,
+consoante o fold) valem o mesmo que os 4480 vetores.
 
 % 12.2 — Does the best treatment depend on the representation? Why might it?
-\q{12.2} \todo
+\q{12.2} Não. A LDA a 3 ganha ao PCA a 3 em 5 de 5 nas três linhas ($+0{,}105$ a $+0{,}157$), e a melhor LDA ganha
+à melhor célula sem rótulos (ambas $\times$ selected $\times$ 32) por $+0{,}034 \pm 0{,}024$, também em 5 de 5. Poderia
+depender: uma dimensão de um vetor aprendido não significa nada sozinha, e o sinal espalha-se por muitas
+colunas, o que favorece transformar. Uma engenheirada mede uma coisa, o que favorece selecionar. Essa direção
+aparece nas aprendidas, mas fraca: entre selected e PCA nada se separa. A LDA ganha em todas porque usa o
+rótulo. Para o kNN, que pesa todas as dimensões por igual, 3 direções onde as classes se afastam valem mais do
+que 32 escolhidas sem rótulo (secção~\ref{sec:11}).
 
 % 12.3 — How few dimensions can be kept before the score moves?
-\q{12.3} \todo
+\q{12.3} Depende do tratamento, não da representação. Com a LDA bastam 3. Com o PCA, cerca de 8: a 3 dimensões,
+o score cai em todas as linhas, e de 8 para cima nenhuma dimensão se separa da melhor de cada curva. Com o
+selected, pelo menos 32: o máximo é a 32 nas três linhas, e a 16 o score já é mais baixo (5 de 5 nas
+engenheiradas, 4 de 5 nas outras).
 
 % 12.4 — Joining two representations lets the larger one dominate the distance, and the variance that PCA sees. How were they joined, and how was that prevented?
-\q{12.4} \todo
+\q{12.4} Lado a lado, cada coluna padronizada. Antes do PCA e da LDA, cada bloco é multiplicado de modo a que
+as variâncias das suas colunas somem um valor fixo: metade para as engenheiradas e 1/6 para cada domínio
+aprendido (\#58). Sem peso, as capas (ResNet) ficariam com 60\,\% da variância das 32 primeiras componentes e
+as engenheiradas com 3\,\%. Mas o peso iguala a variância total, não a que o PCA vê. Correlacionadas entre si,
+as engenheiradas concentram a sua metade em poucas direções e ficam com 76--79\,\% das primeiras componentes. O
+peso inverteu a dominância em vez de a anular, e ficou como estava, para não mudar a definição depois de ver a
+grelha (\#64). Nas células selected, que não levam peso, o bloco maior domina pelo número de colunas: até 8
+dimensões, o embedded de ``ambas'' escolhe só colunas do PANNs. Por isso ambas e aprendidas dão o mesmo a 3
+dimensões.
 
 % 12.5 — Which distance suits each representation, and why?
-\q{12.5} \todo
+\q{12.5} Nenhuma distância é própria de uma representação: o padrão vem do tratamento. Depois do PCA, a grelha
+escolhe a euclidiana em 43 de 60 folds. O PCA é uma rotação seguida de um corte, a euclidiana não muda com a
+rotação, e os eixos do PCA não têm significado para a manhattan. No selected há empate (29 contra 31). As
+engenheiradas preferem a manhattan (12 de 20): são colunas originais, com valores extremos e tags 0/1, e a
+manhattan pesa menos uma diferença grande numa só coluna. O peso \texttt{distance} sai em 110 das 135 escolhas.
 
 % 12.6 — Repeat the best cell once per domain. Which domain carries the signal?
-\q{12.6} \todo
+\q{12.6} Repetimos as duas LDA que empatam no topo (\#65). Em ambas $\times$ LDA, o áudio transporta o sinal:
+sozinho dá 0,678, contra 0,718 com os quatro domínios (abaixo em 4 de 5, não se separa). Ganha às letras
+(0,594) em 5 de 5, e as capas ficam em 0,382. Esse sinal vem do PANNs: as 22 engenheiradas do áudio dão 0,536.
+Só com engenheiradas, nenhum domínio chega sozinho: todos ficam abaixo da combinação em 5 de 5, e as letras
+(0,595) empatam com os metadados (0,550).
 
 % 12.7 — Report the cost of each cell. At what price is the cheaper option still preferable?
-\q{12.7} \todo
+\q{12.7} O custo mede-se à parte da grelha: um ajuste no treino de um fold, sem cache e sem procura de
+hiperparâmetros, mais a extração por música (\#66). Lido como ordem de grandeza, engenheiradas $\times$ LDA
+ajusta em menos de 1~s e ambas $\times$ LDA em 20--25~s, e a extração dos três modelos custa cerca de 1,35~s por
+música. A versão barata é preferível a qualquer preço enquanto a cara não se separar dela, e aqui não se
+separa: não há ganho medido a pagar. Pagar mais compra alguma coisa sob PCA (aprendidas $\times$ PCA $\times$ 16 ganha às
+engenheiradas em 5 de 5, por cerca de 3 vezes o ajuste mais a extração). Mesmo assim fica abaixo de
+engenheiradas $\times$ LDA, que custa menos do que as duas.
+
+\paragraph{A célula levada ao pipeline final} é engenheiradas $\times$ LDA $\times$ 3 (\#67). Fica a de maior
+média, a não ser que uma mais simples ou mais barata não se separe dela: é a ressalva da \#47, anterior à grelha,
+de dizer que não se separam em vez de escolher a maior. Mais simples quer dizer sem modelos pré-treinados (menos
+1,35~s por música) e com features que têm nome e eixo. Ambas $\times$ LDA tem mais 0,006, a favor em só 2 de 5
+folds. As engenheiradas têm o dobro do desvio, mas com 5 folds o
+teste de Pitman--Morgan não distingue os dois ($p = 0{,}19$). O empate esconde classes trocadas: as
+engenheiradas reconhecem mais Q3 (recall 0,868 contra 0,792) e menos Q4 (0,231 contra 0,366). É a confusão
+Q4/Q3 da secção~\ref{sec:13}.

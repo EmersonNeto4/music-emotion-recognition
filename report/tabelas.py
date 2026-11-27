@@ -18,6 +18,9 @@ TABLES = [
      {"precisão (contra o truth)": "precisão"}),
     # 10.2 letras (notebook 10b; Gonçalo)
     ("10.2_letras_knn", ["representação", "colunas", "macro F1", "± (folds)", "accuracy"], {"± (folds)": "±"}),
+    # 12 (notebook 12; todos, corre Emerson)
+    ("12_grelha_relatorio", None, {"dimensão 3": "3", "dimensão 8": "8", "dimensão 16": "16", "dimensão 32": "32"},
+     {"align": "llrrrr"}),
     # 13 (notebook 13; Gonçalo)
     ("13.1_condicoes", ["condição", "macro F1", "± (folds)", "recall Q1", "recall Q2", "recall Q3", "recall Q4",
                         "F1 Q2", "F1 Q4"],
