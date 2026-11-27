@@ -1020,10 +1020,14 @@ training songs"). Os scores vêm da 11.2/11.3, com o seletor reajustado dentro d
 8.10: "anything chosen by looking at scores must be chosen inside the outer loop"). O teste não entra em nada.
 
 **Os três métodos concordam? (11.1)**
-Filtro e embedded sim: 11 das 16 em comum, contra 1,1 ao acaso. O wrapper discorda dos dois (2 de 16). O filtro
-escolhe descritores de áudio redundantes entre si (mediana |ρ| 0,61); o embedded espalha-se pelos blocos, porque a
-L1 fica com uma de cada grupo correlacionado; o wrapper junta 12 tags de géneros raros, que corrigem vizinhos.
-Sobrevivem aos três só `mfcc1_mean` (áudio → arousal) e `valence_mean` (letras → valência): um eixo por domínio.
+Filtro e embedded sim: 11 das 16 em comum, contra 1,1 ao acaso. O wrapper concorda menos (6 de 16 com cada um),
+mas muito acima do acaso. O filtro escolhe descritores de áudio redundantes entre si (14 de 36 pares com |ρ| ≥ 0,7);
+o embedded espalha-se pelos blocos, porque a L1 fica com uma de cada grupo correlacionado (4 de 28); o wrapper junta
+11 tags de estilos raros, que corrigem vizinhos. Sobrevivem aos três seis: `mfcc1_mean` (→ arousal) e `mfcc3_mean`
+do áudio, `valence_mean` (→ valência) e duas componentes do TF-IDF das letras, e `Styles=Heavy Metal`.
+**Se perguntarem porque mudou:** com a lista de stopwords (antes da #60) sobreviviam só `mfcc1_mean` e
+`valence_mean`. Sem ela, as componentes do TF-IDF passam a medir outra coisa e os três métodos vão buscá-las. Foi o
+Gonçalo que reparou que a 11 ainda era da versão antiga (#73), e voltámos a correr.
 Evidência: `11.1_selecao_sobreposicao.csv`, `11.1_selecao_blocos.csv`.
 
 **Porque escolheram este embedded (L1 com quantis) e não uma Random Forest?**
@@ -1032,14 +1036,14 @@ coluna, e a L1 cortaria colunas por isso; os quantis tiram-lhes a alavanca. A Ra
 importância de impureza favorece as contínuas em relação às tags binárias (#55).
 
 **O embedded usa uma regressão logística, não o kNN. Isso importa? (11.2)**
-Importa para quais features escolhe (só 2 em comum com o wrapper, que usa o kNN). Mas dentro do fold serve melhor
-o kNN do que o filtro, em todas as dimensões (+0,01 a +0,08): o que o ajuda é penalizar a redundância, não
-parecer-se com o kNN. O que o modelo linear não vê são interações, e é aí que o wrapper difere.
+Importa para quais features escolhe (6 de 16 em comum com o wrapper, que usa o kNN, contra 11 com o filtro). Mas
+dentro do fold nunca serve pior o kNN do que o filtro, e a 8 e a 32 fica à frente em 4 de 5 folds: o que o ajuda é
+penalizar a redundância, não parecer-se com o kNN. O que o modelo linear não vê são interações, e é aí que o wrapper difere.
 
 **Que método levaram para a 12, e quanto custaria o wrapper? (11.3)**
-O embedded (#56): é o melhor dentro do fold e, a 32 colunas, empata com as 243 (0,670 contra 0,675). Custa 9 s
-por ajuste nas engenheiradas e 111 s nas aprendidas. O wrapper custaria ~0,3 h por linha nas engenheiradas e ~6 h
-nas aprendidas (estimado), com uma terceira CV encaixada. Na curva otimista passa as 243 colunas, o que é sinal de
+O embedded (#56): nunca fica abaixo do filtro dentro do fold, embora não se separe dele (a 8 e a 32, 4 de 5 folds a
+favor), e a 32 colunas empata com as 243 (0,658 contra 0,660). Custa 8 s por ajuste nas engenheiradas e 70 s nas
+aprendidas. O wrapper custaria ~0,3 h por linha nas engenheiradas e ~5 h nas aprendidas (estimado), com uma terceira CV encaixada. Na curva otimista passa as 243 colunas, o que é sinal de
 se ajustar aos folds e não de ser melhor. Evidência: `11.3_selecao_knn.csv`.
 
 **Qual é a diferença entre PCA e LDA? (11.4)**
@@ -1062,7 +1066,7 @@ aprende a média e as direções, por isso também vai para dentro (notas, 10.10
 **Porque usaram LDA com *shrinkage*? (#59)**
 Porque nas aprendidas há 4480 colunas para ~717 músicas de treino, e a covariância dentro das classes é singular
 (notas, 10.7: "has to be regularized"). O *shrinkage* de Ledoit–Wolf puxa-a para uma diagonal. Dentro do fold, a 3
-dimensões, sobe de 0,644 para 0,709 nas aprendidas e de 0,709 para 0,720 nas engenheiradas. Evidência:
+dimensões, sobe de 0,644 para 0,709 nas aprendidas; nas engenheiradas quase não muda (0,710 → 0,712). Evidência:
 `11.4_lda_solver.csv`.
 
 **Com *shrinkage*, já se pode ajustar a LDA fora do fold?**
@@ -1079,8 +1083,8 @@ as colunas sobe de 0,506 para 0,554, a favor em 4 dos 5 folds. Evidência: `11.4
 **E na linha "both", porque metade para cada família e não os quatro blocos iguais? (#58)**
 Porque com os quatro blocos iguais as aprendidas ficavam com 3/4 da distância só por serem três domínios, e a
 "both" ficava perto da "learned" à partida. A Exp. 3 compara famílias (engenheiradas, aprendidas, ambas), por isso
-cada família fica com metade. Foi escolhido pelo desenho, não pelo score: metade por família dá 0,623 e os quatro
-blocos iguais 0,604, a favor em só 3 de 5 folds. (Observação do Gonçalo na review do #65.)
+cada família fica com metade. Foi escolhido pelo desenho, não pelo score, e o score não o contraria: metade por
+família dá 0,622 e os quatro blocos iguais 0,598, a favor em 5 de 5 folds, mas por pouco (+0,024). (Observação do Gonçalo na review do #65.)
 
 **Porque é que as células "selected" não têm o peso por bloco? (#58)**
 O peso serve para o PCA e a LDA, que combinam todas as colunas. Numa seleção de 3 a 32 colunas, com peso, uma coluna
@@ -1182,9 +1186,18 @@ ajuste leva menos de 2 s. Engenheiradas × LDA ajusta em menos de 1 s, ambas × 
 ganho a pagar. Evidência: `12.7_custo.csv`, `12.7_extracao.csv`, `12.7_custo_score.png`.
 
 **Que célula levaram para o pipeline final, e porque não a de maior média?**
-Engenheiradas × LDA × 3 (#67). A regra foi fixada antes da grelha: a maior média, a não ser que uma mais simples
-não se separe dela. Ambas × LDA × 3 tem mais 0,006, a favor em 2 de 5: empatam. Fica a mais simples, sem modelos
-pré-treinados e dezenas de vezes mais rápida a ajustar (menos de 1 s contra 20–25 s).
+Engenheiradas × LDA × 3 (#67). A regra: a maior média, a não ser que uma mais simples não se separe dela. Vem da
+ressalva do Martim na #47, escrita antes da grelha: dizer que não se separam em vez de escolher a maior. Ambas × LDA
+× 3 tem mais 0,006, a favor em 2 de 5: empatam. Fica a mais simples, sem modelos pré-treinados e dezenas de vezes
+mais rápida a ajustar (menos de 1 s contra 20–25 s).
+
+**A regra foi fixada antes de verem a grelha?**
+Foi proposta no plano da 12, que aprovei a 25/11 antes de a grelha correr, mas não ficou escrita no repositório antes
+dos resultados (entra no mesmo commit que as leituras), e a ordem concreta (linha, depois tempo de ajuste) só foi
+escrita em código depois. Por isso não o afirmamos no relatório (review do Gonçalo no #73). O que estava escrito
+antes é a ressalva da #47. A ordem defende-se pelo que vale: as engenheiradas não precisam de modelos pré-treinados,
+poupam cerca de 1,35 s de extração por música e têm nome e eixo, o que serve a interpretação da 15. E a regra não
+teve de escolher nada difícil: entre as engenheiradas empatadas, a LDA é a mais barata e também a de maior média.
 
 **Mas o desvio das engenheiradas é mais do dobro (0,072 contra 0,030). Isso não pesa?**
 Vimo-lo, e testámo-lo: com 5 folds, o teste de Pitman–Morgan (duas variâncias emparelhadas) dá p = 0,19, não se
@@ -1270,4 +1283,4 @@ das músicas que já estavam no dataset.
 - [x] **7–14 (reprodutibilidade):** validar com Gonçalo e Martim a decisão #44 — cada comparação corre numa só máquina e os números do relatório são gerados no fim, numa só máquina. Na 4.2.3 o mesmo código dá accuracy 0,344 (macOS) e 0,375 (Windows). — **validada pelos três (Gonçalo, 2026-11-23)**; a ressalva do Martim (fixar as versões das bibliotecas) ficou feita no `requirements-lock.txt` (#64).
 - [ ] **7.1 / 9:** validar com o Gonçalo a ressalva à #35 (#46): a Exp. 1 e o passo "raw" da Exp. 2 usam os dados crus da #45; o limpo é a entrada a partir do passo "cleaned". E com o Martim, dono da 9, as colunas do passo "raw" (#45). — **Gonçalo: #46 validada (2026-11-23)**; falta o Martim na #45.
 - [x] **8.4:** validar com Gonçalo e Martim o protocolo daqui em diante = artist-disjoint (#47). — **validada pelos três (Gonçalo, 2026-11-23)**.
-- [ ] **12:** validar com Gonçalo e Martim as decisões #64–#67, sobretudo a célula final (#67, engenheiradas × LDA × 3), e combinar com o Gonçalo a troca da representação provisória da 13 por essa célula.
+- [ ] **12:** o Gonçalo validou a célula final (#67) no #73 e fica com a troca da representação provisória da 13 por essa célula; falta a validação do Martim (#64–#67).
