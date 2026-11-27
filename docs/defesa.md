@@ -1214,46 +1214,78 @@ hiperparâmetros de cada fold. Evidência: `12_para_14.1.csv`.
 
 ## 13 — Balanceamento de classes (notebook 13, Exp. 5)
 
-Números com a representação provisória (o conjunto engenheirado), até a 12 escolher a vencedora.
+Na célula final da 12 (engenheiradas → LDA a 3 → kNN, decisão 67).
 
 **Quais são as quatro condições?**
-Sem tratamento; SMOTE dentro do fold; o `PriorKNN` (o outro remédio, decisão 61); e o teto, com as 881 músicas Q2 e
-Q4 repostas do `merge_original/` só no treino (decisão 62). Todas no mesmo `evaluate`, nos mesmos folds.
+Sem tratamento; SMOTE dentro do fold, antes da LDA (decisão 68); o `PriorKNN` (o outro remédio, decisão 61); e o
+teto, com as 881 músicas Q2 e Q4 repostas do `merge_original/` só no treino (decisão 62). Todas no mesmo `evaluate`,
+nos mesmos folds. Há duas linhas de diagnóstico: o teto com o `PriorKNN` e o SMOTE depois da LDA.
+
+**Porque é que o SMOTE vem antes da LDA?**
+Porque o teto põe as músicas repostas nos dados de treino, e elas passam pela LDA. Para medir que parte da distância
+ao teto o SMOTE recupera, ele tem de agir no mesmo sítio. Depois da LDA só mudava os votos, como o `PriorKNN`. Antes,
+muda também a LDA: com as classes equilibradas, a LDA pesa mais as direções que separam o Q4 (num fold, as vizinhas Q4
+de uma música Q4 passam de 21 % para 29 %). As duas posições não se separam (+0,009, 3 de 5), por isso a escolha vem do
+mecanismo, não do score. O preço: as sintéticas encolhem a variância do Q4, e a LDA vê-o mais compacto do que é.
 
 **Que fração da distância ao teto recupera cada remédio (13.1)?**
-Depende da medida. No macro F1, nenhuma: o SMOTE perde 0,081 e o `PriorKNN` 0,019, e o próprio teto fica abaixo do
-sem tratamento (0,627 contra 0,660), por isso não há distância a recuperar. No F1 de cada classe rara (o recall
-engana, porque sobe só por se prever mais a classe): no Q4, o SMOTE recupera 59 % da distância ao teto e o
-`PriorKNN` 81 %; no Q2, o teto fica abaixo do sem tratamento e não há fração, e só o `PriorKNN` melhora o F1 do Q2.
-Os dois pagam no Q1 e no Q3 (decisão 63).
+No macro F1, a pergunta não tem resposta: o teto fica ao nível do sem tratamento (0,708 contra 0,712), e os remédios
+sobem um pouco sem se separar (SMOTE +0,022, 3 de 5; `PriorKNN` +0,023, 4 de 5). Lê-se no F1 de cada classe rara (o
+recall engana, porque sobe só por se prever mais a classe; decisão 63): no Q4, o SMOTE recupera 96 % da distância ao
+teto e o `PriorKNN` 86 %; no Q2, o teto fica abaixo do sem tratamento e não há fração. Os dois pagam no Q1 e no Q3.
 
-**Porque é que o "teto" fica abaixo do sem tratamento?**
-Porque as proporções mudam e a avaliação não. Com as repostas, o treino tem mais Q2 e Q4 do que Q1 e Q3 (no dataset
-publicado, o Q2 é a maior classe), e o kNN passa a prever essas classes demasiadas vezes; a validação continua
-desequilibrada. Com os votos corrigidos pelas proporções do treino, o mesmo teto dá 0,691, e as repostas valem
-+0,050, a favor nos 5 folds. Os dados ajudam; a mudança de proporções é que os anulava.
+**Porque é que o "teto" não fica acima do sem tratamento?**
+Porque as proporções mudam e a avaliação não: com as repostas, o treino tem mais Q2 e Q4 do que Q1 e Q3, e o kNN prevê
+essas classes demasiadas vezes (o recall do Q3 cai de 0,87 para 0,65). E, com a LDA, as repostas não trazem o que
+falta: com os votos corrigidos, valem −0,002 (2 de 5). No conjunto provisório, sem a LDA, valiam +0,050 em 5 de 5. Duas
+hipóteses, nenhuma testada: (1) a sobreposição do Q4 vem da representação, e mais exemplos não a desfazem (recall do Q4
+0,71, precisão 0,34); (2) a LDA segue as repostas, que não têm danos nem imputação e são mais de metade do treino em que
+é ajustada, e as direções servem a distribuição delas e não a da validação (o reverso do "teto otimista" da decisão 62;
+hipótese do Emerson). Separava-as ajustar a LDA só nas músicas de dev, com as repostas só como vizinhas.
 
 **O Q2 e o Q4 são igualmente raros. Porque não se comportam da mesma maneira (13.2)?**
-O Q2 está separado: 54 % das 15 vizinhas de uma música Q2 são Q2 (com 12 % de dev). O Q4 sobrepõe-se ao Q3: só 23 %
-das vizinhas são Q4 e 50 % são Q3, e sem tratamento 49 % das músicas Q4 são classificadas como Q3. Por isso os
-remédios recuperam o Q2 quase sem custo (precisão 0,62–0,69) e, no Q4, só trocam erros de lado: o recall sobe para
-0,55–0,69, mas a precisão cai de 0,43 para ~0,24.
+O Q2 está separado: 79 % das 15 vizinhas de uma música Q2 são Q2 (com 12 % de dev), e os remédios sobem-lhe o recall
+para 0,91–0,94 com a precisão em 0,78–0,81. O Q4 sobrepõe-se ao Q3 e ao Q1: só 28 % das vizinhas são Q4, 48 % são Q3 e
+24 % Q1; sem tratamento, 51 % das músicas Q4 vão para Q3 e 26 % para Q1. Os remédios sobem o recall do Q4 de 0,23 para
+cerca de 0,51, mas a precisão fica em 0,38–0,42: só trocam erros de lado.
 
 **O SMOTE também usa vizinhos. O que é que isso implica para o kNN (13.3)?**
-As sintéticas ficam no interior das regiões das classes: são 37 % do treino, mas 60–80 % das vizinhas das músicas
-de validação, e a grelha escolhe k = 1. As sintéticas Q4 caem na zona de sobreposição com o Q3 (41 % das suas vizinhas
-reais são Q3). O SMOTE não acrescenta informação ao kNN, só muda os votos; o `PriorKNN` faz o mesmo sem fabricar
-músicas.
+Cada sintética é uma combinação de duas vizinhas que o kNN já tinha: não acrescenta informação, muda os votos (e,
+antes da LDA, o espaço). As sintéticas são 37 % do treino, mas concentram-se nas classes raras: 50 % das vizinhas de
+uma música Q2 de validação e 40 % das de uma Q4, só 6–14 % das de uma Q1 ou Q3. A grelha escolhe k entre 11 e 23, por
+isso uma sintética é um voto entre muitos. O `PriorKNN` faz a mesma correção sem fabricar músicas, e dá o mesmo macro
+F1 (0,734).
+
+**No conjunto provisório o SMOTE levava a grelha a k = 1. Porque já não?**
+Sem a LDA, em ~220 colunas, as sintéticas eram 60–80 % das vizinhas de todas as músicas, e o vizinho mais próximo era
+muitas vezes uma música que não existe. Na LDA (3 dimensões onde as classes se afastam), a grelha escolhe k entre 11 e
+23 com o SMOTE (5 a 29 sem ele). A explicação provável, que não medimos: aí os vizinhos próximos já são quase todos da mesma classe,
+e votar com mais vizinhos tira ruído sem misturar classes.
 
 **Como demonstraram que reamostrar no sítio errado inflaciona o resultado (13.4)?**
-Com a mesma matriz e o mesmo protocolo, o SMOTE antes da CV dá 0,737 e dentro do fold 0,591 (+0,146). A maior parte
-vem de validar em 528 músicas sintéticas, com as classes equilibradas: só nas 896 reais, a versão errada dá 0,619. O
-resto (+0,028) é a fuga pelo segmento: cada sintética nasce de duas músicas reais, e se uma estiver na validação, o
-treino tem pontos no caminho para ela.
+Com a mesma matriz e o mesmo protocolo, o SMOTE antes da CV dá 0,791 e dentro do fold 0,758 (+0,033) na célula final;
+sem a LDA, 0,737 contra 0,591 (+0,145). O erro é o mesmo; o tamanho muda com duas coisas, que separámos fixando o k
+(diagnóstico pedido pelo Emerson no #74):
+- **a fuga pelo segmento segue o k.** Só nas músicas reais, a versão errada ganha +0,028 com k = 1, com e sem a LDA: cada
+  sintética nasce de duas músicas reais, e a outra ponta do segmento, no treino, decide sozinha. Com k grande, é um voto
+  entre muitos e a fuga desaparece;
+- **validar em sintéticas segue o espaço, não o k:** acertam-se 96–98 % delas sem a LDA (com k = 1 ou 15) e 78–81 % com
+  ela. A explicação provável (não medida): em ~220 colunas as sintéticas de uma classe ficam juntas; na LDA as classes
+  sobrepõem-se.
+
+**Disseram primeiro que "o tamanho depende do k". Estava certo?**
+Só em parte, e corrigimos. A primeira versão explicava os 98 % de acerto nas sintéticas com o k = 1; o teste com o k fixo
+mostrou que esse acerto vem do espaço (96 % sem a LDA mesmo com k = 15). O que segue o k é a fuga pelo segmento nas
+músicas reais.
+
+**Porque é que o SMOTE "certo" da 13.4 (0,758) dá mais do que a condição SMOTE (0,734)?**
+Porque na 13.4 as engenheiradas são pré-calculadas no dev inteiro, para as duas versões diferirem só no SMOTE. Essa
+matriz já tem a escala, o vocabulário e as tags ajustados com a validação: é outra fuga, do mesmo tipo, e vale +0,024.
+Como as duas versões a partilham, anula-se na diferença.
 
 **Como garantiram que as repostas não traziam fuga?**
 Só entram no treino, nunca na validação, e só quando nenhum grupo de dev a que estão ligadas (artista, gravação,
-canção, capa) está na validação, também na CV interna (`evaluate(extra=)`, #69, com 6 testes). Saíram as 10 que eram
+canção, capa) está na validação, também na CV interna (`evaluate(extra=)`, #69, com testes). Saíram as 10 que eram
 versões de músicas de teste (decisão 14). Do `merge_original/` só se leram essas linhas, nunca os valores originais
 das músicas que já estavam no dataset.
 

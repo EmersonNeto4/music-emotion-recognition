@@ -1,4 +1,4 @@
 ,F1 Q2,F1 Q4
-SMOTE,,0.59
-PriorKNN,,0.81
-distância ao teto (teto − sem tratamento),-0.04,0.04
+SMOTE,,0.96
+PriorKNN,,0.86
+distância ao teto (teto − sem tratamento),-0.04,0.16
