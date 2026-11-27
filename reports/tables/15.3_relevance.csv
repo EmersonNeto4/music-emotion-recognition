@@ -1,0 +1,18 @@
+,ρ com a Relevance
+positive_words,0.18
+valence_mean,0.27
+negative_words,-0.26
+zcr_mean,0.08
+onset_env_mean,0.22
+beat_interval_sd,-0.17
+glcm_correlation,0.15
+spectral_entropy_mean,0.08
+dynamic_range_db,0.0
+harmonic_ratio,-0.15
+low_energy_rate,0.1
+first_person,0.02
+mfcc3_mean,0.02
+onset_rate,0.09
+rms_mean,-0.05
+intense_words,-0.08
+mfcc2_mean,-0.16

@@ -1,0 +1,5 @@
+caso,Audio_Song,Artist,Title,real,previsto,confiança,vizinhas por quadrante,mesmo artista entre as vizinhas,razão: capas,razão: letras,razão: letras (TF-IDF),razão: metadados,razão: tags,razão: áudio
+"certa, classe separada (Q2 → Q2)",MT0000011357,Dismember,Reborn in Blasphemy,Q2,Q2,1.0,"{'Q1': 0, 'Q2': 5, 'Q3': 0, 'Q4': 0}",0,0.69,0.55,0.63,1.05,0.36,0.8
+"certa, classe grande (Q1 → Q1)",A014,Jamiroquai,Feels Just Like It Should,Q1,Q1,1.0,"{'Q1': 5, 'Q2': 0, 'Q3': 0, 'Q4': 0}",0,0.59,0.75,0.78,0.48,0.77,0.55
+"errada, sobreposição (Q4 → Q3)",MT0000848769,Billie Holiday,Can't Help Lovin' Dat Man,Q4,Q3,1.0,"{'Q1': 0, 'Q2': 0, 'Q3': 9, 'Q4': 0}",0,0.67,0.62,0.82,0.91,0.77,0.62
+"errada, outro caso",MT0000723464,Burning Spear,The Invasion,Q4,Q1,1.0,"{'Q1': 9, 'Q2': 0, 'Q3': 0, 'Q4': 0}",0,0.64,0.81,0.81,0.84,0.69,0.74

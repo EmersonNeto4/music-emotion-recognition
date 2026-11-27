@@ -1174,6 +1174,73 @@ das músicas que já estavam no dataset.
 
 ---
 
+## 15 — Interpretação (notebook 15)
+
+Números com o modelo provisório (o conjunto engenheirado, sem tratamento), até a 14 fixar o final.
+
+**Que método usaram para ver que features o modelo usa (15.1)? Porque é "model-agnostic"?**
+Importância por permutação, dentro da CV: em cada fold, com o modelo ajustado no treino, baralha-se uma entrada só nas
+músicas de validação (10 vezes) e mede-se quanto cai o macro F1. Não olha para dentro do modelo: só para o que acontece
+às previsões quando uma entrada deixa de ter relação com a música. Como se baralha a entrada antes de qualquer
+transformação, funciona igual com seleção, PCA ou LDA.
+
+**Porque não calcularam a importância no teste, ou no dev inteiro?**
+O teste não se usa antes da 14 (regra 1), e o modelo final mede-se nele uma vez só. No dev inteiro, o modelo seria
+avaliado nas músicas em que foi ajustado: com k pequeno, cada música é a sua própria vizinha e tudo parece importante. Na
+validação de cada fold, a importância é a de músicas que o modelo não viu.
+
+**O que usa o modelo?**
+Sobretudo o áudio: baralhar o bloco inteiro custa 0,232 de macro F1, nos 5 folds; as letras 0,093, o TF-IDF 0,054; as
+capas, as tags e os metadados quase nada. Mas nenhuma entrada sozinha passa de 0,044, porque as features do áudio repetem
+o que as outras dizem: baralhar uma deixa as outras.
+
+**Qual é o ruído do método?**
+Cerca de 0,01: o texto da letra, medido duas vezes com permutações diferentes (como bloco e como entrada), dá 0,054 e
+0,044. Só 14 das 78 entradas passam disso; abaixo, duas entradas não se distinguem e a ordem do ranking não se lê.
+
+**E o sentido dos efeitos?**
+É o ρ de Spearman entre o valor da feature e o lado de cada eixo que o modelo previu, nas músicas de validação. Mede a
+associação com as previsões, não o que o modelo faz com a feature: o `mfcc1_mean` tem ρ 0,71 com o arousal previsto e
+importância de 0,002. Por isso só se lê nas entradas acima do ruído. Aí bate com a 10.1: as letras falam da valência
+(mais `negative_words` → lado negativo, ρ −0,41) e o áudio do arousal (mais `zcr_mean` → arousal alto, ρ 0,68).
+
+**Como escolheram as quatro músicas da 15.2?**
+Por uma regra fixa, para não escolher as que dão jeito: a mais confiante em cada um de quatro casos (Q2 certa, Q1 certa,
+Q4 prevista Q3, outro erro). Como muitas têm confiança 1 (todas as vizinhas da mesma classe), o empate desfaz-se pelo id.
+
+**Como sabem em que é que uma música se parece com as vizinhas?**
+Por bloco, a razão entre a distância às vizinhas e a distância média a todas as músicas de treino. Abaixo de 1, é nesse
+bloco que se parecem mais do que com uma música qualquer. A primeira versão usava a fração da distância total que vinha
+de cada bloco, e lia-se ao contrário: um bloco com uma grande fração é onde as vizinhas são *diferentes*, e a fração
+cresce com o número de colunas do bloco (o Emerson apanhou-o na revisão do #72). A razão não depende do número de colunas.
+
+**O que explicam as vizinhas?**
+A Dismember (Q2, certa) tem vizinhas de metal extremo, próximas nas tags (0,36) e nas letras (0,55), menos no áudio
+(0,80): no Q2, o género coincide com a emoção. A Jamiroquai (Q1, certa) tem vizinhas de pop de dança, próximas nos
+metadados, no áudio e nas capas. A Billie Holiday (Q4 → Q3) tem vizinhas de blues e jazz antigos Q3, próximas no áudio e
+nas letras (0,62). O Burning Spear (Q4 → Q1) tem vizinhas Q1 sem um bloco que se destaque (0,64–0,84). Nenhuma vizinha é
+do mesmo artista.
+
+**A Billie Holiday tem o ano 1900, uma sentinela que escapou à limpeza. É isso que a faz errar?**
+Não. Testámos com um contrafactual: o mesmo modelo, com o `ActualYear` dela em falta (o imputer preenche-o como a
+qualquer falta). A previsão continua Q3 (0,78 contra 0,22 de Q4), mantêm-se 6 das 9 vizinhas, e entram 2 Q4. O ano falso
+torna o erro unânime, mas não o causa: os metadados são o bloco onde ela menos se parece com as vizinhas (0,91). O erro é
+a sobreposição Q3/Q4 da 13.2, no áudio e nas letras.
+
+**O modelo concorda com a secção 3 (15.3)?**
+Na ordem sim, no peso não. Nas 6 colunas dos metadados que ficaram, a ordem é a mesma (ρ 0,94: as tags primeiro; abaixo
+delas as quedas, −0,001 a 0,005, ficam dentro do ruído, e a ordem entre os anos e a `Duration` não se lê), mas as tags, com efeito 0,26–0,28 na 3.3, valem cerca de 0,018 no modelo: a 3.3 mede cada coluna
+sozinha. A explicação provável, que não testámos: o género que as tags dão repete-se noutros blocos, e baralhá-las
+deixa-o lá. Numa música concreta podem pesar muito: a Dismember é mais parecida com as vizinhas nas tags do que em
+qualquer outro bloco.
+
+**E fuga ainda presente?**
+Nenhuma coluna de fuga entra (decisão 9). Procurámos por outro caminho: a entrada mais associada à `Relevance` é o
+`valence_mean` (ρ 0,27), mas a `Relevance` segue a valência (0,54 na 3.3) e o léxico de Warriner é independente do
+AllMusic; é a valência verdadeira que os liga. Nenhuma tag de `Genres`/`Styles` tem o nome de uma tag de humor.
+
+---
+
 ## Visão geral: as quatro fontes e as fases
 
 - **Metadata:** as colunas já existem → perceber, limpar, escolher quais ficam (secções 2–4).
