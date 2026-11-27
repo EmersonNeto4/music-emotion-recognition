@@ -8,7 +8,8 @@ cada fold e as músicas de validação desse fold. O teste não entra (regra 1).
   qualquer transformação, por isso funciona igual com seleção, PCA ou LDA: é agnóstico ao modelo.
 - `direction` (15.1): o sentido do efeito de cada feature, pela associação (ρ de Spearman) entre o seu valor e o
   lado de cada eixo que o modelo previu (estatística simples, como na secção 3).
-- `neighbours` (15.2): as vizinhas de treino de uma música e o que pesou na distância, repartido por bloco.
+- `neighbours` (15.2): as vizinhas de treino de uma música e, por bloco, se é nesse bloco que elas são parecidas
+  (a distância às vizinhas contra a distância média a todas as músicas de treino).
 
 O capítulo das notas sobre explicação de modelos (o 14, com o `shap`) ainda não foi publicado: a importância por
 permutação é o método agnóstico mais simples, e a terminologia confirma-se quando ele sair.
@@ -74,24 +75,37 @@ def direction(result, values: pd.DataFrame) -> pd.DataFrame:
     return pd.DataFrame(rows).T
 
 
-def neighbours(model, X_train: pd.DataFrame, X_query: pd.DataFrame, column_blocks=None) -> tuple:
-    """As vizinhas de treino de cada música de `X_query`, como o kNN de `model` as vê.
+def neighbours(model, X_train: pd.DataFrame, X_query: pd.DataFrame, column_blocks=None, block_space=None) -> tuple:
+    """As vizinhas de treino de cada música de `X_query`, como o kNN de `model` as vê, e em que blocos se parecem.
 
     `model`: um pipeline ajustado (o passo final é o kNN). Usa o `n_neighbors` e a `metric` escolhidos no fold.
-    Devolve `(índices, distâncias, contribuições)`: `índices` são posições em `X_train`; `contribuições` (só com
-    `column_blocks`, o bloco de cada coluna transformada) diz, para cada par música–vizinha, que fração da
-    distância veio de cada bloco: com manhattan, |diferença| somada por bloco; com euclidiana, a diferença ao
-    quadrado (a distância ao quadrado é a soma das duas)."""
+    Devolve `(índices, distâncias, razões)`: `índices` são posições em `X_train`.
+
+    `razões` (só com `column_blocks`, o bloco de cada coluna do espaço onde se medem os blocos): uma tabela por
+    música, com uma linha por bloco, e a razão entre a distância desse bloco às k vizinhas (média) e a distância
+    desse bloco a todas as músicas de treino (média). **Abaixo de 1, é nesse bloco que as vizinhas são mais
+    parecidas com a música do que uma música de treino qualquer; acima de 1, é onde são diferentes.** Por ser uma
+    razão, não depende do número de colunas do bloco (uma fração da distância total dependeria: um bloco com mais
+    colunas tem mais distância). A distância de um bloco é a soma das |diferenças| com manhattan e das diferenças
+    ao quadrado com euclidiana, as parcelas de que a distância do kNN é feita.
+
+    `block_space`: o pipeline (ajustado) que dá o espaço onde se medem os blocos; por omissão, `model[:-1]`, o
+    espaço do kNN. Se o kNN trabalhar num espaço que mistura os blocos (PCA, LDA), passa-se o passo de antes (ex.:
+    `model[:-2]`): as vizinhas continuam a ser as do kNN, e os blocos medem-se nas colunas que ainda têm bloco."""
     rep, knn = model[:-1], model[-1]
-    Z_tr, Z_q = np.asarray(rep.transform(X_train), dtype=float), np.asarray(rep.transform(X_query), dtype=float)
-    dist, idx = knn.kneighbors(Z_q)
-    contrib = None
+    dist, idx = knn.kneighbors(np.asarray(rep.transform(X_query), dtype=float))
+    ratios = None
     if column_blocks is not None:
-        blocks = pd.Series(np.asarray(column_blocks))
+        space = block_space if block_space is not None else rep
+        B_tr = np.asarray(space.transform(X_train), dtype=float)
+        B_q = np.asarray(space.transform(X_query), dtype=float)
+        blocks = np.asarray(column_blocks)
+        if len(blocks) != B_tr.shape[1]:
+            raise ValueError(f"column_blocks tem {len(blocks)} entradas e o espaço dos blocos {B_tr.shape[1]} colunas")
         power = 1 if knn.effective_metric_ == "manhattan" else 2
-        contrib = []
+        ratios = []
         for q, row in enumerate(idx):
-            parts = np.abs(Z_q[q] - Z_tr[row]) ** power                      # vizinhas × colunas
-            share = pd.DataFrame(parts).T.groupby(blocks.values).sum().T
-            contrib.append(share.div(share.sum(axis=1), axis=0))
-    return idx, dist, contrib
+            parts = pd.DataFrame(np.abs(B_tr - B_q[q]) ** power).T.groupby(blocks).sum().T   # treino × blocos
+            ratios.append(pd.DataFrame({"às vizinhas": parts.iloc[row].mean(), "a todo o treino": parts.mean()})
+                          .assign(razão=lambda d: d["às vizinhas"] / d["a todo o treino"]))
+    return idx, dist, ratios
