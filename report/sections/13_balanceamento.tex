@@ -21,7 +21,8 @@ entram as repostas do teto (\#68).
 % 13.1 — What proportion of the gap to the ceiling does each remedy recover?
 \q{13.1} No macro F1 não há distância a recuperar: o teto fica ao nível do sem tratamento ($-0{,}004$), e os
 remédios sobem sem se separar (SMOTE $+0{,}022$, a favor em 3 de 5 folds; \texttt{PriorKNN} $+0{,}023$, 4 de 5). As
-repostas mudam as proporções do treino e não as da validação, e mesmo com os votos corrigidos valem $-0{,}002$. No
+repostas mudam as proporções do treino e não as da validação, e mesmo com os votos corrigidos valem $-0{,}002$ (por testar: o Q4 sobrepõe-se nas features, ou a LDA segue as
+repostas, sem danos e mais de metade do treino). No
 F1 de cada classe rara (o recall sobe só por se prever mais a classe, \#63), o SMOTE recupera 96\,\% da distância
 ao teto no Q4 e o \texttt{PriorKNN} 86\,\%; no Q2 o teto fica abaixo e não há fração. Os dois pagam no Q1 e no Q3.
 

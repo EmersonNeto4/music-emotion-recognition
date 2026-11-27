@@ -1237,9 +1237,11 @@ teto e o `PriorKNN` 86 %; no Q2, o teto fica abaixo do sem tratamento e não há
 **Porque é que o "teto" não fica acima do sem tratamento?**
 Porque as proporções mudam e a avaliação não: com as repostas, o treino tem mais Q2 e Q4 do que Q1 e Q3, e o kNN prevê
 essas classes demasiadas vezes (o recall do Q3 cai de 0,87 para 0,65). E, com a LDA, as repostas não trazem o que
-falta: com os votos corrigidos, valem −0,002 (2 de 5). No conjunto provisório, sem a LDA, valiam +0,050 em 5 de 5. A
-hipótese, por testar: a sobreposição do Q4 vem da representação, e mais exemplos não a desfazem (recall do Q4 0,71,
-precisão 0,34).
+falta: com os votos corrigidos, valem −0,002 (2 de 5). No conjunto provisório, sem a LDA, valiam +0,050 em 5 de 5. Duas
+hipóteses, nenhuma testada: (1) a sobreposição do Q4 vem da representação, e mais exemplos não a desfazem (recall do Q4
+0,71, precisão 0,34); (2) a LDA segue as repostas, que não têm danos nem imputação e são mais de metade do treino em que
+é ajustada, e as direções servem a distribuição delas e não a da validação (o reverso do "teto otimista" da decisão 62;
+hipótese do Emerson). Separava-as ajustar a LDA só nas músicas de dev, com as repostas só como vizinhas.
 
 **O Q2 e o Q4 são igualmente raros. Porque não se comportam da mesma maneira (13.2)?**
 O Q2 está separado: 79 % das 15 vizinhas de uma música Q2 são Q2 (com 12 % de dev), e os remédios sobem-lhe o recall
