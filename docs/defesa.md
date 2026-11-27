@@ -1262,10 +1262,19 @@ e votar com mais vizinhos tira ruído sem misturar classes.
 
 **Como demonstraram que reamostrar no sítio errado inflaciona o resultado (13.4)?**
 Com a mesma matriz e o mesmo protocolo, o SMOTE antes da CV dá 0,791 e dentro do fold 0,758 (+0,033) na célula final;
-sem a LDA, 0,737 contra 0,591 (+0,146). O erro é o mesmo; o tamanho depende do k. Sem a LDA, a grelha escolhe k = 1, e
-cada sintética de validação tem a "irmã" (a outra ponta do segmento) no treino: acerta 98 % delas. Com a LDA, k fica
-entre 13 e 25, a irmã é um voto entre muitos, e acerta 81 %. Só nas músicas reais, sem a LDA a versão errada ainda dá
-+0,028 (a fuga pelo segmento); com a LDA, não se vê.
+sem a LDA, 0,737 contra 0,591 (+0,145). O erro é o mesmo; o tamanho muda com duas coisas, que separámos fixando o k
+(diagnóstico pedido pelo Emerson no #74):
+- **a fuga pelo segmento segue o k.** Só nas músicas reais, a versão errada ganha +0,028 com k = 1, com e sem a LDA: cada
+  sintética nasce de duas músicas reais, e a outra ponta do segmento, no treino, decide sozinha. Com k grande, é um voto
+  entre muitos e a fuga desaparece;
+- **validar em sintéticas segue o espaço, não o k:** acertam-se 96–98 % delas sem a LDA (com k = 1 ou 15) e 78–81 % com
+  ela. A explicação provável (não medida): em ~220 colunas as sintéticas de uma classe ficam juntas; na LDA as classes
+  sobrepõem-se.
+
+**Disseram primeiro que "o tamanho depende do k". Estava certo?**
+Só em parte, e corrigimos. A primeira versão explicava os 98 % de acerto nas sintéticas com o k = 1; o teste com o k fixo
+mostrou que esse acerto vem do espaço (96 % sem a LDA mesmo com k = 15). O que segue o k é a fuga pelo segmento nas
+músicas reais.
 
 **Porque é que o SMOTE "certo" da 13.4 (0,758) dá mais do que a condição SMOTE (0,734)?**
 Porque na 13.4 as engenheiradas são pré-calculadas no dev inteiro, para as duas versões diferirem só no SMOTE. Essa

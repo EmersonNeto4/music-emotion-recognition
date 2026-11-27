@@ -39,8 +39,9 @@ continua a ser metade, e ao interpolar o SMOTE encolhe a variância do Q4. O \te
 (0,734) sem fabricar músicas.
 
 % 13.4 — Resampling applied in the wrong place inflates the result. Demonstrate it.
-\q{13.4} Com a mesma matriz, o SMOTE no dev inteiro antes da CV dá 0,791 contra 0,758 dentro do fold; sem a LDA,
-0,737 contra 0,591. A diferença vem de validar em 528 sintéticas, e o tamanho depende do $k$. Sem a LDA, a grelha
-escolhe $k = 1$, e a vizinha mais próxima de uma sintética é a outra ponta do seu segmento: acerta 98\,\% delas, e
-mesmo só nas músicas reais a versão errada ganha $+0{,}028$. Com a LDA, $k$ fica entre 13 e 25 e essa vizinha é um
-voto entre muitos (81\,\%).
+\q{13.4} Com a mesma matriz engenheirada, pré-calculada nas duas versões (só isso dá $+0{,}024$ sobre a
+tabela~\ref{tab:13.1}), o SMOTE no dev inteiro antes da CV dá 0,791 contra 0,758 dentro do fold; sem a LDA, 0,737
+contra 0,591. Fixar o $k$ separa as duas partes. A fuga pelo segmento, medida só nas músicas reais, segue o $k$:
+com $k = 1$ vale $+0{,}028$ com e sem a LDA (a outra ponta do segmento decide sozinha), e desaparece com $k$
+grande. O ganho de validar em 528 sintéticas segue o espaço: acertam-se 96--98\,\% delas sem a LDA e 78--81\,\% com
+ela, com qualquer $k$.
