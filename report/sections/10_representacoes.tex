@@ -7,8 +7,8 @@
 % 3.3_associacao.csv; decisões #9, #30, #42, #51.
 \section{Representações}\label{sec:10}
 
-\q{10.1} Cada domínio tem pelo menos 10 features, documentadas com o que medem, como se calculam e o eixo
-esperado, comparado com a associação real com a valência e o arousal nas músicas de treino.
+\q{10.1} Pelo menos 10 features por domínio, cada uma com o que mede, como se calcula e o eixo esperado,
+comparado com a associação real com a valência e o arousal em dev.
 \input{sections/10_1a_audio}
 \input{sections/10_1b_letras}
 \input{sections/10_1c_capas}
@@ -16,30 +16,26 @@ esperado, comparado com a associação real com a valência e o arousal nas mús
 % 10.2 — Extract learned representations with pre-trained models, at least one for each of audio, lyrics and cover. The models provided may be used, or others chosen by the group. A model chosen by the group is identified by name, version and source, is used without further training on this dataset, and must run in the base application of 16.
 % 10.3 — What was each model trained to do? How far is that task from recognising emotion?
 % 10.4 — Each model expects its input in a particular form. What does each one expect, and what had to be done to the audio, the lyrics and the covers to meet it? What was lost in the process?
-\par\smallskip\noindent Na 10.2--10.4 usa-se um modelo fornecido por domínio (PANNs CNN14, all-MiniLM-L6-v2,
-ResNet-50), congelado e sem treino nas nossas músicas; os vetores foram extraídos uma só vez, para todos os
-ficheiros, e cada cópia é verificada pelo SHA-256 (\#51). As respostas estão por domínio.
+\par\smallskip\noindent Na 10.2--10.4, um modelo fornecido por domínio (PANNs CNN14, all-MiniLM-L6-v2,
+ResNet-50), congelado; os vetores foram extraídos uma só vez e cada cópia é verificada pelo SHA-256 (\#51).
 \input{sections/10_2a_audio}
 \input{sections/10_2b_letras}
 \input{sections/10_2c_capas}
 
 % 10.5 — The tag columns of the metadata are lists. How are they encoded, and which of them can be used at all?
 \q{10.5} São listas o \texttt{Genres}, o \texttt{Styles}, o \texttt{Moods}, o \texttt{MoodsAll} e o
-\texttt{Themes}, cada uma com os seus pesos. Só o \texttt{Genres} e o \texttt{Styles} se podem usar. As tags de
-emoção são a anotação de onde o alvo saiu (na 3.3, o \texttt{MoodsAll} tem efeito 0,59 e chega a V = 0,77 numa só
-tag), e o \texttt{Themes} é um proxy dela (0,41; 0,63 na tag \texttt{Feeling Blue}) que nenhuma música fora do
-catálogo teria (\#9, \#30). As duas que ficam codificam-se como presença (\texttt{TagEncoder}): uma coluna 0/1 por tag com pelo menos
-5 músicas no treino do fold. São 127 colunas no primeiro fold, de 77 géneros e 349 estilos em dev; uma tag que o
-treino não viu é ignorada. Usa-se a presença e não o peso (\#42): os pesos variam pouco (61\,\% dos de género são 8
-ou 9, numa escala de 1 a 10) e alinham mal com as tags (depois da imputação, 44 músicas de dev têm géneros
-imputados ao lado dos pesos antigos). As tags que ficam informam: 27 dos 32 estilos testados estão associados ao quadrante (Holm a
-1\,\%), o \texttt{Heavy Metal} com V = 0,60, sobre-representado em Q2.
+\texttt{Themes}, com os seus pesos. Só o \texttt{Genres} e o \texttt{Styles} se podem usar: as tags de emoção são a
+anotação de onde o alvo saiu (na 3.3, o \texttt{MoodsAll} tem efeito 0,59), e o \texttt{Themes} é um proxy dela
+(0,41) que nenhuma música fora do catálogo teria (\#9, \#30). As duas codificam-se como presença
+(\texttt{TagEncoder}): uma coluna 0/1 por tag com pelo menos 5 músicas no treino do fold (127 no primeiro fold);
+uma tag que o treino não viu é ignorada. Presença e não peso (\#42): os pesos variam pouco (61\,\% dos de género
+são 8 ou 9, de 1 a 10) e alinham mal com as tags imputadas. As tags informam: 27 dos 32 estilos testados estão
+associados ao quadrante (Holm a 1\,\%), o \texttt{Heavy Metal} com V = 0,60, sobre-representado em Q2.
 
 % 10.6 — How was it guaranteed that nothing was fitted on the test partition?
-\q{10.6} Há três famílias, cada uma com a sua garantia. As features engenheiradas não aprendem nada: a de uma
-música depende só do seu ficheiro e de um léxico fixo, e calculá-las juntas ou uma a uma dá o mesmo (verificado
-em 25 letras). Os modelos pré-treinados estão congelados: são uma transformação \emph{stateless} (notas, 13.5 e
-13.8), e o mesmo ficheiro dá sempre o mesmo vetor (verificado por re-extração nas letras e nas capas). Por isso
-extraiu-se tudo de uma vez, teste incluído, e as linhas de teste só se leem na secção~\ref{sec:14}. O que aprende
-(medianas, vocabulários do TF-IDF e das tags, escala, seleção, PCA, LDA) são transformadores dentro do pipeline,
-ajustados só no treino de cada fold pelo \texttt{evaluate}. As associações com o alvo foram medidas só em dev.
+\q{10.6} As features engenheiradas não aprendem nada: a de uma música depende só do seu ficheiro e de um léxico
+fixo (juntas ou uma a uma dão o mesmo, verificado). Os modelos pré-treinados são congelados, uma transformação
+\emph{stateless} (notas, 13.5): o mesmo ficheiro dá sempre o mesmo vetor (verificado por re-extração), por isso
+extraiu-se tudo de uma vez, e as linhas de teste só se leem na secção~\ref{sec:14}. O que aprende (medianas,
+vocabulários, escala, seleção, PCA, LDA) está no pipeline, ajustado só no treino de cada fold. As associações com
+o alvo foram medidas só em dev.
