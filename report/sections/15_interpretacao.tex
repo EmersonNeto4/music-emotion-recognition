@@ -7,40 +7,34 @@
 \section{Interpretação}\label{sec:15}
 
 % 15.1 — Which features does the model use? Use a model-agnostic method.
-\q{15.1} Importância por permutação, só em dev: em cada fold artist-disjoint, baralha-se uma entrada nas músicas de
-validação (10 vezes) e mede-se a queda do macro F1. Como se baralha a entrada antes de qualquer transformação, o
-método não depende do modelo. O modelo usa sobretudo o \textbf{áudio}: o bloco inteiro custa 0,232, nos 5 folds.
-As letras custam 0,093 e o seu TF-IDF 0,054; as capas, as tags e os metadados, menos de 0,03. Nenhuma entrada sozinha
-passa de 0,044 (figura~\ref{fig:15.1}): as features do áudio repetem-se entre si. O ruído do método é de cerca de
-0,01 (o texto da letra, medido duas vezes, dá 0,054 e 0,044), e só 14 das 78 entradas passam dele. O sentido do
-efeito é a associação com as previsões, não o que o modelo faz, e só se lê nessas 14. Aí bate com a 10.1: as
-letras falam da valência (\texttt{negative\_words} $\rho = -0{,}41$) e o áudio do arousal (\texttt{zcr\_mean}
-$0{,}68$, entropia espectral $0{,}66$).
+\q{15.1} Importância por permutação dentro da CV: em cada fold, baralha-se uma entrada nas músicas de validação (10
+vezes) e mede-se a queda do macro F1. Baralha-se a entrada, antes de qualquer transformação, por isso o método não
+depende do modelo. O \textbf{áudio} domina: o bloco custa 0,232 (5 de 5 folds), as letras 0,093 e o TF-IDF 0,054;
+capas, tags e metadados, menos de 0,03. Nenhuma entrada sozinha passa de 0,044 (figura~\ref{fig:15.1}): as do áudio
+repetem-se entre si. O ruído é de cerca de 0,01 (a mesma entrada medida duas vezes dá 0,054 e 0,044), e só 14 das
+78 entradas passam dele. Só nessas se lê o sentido, que é a associação com as previsões: as letras falam da valência
+(\texttt{negative\_words} $\rho = -0{,}41$) e o áudio do arousal (\texttt{zcr\_mean} $0{,}68$).
 
 \begin{figure}[ht]\centering
-\includegraphics[width=0.85\linewidth]{15.1_importancia.png}
-\caption{15.1: as 12 entradas cuja permutação mais faz cair o macro F1 (média dos 5 folds $\pm$ desvio) e o sentido
-de cada efeito ($\rho$ de Spearman com o lado previsto de cada eixo; à direita do zero, mais valor leva a prever o
-lado positivo ou alto). Modelo provisório.}
+\includegraphics[width=0.75\linewidth]{15.1_importancia.png}
+\caption{15.1: as 12 entradas cuja permutação mais faz cair o macro F1 (média dos folds $\pm$ desvio) e o $\rho$ de
+Spearman com o lado previsto de cada eixo. Modelo provisório.}
 \label{fig:15.1}
 \end{figure}
 
 % 15.2 — Explain two songs classified correctly and two classified incorrectly, through their nearest neighbours.
-\q{15.2} Quatro músicas escolhidas por regra (as mais confiantes de quatro casos), nenhuma com vizinhas do mesmo
-artista. Em que se parecem com as vizinhas lê-se, por bloco, na razão entre a distância às vizinhas e a distância
-média ao treino (abaixo de 1, é aí que se parecem; não depende do número de colunas do bloco). Certas:
-\emph{Reborn in Blasphemy} (Dismember, Q2) tem 5 vizinhas de metal extremo Q2, próximas nas tags (0,36) e nas
-letras (0,55), menos no áudio (0,80): no Q2, o género coincide com a emoção. \emph{Feels Just Like It Should}
-(Jamiroquai, Q1) tem vizinhas de pop de dança Q1, próximas nos metadados (0,48), no áudio e nas capas. Erradas:
-\emph{Can't Help Lovin' Dat Man} (Billie Holiday, Q4) tem 9 vizinhas de blues e jazz antigos Q3, próximas no áudio e
-nas letras (0,62). Tem \texttt{ActualYear} = 1900, uma sentinela que a limpeza deixou passar (\#38), mas com o ano em
-falta a previsão continua Q3 (0,78; entram 2 vizinhas Q4): o erro é a sobreposição Q3/Q4, não o ano. \emph{The
-Invasion} (Burning Spear, Q4) tem vizinhas Q1 sem um bloco que se destaque (0,64--0,84).
+\q{15.2} Quatro músicas escolhidas por regra (as mais confiantes de quatro casos), sem vizinhas do mesmo artista. Por
+bloco, a razão entre a distância às vizinhas e a distância média ao treino diz onde se parecem (abaixo de 1), sem
+depender do número de colunas. Certas: \emph{Reborn in Blasphemy} (Dismember, Q2), vizinhas de metal extremo, próximas
+nas tags (0,36) e nas letras (0,55), menos no áudio (0,80); \emph{Feels Just Like It Should} (Jamiroquai, Q1), pop de
+dança, próximas nos metadados (0,48), no áudio e nas capas. Erradas: \emph{Can't Help Lovin' Dat Man} (Billie
+Holiday, Q4 $\to$ Q3), blues e jazz antigos, próximas no áudio e nas letras (0,62). Tem \texttt{ActualYear} = 1900
+(\#38), mas com o ano em falta continua Q3 (0,78): o erro é a sobreposição Q3/Q4, não o ano. \emph{The Invasion}
+(Burning Spear, Q4 $\to$ Q1): nenhum bloco se destaca (0,64--0,84).
 
 % 15.3 — Does the model agree with 3? If a feature identified there as leakage is still present, find it.
-\q{15.3} Nenhuma coluna de fuga da secção~\ref{sec:3} entra no modelo (\#9). Nas 6 colunas dos metadados que
-ficaram, a ordem concorda com a 3 ($\rho = 0{,}94$: as tags primeiro; abaixo delas, as quedas ficam dentro do
-ruído), o peso não: as
-tags tinham efeito 0,26--0,28 na 3.3 e valem cerca de 0,018 no modelo, provavelmente porque o género que dão se repete noutros blocos (não testado). Não
-há fuga ainda presente: a entrada mais associada à \texttt{Relevance} é o \texttt{valence\_mean} ($\rho = 0{,}27$),
-ligados pela valência verdadeira (o léxico é independente do AllMusic), e nenhuma tag tem o nome de uma tag de humor.
+\q{15.3} Nenhuma coluna de fuga da secção~\ref{sec:3} entra no modelo (\#9). Nas 6 dos metadados que ficaram, a
+ordem concorda com a 3 ($\rho = 0{,}94$; abaixo das tags, dentro do ruído), o peso não: as tags, com efeito
+0,26--0,28 na 3.3, valem cerca de 0,018. Não há fuga presente: a entrada mais associada à \texttt{Relevance} é o
+\texttt{valence\_mean} ($\rho = 0{,}27$), ligados pela valência verdadeira (o léxico é independente do AllMusic), e
+nenhuma tag tem o nome de uma tag de humor.
