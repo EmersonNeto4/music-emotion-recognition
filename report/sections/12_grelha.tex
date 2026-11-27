@@ -23,8 +23,8 @@ com menos é um empate (\#47).
 \q{12.1} Depende do tratamento. Sob LDA, as três empatam: nenhum par se separa (2, 3 e 3 folds a favor). Sob
 PCA, as linhas com vetores aprendidos ganham às engenheiradas em 5 de 5 a 3, 8 e 16 dimensões (cerca de
 $+0{,}048$). Sob selected, a ordem é a mesma, mas nada se separa. Sem rótulos, os vetores aprendidos estão à
-frente. Projetadas nas 3 direções que separam as classes, as 224 engenheiradas valem o mesmo que os 4480
-vetores.
+frente. Projetadas nas 3 direções que separam as classes, as cerca de 220 engenheiradas (214 a 228,
+consoante o fold) valem o mesmo que os 4480 vetores.
 
 % 12.2 — Does the best treatment depend on the representation? Why might it?
 \q{12.2} Não. A LDA a 3 ganha ao PCA a 3 em 5 de 5 nas três linhas ($+0{,}105$ a $+0{,}157$), e a melhor LDA ganha
@@ -75,9 +75,11 @@ separa: não há ganho medido a pagar. Pagar mais compra alguma coisa sob PCA (a
 engenheiradas em 5 de 5, por cerca de 3 vezes o ajuste mais a extração). Mesmo assim fica abaixo de
 engenheiradas $\times$ LDA, que custa menos do que as duas.
 
-\paragraph{A célula levada ao pipeline final} é engenheiradas $\times$ LDA $\times$ 3 (\#67). A regra foi fixada
-antes da grelha: fica a de maior média, a não ser que uma mais simples ou mais barata não se separe dela. Ambas
-$\times$ LDA tem mais 0,006, a favor em só 2 de 5 folds. As engenheiradas têm o dobro do desvio, mas com 5 folds o
+\paragraph{A célula levada ao pipeline final} é engenheiradas $\times$ LDA $\times$ 3 (\#67). Fica a de maior
+média, a não ser que uma mais simples ou mais barata não se separe dela: é a ressalva da \#47, anterior à grelha,
+de dizer que não se separam em vez de escolher a maior. Mais simples quer dizer sem modelos pré-treinados (menos
+1,35~s por música) e com features que têm nome e eixo. Ambas $\times$ LDA tem mais 0,006, a favor em só 2 de 5
+folds. As engenheiradas têm o dobro do desvio, mas com 5 folds o
 teste de Pitman--Morgan não distingue os dois ($p = 0{,}19$). O empate esconde classes trocadas: as
 engenheiradas reconhecem mais Q3 (recall 0,868 contra 0,792) e menos Q4 (0,231 contra 0,366). É a confusão
 Q4/Q3 da secção~\ref{sec:13}.

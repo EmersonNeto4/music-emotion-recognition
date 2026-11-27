@@ -1,5 +1,5 @@
 bloco,filtro,embedded,wrapper,no conjunto
-letras,4,5,2,22
-letras (TF-IDF),1,3,0,22
-tags,1,1,12,146
-áudio,10,7,2,22
+letras,4,5,1,22
+letras (TF-IDF),2,2,2,22
+tags,1,1,11,146
+áudio,9,8,2,22
