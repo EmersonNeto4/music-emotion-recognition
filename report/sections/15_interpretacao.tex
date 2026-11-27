@@ -3,38 +3,35 @@
 % resposta sem a frase que a lê. Números só de tabelas geradas pelo código (\input{...}).
 % Evidência: notebook 15; ecac.interpretation; evaluate(keep_models=) (#71); reports/tables/15*.csv;
 % reports/figures/15.1_importancia.png.
-% NOTA: modelo provisório (o conjunto engenheirado, sem tratamento); os números mudam com o modelo da 14.
+% Modelo: o pipeline final (engenheiradas → LDA a 3 → kNN, #67), com os hiperparâmetros escolhidos em cada fold.
 \section{Interpretação}\label{sec:15}
 
 % 15.1 — Which features does the model use? Use a model-agnostic method.
-\q{15.1} Importância por permutação dentro da CV: em cada fold, baralha-se uma entrada nas músicas de validação (10
-vezes) e mede-se a queda do macro F1. Baralha-se a entrada, antes de qualquer transformação, por isso o método não
-depende do modelo. O \textbf{áudio} domina: o bloco custa 0,232 (5 de 5 folds), as letras 0,093 e o TF-IDF 0,054;
-capas, tags e metadados, menos de 0,03. Nenhuma entrada sozinha passa de 0,044 (figura~\ref{fig:15.1}): as do áudio
-repetem-se entre si. O ruído é de cerca de 0,01 (a mesma entrada medida duas vezes dá 0,054 e 0,044), e só 14 das
-78 entradas passam dele. Só nessas se lê o sentido, que é a associação com as previsões: as letras falam da valência
-(\texttt{negative\_words} $\rho = -0{,}41$) e o áudio do arousal (\texttt{zcr\_mean} $0{,}68$).
+\q{15.1} No pipeline final (engenheiradas $\to$ LDA a 3 $\to$ kNN, \#67), em cada fold de dev baralha-se uma
+entrada nas músicas de validação (10 vezes) e mede-se a queda do macro F1: como se baralha a entrada, antes da LDA, o
+método não depende do modelo. O modelo usa o \textbf{áudio} (0,230, 5 de 5 folds), as letras (0,091; o TF-IDF
+0,045) e as tags (0,014--0,026); as capas e os metadados numéricos não contam. Nenhuma entrada sozinha passa de 0,045
+(figura~\ref{fig:15.1}): as do áudio repetem-se. Só 7 das 78 passam da variação entre folds (0,01), e nelas o sentido
+bate com a 10.1: as letras falam da valência (\texttt{negative\_words} $\rho = -0{,}48$), o áudio do arousal
+(\texttt{harmonic\_ratio} $-0{,}69$).
 
 \begin{figure}[ht]\centering
-\includegraphics[width=0.75\linewidth]{15.1_importancia.png}
-\caption{15.1: as 12 entradas cuja permutação mais faz cair o macro F1 (média dos folds $\pm$ desvio) e o $\rho$ de
-Spearman com o lado previsto de cada eixo. Modelo provisório.}
+\includegraphics[width=0.65\linewidth]{15.1_importancia.png}
+\caption{15.1: as 10 entradas que mais fazem cair o macro F1 (média $\pm$ desvio entre folds) e o $\rho$ com o lado previsto de cada eixo.}
 \label{fig:15.1}
 \end{figure}
 
 % 15.2 — Explain two songs classified correctly and two classified incorrectly, through their nearest neighbours.
-\q{15.2} Quatro músicas escolhidas por regra (as mais confiantes de quatro casos), sem vizinhas do mesmo artista. Por
-bloco, a razão entre a distância às vizinhas e a distância média ao treino diz onde se parecem (abaixo de 1), sem
-depender do número de colunas. Certas: \emph{Reborn in Blasphemy} (Dismember, Q2), vizinhas de metal extremo, próximas
-nas tags (0,36) e nas letras (0,55), menos no áudio (0,80); \emph{Feels Just Like It Should} (Jamiroquai, Q1), pop de
-dança, próximas nos metadados (0,48), no áudio e nas capas. Erradas: \emph{Can't Help Lovin' Dat Man} (Billie
-Holiday, Q4 $\to$ Q3), blues e jazz antigos, próximas no áudio e nas letras (0,62). Tem \texttt{ActualYear} = 1900
-(\#38), mas com o ano em falta continua Q3 (0,78): o erro é a sobreposição Q3/Q4, não o ano. \emph{The Invasion}
-(Burning Spear, Q4 $\to$ Q1): nenhum bloco se destaca (0,64--0,84).
+\q{15.2} Quatro músicas escolhidas por regra (as mais confiantes de quatro casos), sem vizinhas do mesmo artista. A
+razão entre a distância às vizinhas e a média ao treino, por bloco e antes da LDA, diz onde se parecem (abaixo de 1). Certas: \emph{Serial Killer} (Vio-Lence, Q2), vizinhas de thrash e hardcore, próximas no áudio
+(0,48) e nas letras (0,77), não nas tags; \emph{Feels Just Like It Should} (Jamiroquai, Q1), pop e soul, próximas
+em tudo um pouco (0,71--0,85). Erradas, as duas na fronteira Q3/Q4: \emph{It Had to Be You} (Ella Fitzgerald, Q4
+$\to$ Q3), próxima das vizinhas sobretudo nas letras (0,52); \emph{You're Too Lovely to Last} (Billie Holiday, Q3
+$\to$ Q4), nas letras e no áudio (0,57--0,63). As 3 sentinelas \texttt{ActualYear} = 1900 que escaparam (\#38),
+previstas com o ano em falta, não mudam de quadrante.
 
 % 15.3 — Does the model agree with 3? If a feature identified there as leakage is still present, find it.
-\q{15.3} Nenhuma coluna de fuga da secção~\ref{sec:3} entra no modelo (\#9). Nas 6 dos metadados que ficaram, a
-ordem concorda com a 3 ($\rho = 0{,}94$; abaixo das tags, dentro do ruído), o peso não: as tags, com efeito
-0,26--0,28 na 3.3, valem cerca de 0,018. Não há fuga presente: a entrada mais associada à \texttt{Relevance} é o
-\texttt{valence\_mean} ($\rho = 0{,}27$), ligados pela valência verdadeira (o léxico é independente do AllMusic), e
-nenhuma tag tem o nome de uma tag de humor.
+\q{15.3} Nenhuma coluna de fuga da secção~\ref{sec:3} entra no modelo (\#9). Nos metadados que ficaram, concorda com a
+3 nas tags (as mais associadas na 3.3, a 2.ª e 3.ª entradas mais usadas), não nos anos (0,13--0,15 na 3.3, sem peso no
+modelo; $\rho = 0{,}49$). Não há fuga presente: a entrada mais associada à \texttt{Relevance} é o
+\texttt{valence\_mean} ($\rho = 0{,}27$), ligados pela valência verdadeira, e nenhuma tag tem nome de humor.
