@@ -124,6 +124,18 @@ def test_keep_models_nao_muda_nada_e_guarda_os_modelos_de_cada_fold():
         assert (model.predict(X.iloc[te]) == pred).all()                         # o modelo guardado é o que previu
 
 
+
+def test_keep_models_com_extra_da_erro():
+    """Com `extra`, o modelo de cada fold é ajustado também nas linhas extra, que `train_idx` não inclui: as vizinhas
+    lidas a partir dele viriam de outro treino (revisão do #72). A combinação é recusada antes de ajustar nada."""
+    X, y, groups, pipe = _data()
+    try:
+        evaluate(pipe, X, y, groups=groups, extra=(X.iloc[:3], y[:3], [{g} for g in groups[:3]]), keep_models=True)
+    except ValueError as e:
+        assert "keep_models" in str(e)
+    else:
+        raise AssertionError("keep_models com extra devia dar ValueError")
+
 if __name__ == "__main__":
     for name, fn in list(globals().items()):
         if name.startswith("test_"):
