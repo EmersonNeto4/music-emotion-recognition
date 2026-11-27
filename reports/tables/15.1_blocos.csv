@@ -1,8 +1,8 @@
 entrada,queda do macro F1,± (folds),folds com queda
-áudio,0.232,0.032,5
-letras,0.093,0.041,5
-conteúdo das letras (TF-IDF),0.054,0.031,5
-capas,0.03,0.04,4
-tags Genres,0.018,0.017,4
-tags Styles,0.017,0.023,4
-metadados numéricos,0.007,0.028,2
+áudio,0.23,0.06,5
+letras,0.091,0.046,5
+conteúdo das letras (TF-IDF),0.045,0.029,5
+tags Styles,0.026,0.022,4
+tags Genres,0.014,0.024,3
+capas,0.003,0.033,2
+metadados numéricos,-0.01,0.011,1

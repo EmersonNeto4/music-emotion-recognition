@@ -1,5 +1,4 @@
-,com o ActualYear em falta
-previsão,Q3
-probabilidade por quadrante,"{'Q1': np.float64(0.0), 'Q2': np.float64(0.0), 'Q3': np.float64(0.78), 'Q4': np.float64(0.22)}"
-vizinhas que se mantêm,6 de 9
-razão dos metadados,0.75
+Artist,Title,real,previsto com 1900,confiança com 1900,previsto sem o ano,confiança sem o ano,vizinhas que se mantêm
+Christina Milian,Say I,Q1,Q1,1.0,Q1,1.0,9 de 29
+Bruno Mars,Dancing with another man,Q3,Q3,0.72,Q3,0.87,13 de 19
+Billie Holiday,Can't Help Lovin' Dat Man,Q4,Q3,0.66,Q3,0.73,7 de 9
