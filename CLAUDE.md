@@ -16,7 +16,8 @@ O classificador é **fixo: kNN**. O objeto de estudo é tudo o que vem antes del
 representações, seleção/transformação, balanceamento). Cada decisão é uma hipótese, testada
 correndo o mesmo kNN com uma única coisa mudada. **A nota vem do raciocínio, não da accuracy.**
 
-O enunciado está em `references/project_brief.pdf` (13 páginas, em inglês) e é a fonte de verdade
+O enunciado está em `references/project_brief_v2.pdf` (versão 2, de 30 out., 14 páginas, em inglês;
+só muda o calendário face à versão 1, `project_brief.pdf`) e é a fonte de verdade
 sobre o que cada pergunta pede: **antes de começar uma secção, ler a secção no enunciado**, citar
 a frase quando uma decisão depender da sua interpretação, e não trabalhar a partir de resumos.
 Está organizado em secções numeradas (1–17) com perguntas numeradas (ex.: 4.2.3). O mapa notebook ↔ secção ↔ dono está em `notebooks/README.md`. Os issues do GitHub seguem a
@@ -108,12 +109,17 @@ tinha no dia em que correu o notebook. Nada verifica a coerência, e isto já cu
   `ecac.association`. Os modelos (kNN, `evaluate`) são para as experiências, da secção 7 em diante.
 - Não editar estes ficheiros: são cópias do material do professor (os outputs dos notebooks não vão
   para o git, por causa do `nbstripout`). Os datasets dos exercícios (`Classnotes/data/`) também não.
-- `references/project_brief.pdf` é o enunciado do projeto (não é material das teóricas, mas vive
-  aqui pela mesma razão: é uma cópia que não se edita).
+- `references/project_brief_v2.pdf` é o enunciado do projeto (não é material das teóricas, mas vive
+  aqui pela mesma razão: é uma cópia que não se edita). A versão 1 (`project_brief.pdf`) fica para
+  histórico: as perguntas são as mesmas, frase a frase.
 - `references/ECAC_pretrained_extractors/` são os modelos pré-treinados da 10.2 dados pelo professor
   (áudio PANNs CNN14, letras all-MiniLM-L6-v2, capas ResNet-50), congelados: ver o README da pasta.
   Também é uma cópia que não se edita; os pesos descarregam-se para `~/.cache/ecac_extractors` e não
-  vão para o git. A aplicação base da secção 16 ainda não foi publicada.
+  vão para o git.
+- `references/base_app/` é a aplicação base da secção 16 dada pelo professor (Streamlit; ver o README
+  da pasta). Também é uma cópia que não se edita: a cópia que se altera para integrar o pipeline fica
+  fora de `references/` (o mapa de `notebooks/README.md` prevê `16_deployment/`). O `model.joblib`
+  protótipo que vem com ela não vai para o git (`*.joblib` no `.gitignore`).
 - Ler um PDF (slides ou enunciado): `import pymupdf; doc = pymupdf.open(caminho)`, depois
   `page.get_text()` em cada página.
 
