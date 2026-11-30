@@ -1,0 +1,11 @@
+,valor
+músicas de dev,896
+taxa nativa: 22 050 Hz (o extrator AMPLIA),191 (21.3%)
+taxa nativa: 32 000 Hz (igual à do modelo),627 (70.0%)
+taxa nativa: 44 100 Hz (o extrator REDUZ),78 (8.7%)
+estéreo passado a mono,895
+duração (s): mín / mediana / máx,26.3 / 30.1 / 30.5
+excertos com menos de 10 s (uma janela com padding),0
+janelas por música,"3 (30 s), a última alinhada pelo fim"
+banda que o modelo lê,50 Hz – 14 kHz (64 bandas mel)
+ficheiros que não se leram,0

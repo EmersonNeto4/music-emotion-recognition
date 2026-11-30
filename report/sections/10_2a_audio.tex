@@ -2,11 +2,48 @@
 % Cada resposta fica sob o número da sua pergunta (\q{N.N}). Uma figura ou tabela não é
 % resposta sem a frase que a lê. Números só de tabelas geradas pelo código (\tabela{...}).
 % Esqueleto criado pelo Gonçalo com a estrutura da 10.2–10.4 por domínio (como a 10.1); o texto é do dono.
-% Formato combinado no #63 (ver 10_2b_letras.tex): cada resposta sob o seu número, com o domínio no nome:
-% \q{10.2 (áudio)} modelo e verificação; \q{10.3 (áudio)} para que foi treinado e quão longe está da emoção;
-% \q{10.4 (áudio)} o que espera, o que se fez e o que se perdeu.
-\q{10.2 (áudio)} \todo
+% Formato combinado no #63 (ver 10_2b_letras.tex): cada resposta sob o seu número, com o domínio no nome.
+% Evidência: notebook 10a; ecac.pretrained; reports/tables/10.2_audio_knn.csv, 10.2_audio_custo.csv,
+% 10.3_audio_eixos.csv, 10.3_audio_tags.csv, 10.4_audio_entrada.csv; decisões #51, #69.
+% A tabela 10.3_audio_eixos fica no notebook: os seus dois números decisivos estão na leitura da 10.3,
+% e não há orçamento para duas tabelas nesta subsecção. O raciocínio completo está em docs/defesa.md.
+\q{10.2 (áudio)} O extrator fornecido: \textbf{PANNs CNN14} (\texttt{Cnn14\_mAP=0.431.pth}, Kong et
+al.~2020, AudioSet), congelado, de onde saem as 2048 ativações da \texttt{fc1}; 1186\,ms por música, zero
+falhas. Ficámos com ele porque a 10.2 exige que o modelo \emph{``must run in the base application of 16''},
+que ainda não foi publicada. Das 2048 colunas, \textbf{1286 (62,8\,\%) são constantes a zero} em dev --- a
+camada é ReLU e a maioria das 527 classes do AudioSet não é música ---, logo a comparação honesta é 762
+contra 22. Não as retirámos: uma coluna constante contribui 0 para qualquer distância, e retirá-la por ter
+variância zero \emph{em dev} era seleção fora do fold (regra~2). Nos mesmos folds
+(tabela~\ref{tab:10.2a}) o vetor aprendido ganha \textbf{$+0{,}114 \pm 0{,}050$, a favor nos cinco folds},
+maior do que a variação entre folds. Padronizá-lo \emph{piora} (0,674 $\to$ 0,631): 1566 colunas disparam
+em menos de 5\,\% das músicas e a padronização amplifica-lhes o ruído até à escala do sinal; em cru, a
+magnitude da ativação é um peso natural.
 
-\q{10.3 (áudio)} \todo
+\begin{table}[ht]\centering\footnotesize\renewcommand{\arraystretch}{0.9}
+\tabela{10.2_audio_knn}
+\caption{Representações do áudio em dev, mesmos folds e mesma \texttt{KNN\_GRID}.}
+\label{tab:10.2a}
+\end{table}
 
-\q{10.4 (áudio)} \todo
+\q{10.3 (áudio)} A etiquetar \textbf{527 classes de som do AudioSet}, multi-etiqueta e sobre som do mundo.
+A distância à emoção é \textbf{menor do que parece}: as 53 classes com probabilidade média $\geq 0{,}01$
+associam-se \emph{todas} ao quadrante (Kruskal--Wallis, Holm a 1\,\%, $\varepsilon^2$ até 0,553 na
+\texttt{lullaby}), e as sete classes de humor musical são todas significativas --- a \texttt{angry\_music}
+tem mediana \textbf{0,1190 em Q2 contra 0,0004 em Q1}, um discriminador de \emph{valência}, que é o que
+faltava às engenheiradas. A vantagem é de \textbf{contagem e não de força}: das 762 dimensões vivas,
+\textbf{105 associam-se à valência} contra 4 das 22 engenheiradas, embora em fração sejam as engenheiradas
+a estar à frente (18,2\,\% contra 13,8\,\%; no arousal, 77,3\,\% contra 33,7\,\%). Comparar os máximos, ou
+as 22 melhores de cada lado, inflacionaria: as 22 do PANNs sairiam escolhidas pela medida com que se
+comparam. Não é fuga --- as tags são
+$\sigma(\mathbf{W}x)$ do mesmo vetor, com pesos aprendidos no AudioSet, que nunca viu os nossos quadrantes.
+
+\q{10.4 (áudio)} A CNN14 espera \textbf{32\,kHz mono}, 64 bandas mel entre 50\,Hz e 14\,kHz, e recebe os
+30\,s em três janelas. Passámos 895 ficheiros a mono e reamostrámos: 627 já estavam a 32\,kHz, 78 desceram
+de 44,1 e \textbf{191 subiram de 22,05}. Esta última metade \textbf{contradiz a \#48}, que proíbe
+reamostrar para cima, e fica assumida como exceção escrita (\#69); a outra metade não contradiz nada,
+porque o extrator vê até 14\,kHz e a nossa regra corta aos 11. Ampliar não fabrica conteúdo: com filtro
+anti-\emph{aliasing} a banda 11--14\,kHz fica vazia e o modelo lê um buraco, não sinal inventado. O custo,
+medido: das 762 dimensões vivas, \textbf{61 (8,0\,\%) associam-se à taxa nativa} contra 418 (54,9\,\%) ao
+quadrante; como a taxa não depende do quadrante (4.5.1, $p = 0{,}61$), o resíduo é ruído e não fuga. Fica
+dito: \textbf{as duas famílias do áudio leem o mesmo ficheiro a taxas diferentes}, 22\,050\,Hz as
+engenheiradas e 32\,000\,Hz as aprendidas.

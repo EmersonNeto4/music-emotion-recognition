@@ -18,6 +18,17 @@ TABLES = [
      {"precisão (contra o truth)": "precisão"}),
     # 10.2 letras (notebook 10b; Gonçalo)
     ("10.2_letras_knn", ["representação", "colunas", "macro F1", "± (folds)", "accuracy"], {"± (folds)": "±"}),
+    # 10.2–10.3 áudio (notebook 10a; Martim). As mesmas colunas da tabela das letras, para se lerem lado a lado.
+    # Sem a coluna do tempo: a mesma extração deu 2133 s e 814 s em duas corridas (revisão do #75), mede a máquina.
+    ("10.2_audio_knn", ["representação", "colunas", "macro F1", "± (folds)", "accuracy"], {"± (folds)": "±"}),
+    # Colunas explícitas: o CSV tem também as medianas das 22 melhores (comparação justa, revisão do #75),
+    # que ficam para o defesa.md — na tabela do relatório não cabem no orçamento de 0,3 p.
+    ("10.3_audio_eixos",
+     ["representação", "colunas comparadas", "associadas à valência", "associadas ao arousal",
+      "a nenhum eixo", "máx. |ρ parcial| valência", "máx. |ρ parcial| arousal"],
+     {"colunas comparadas": "colunas", "associadas à valência": "valência", "associadas ao arousal": "arousal",
+      "a nenhum eixo": "nenhum", "máx. |ρ parcial| valência": "máx. |ρ| val.",
+      "máx. |ρ parcial| arousal": "máx. |ρ| aro."}),
     # 12 (notebook 12; todos, corre Emerson)
     ("12_grelha_relatorio", None, {"dimensão 3": "3", "dimensão 8": "8", "dimensão 16": "16", "dimensão 32": "32"},
      {"align": "llrrrr"}),

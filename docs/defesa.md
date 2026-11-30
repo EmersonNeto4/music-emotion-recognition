@@ -839,6 +839,147 @@ grandeza — as letras levam ~1 s no total — porque cada música obriga a desc
 correr sobre ele uma STFT, um cromagrama de CQT e uma separação harmónico/percussivo. A matriz sai 1305 × 22
 sem um único valor em falta: o áudio é a única das três fontes que está completa (#22).
 
+**O enunciado deixa escolher outro modelo. Porque ficaram com o fornecido? (10.2)**
+Por três razões, e a primeira é do enunciado. A 10.2 exige que o modelo escolhido "must run in the base
+application of **16**" — a aplicação ainda não foi publicada, por isso trocar de modelo seria assumir um
+risco de integração que recai só sobre mim, para ganhar o quê não se sabe. Segundo, a #51 só funciona com
+os três domínios extraídos da mesma maneira e numa máquina só; um modelo meu quebrava essa simetria e
+reabria a #44. Terceiro, a distância entre a tarefa de treino e a emoção é precisamente o que a **10.3**
+pede para discutir, e o AudioSet dá material para isso (tem sete classes de humor musical) que um modelo
+treinado já em MER não daria. Modelo identificado: **PANNs CNN14**, `Cnn14_mAP=0.431.pth`, SHA-256
+`0dc499e4…34b31`, Zenodo, Kong et al. 2020, treinado no AudioSet; saem as 2048 ativações da `fc1`, congelado.
+Custo: 2627 s para 2216 ficheiros (1186 ms por música), zero falhas. Evidência:
+`reports/tables/10.2_audio_custo.csv`, `artifacts/features/pretrained/models_used.json`.
+
+**São 2048 colunas contra as vossas 22. Comparação justa?**
+Não, e a desproporção é menor do que parece: **1286 colunas (62,8 %) são constantes a zero** em todas as
+896 músicas de dev, e 86,3 % da matriz são zeros. A camada é ReLU e o AudioSet tem 527 classes das quais a
+maioria não é música (cães, motores, portas), por isso há detetores que este corpus nunca ativa. A
+comparação honesta é **762 contra 22**, não 2048 contra 22. Não retirei as colunas mortas: uma coluna
+constante contribui 0 para qualquer distância, logo não custa nada ao kNN, e retirá-la por ter variância
+zero *em dev* seria seleção fora do fold (regra 2). Se a seleção da 11 as quiser tirar, tira-as dentro do
+fold.
+
+**A representação aprendida ganha. Quanto, e com que confiança?**
+Nas mesmas folds artist-disjoint e com a mesma `KNN_GRID`: engenheiradas **0,560 ± 0,055** (acc 0,673),
+PANNs como o modelo as dá **0,674 ± 0,020** (acc 0,744), PANNs padronizado 0,631 ± 0,049, engenheiradas +
+PANNs 0,647 ± 0,041 (acc 0,746). Todas escolheram k = 3, manhattan, distance. **A ressalva que eu próprio
+pus na #47 aplica-se aqui:** a diferença emparelhada por fold que medi foi a do PANNs *padronizado* contra
+as engenheiradas, **+0,070 ± 0,064, a favor em 4 de 5 folds** — o desvio é da ordem da diferença, por isso
+não separa limpo. O que separa é a versão não padronizada: **+0,114 ± 0,050, a favor em 5 de 5 folds**
+(+0,073, +0,121, +0,121, +0,190, +0,064) — aí sim a diferença é maior do que a variação entre folds, e é
+essa a condição que posso defender como ganho real. Juntar as duas famílias não ajuda sobre o PANNs sozinho
+(+0,017 ± 0,017 sobre o padronizado), mas ajuda sobre as engenheiradas (+0,087 ± 0,055, 4 de 5). Evidência:
+`reports/tables/10.2_audio_knn.csv`.
+
+**Padronizar piorou o resultado (0,674 → 0,631). Isso não é estranho?**
+Não, e é o reverso das colunas mortas. A padronização divide cada coluna pelo seu desvio; nas colunas
+quase mudas — 1566 das 2048 disparam em menos de 5 % das músicas — isso amplifica ruído até à mesma escala
+do sinal, e com distância manhattan **todas as colunas somam igual**. Sem padronizar, a magnitude da
+ativação funciona como um peso natural: as unidades que disparam forte e muitas vezes pesam mais. Nota que
+isto é uma propriedade **desta** representação sozinha; quando ela for juntada às letras e às capas na 11.4
+a padronização volta a ser obrigatória (#58), senão o bloco maior domina a distância.
+
+**O que é que a CNN14 foi treinada a fazer, e quão longe está disso reconhecer emoção? (10.3)**
+Foi treinada a etiquetar 527 classes de som do AudioSet — multi-etiqueta, sons do mundo, não música em
+particular. Em dev, 53 das 527 têm probabilidade média ≥ 0,01 e as 10 maiores valem 49,3 % da massa:
+`music` 0,832, `singing` 0,133, `musical instrument` 0,107, `guitar` 0,073, `speech` 0,060. A distância à
+emoção é **menor do que parece**, e mede-se: **as 53 classes frequentes associam-se todas ao quadrante**
+(Kruskal–Wallis, Holm 1 %), com ε² até 0,553 (`lullaby`), 0,530 (`disco`), 0,477 (`punk rock`). E o
+AudioSet tem **sete classes de humor musical**, todas significativas: tender 0,491, sad 0,483, exciting
+0,461, angry 0,346, happy 0,230, funny 0,144, scary 0,028. A `angry_music` tem mediana **0,1190 em Q2
+contra 0,0004 em Q1** — um discriminador de **valência**, que é exatamente o que faltava às engenheiradas.
+Ao nível das dimensões: das 762 vivas, 105 (13,8 %) associam-se à valência e 257 (33,7 %) ao arousal.
+**Esta comparação foi corrigida duas vezes, e a segunda correção inverte metade do meu argumento** (as duas
+são do Emerson, no #75). A primeira: dizer que o máximo na valência é 0,315 contra 0,177 das engenheiradas
+compara o máximo de 762 colunas com o de 22, e o máximo de uma amostra maior é maior mesmo com a mesma
+força de relação. A segunda: a minha correção — "as 22 melhores de cada lado, pela mediana" (0,250 contra
+0,070) — **tem o mesmo vício**, porque as 22 do PANNs são escolhidas *pela medida com que se comparam*.
+Inflaciona menos do que o máximo, mas inflaciona.
+
+O que resiste é a **contagem**, e em **fração** as engenheiradas ficam à frente:
+
+| | PANNs (762 vivas) | engenheiradas (22) |
+|---|---|---|
+| associadas à valência | 105 = **13,8 %** | 4 = **18,2 %** |
+| associadas ao arousal | 257 = 33,7 % | 17 = 77,3 % |
+
+Ou seja: **dimensão a dimensão o PANNs não é mais forte** — a vantagem é ter **105 direções úteis na
+valência contra 4**, em números absolutos, e é isso, com as sete classes de humor, que sustenta a conclusão
+de que ele traz a valência que faltava. A assimetria entre eixos mantém-se nas duas representações, e nas
+engenheiradas é mais extrema (77,3 % contra 18,2 %). A frase a dizer na defesa é "mais direções, não
+direções mais fortes".
+
+Uma segunda correção, do Gonçalo no mesmo PR: eu tinha escrito que "nenhuma das 22 chega perto" do ε² das
+tags, mas isso comparava ε² com ρ parcial. Com `kruskal_epsilon2` nas duas, a melhor engenheirada
+(`mfcc1_mean`) dá **ε² = 0,427** contra o máximo de **0,553** das tags, e **só 7 das 53** tags passam a
+melhor engenheirada: as distribuições sobrepõem-se e a afirmação forte não se sustenta. O que se sustenta é
+que as tags mais associadas são de género e de humor, e não de instrumento. Evidência:
+`reports/tables/10.3_audio_tags.csv`, `reports/tables/10.3_audio_eixos.csv`,
+`reports/figures/10.3_audio_humor.png`.
+
+**As 527 tags não são fuga? Têm ε² até 0,55 com o quadrante.**
+Não, e o mecanismo responde melhor do que a medição. No extrator do professor
+(`references/ECAC_pretrained_extractors/ecac_extractors/cnn14.py`, linhas 74–75) as tags são
+`torch.sigmoid(self.fc_audioset(embedding))`, ou seja **uma função do mesmo vetor de 2048** que já é a nossa
+representação: uma aplicação afim seguida de uma sigmoide. Três consequências, e a terceira é a resposta
+(ponto do Gonçalo na revisão do #75).
+
+> **Por passar ao notebook:** os três números de folds que se seguem (+0,009, 0,000 e +0,031) saíram de um
+> script fora do repositório, não de uma célula do 10a (ponto 2 da revisão do Emerson no #75). Até a célula
+> existir, **não vão para o relatório** e, na defesa, cito-os como medição feita mas ainda não versionada.
+> O mecanismo — que é o que responde à pergunta — não depende deles.
+
+1. **Não acrescentam informação,** e isso explica por mecanismo o que eu tinha medido só empiricamente: as
+   527 juntas ao vetor valem **+0,009 ± 0,037, a favor em 3 de 5 folds** — nada. Não é coincidência, é
+   redundância: não há nada nas tags que não esteja nas 2048.
+2. **Mas acrescentam geometria,** e isto reconcilia os três números que à primeira vista não encaixam. Em
+   cru, as 7 classes de humor entre 2048 colunas valem tão pouco na distância que a diferença é
+   **exactamente 0,000 nos cinco folds**; com peso igual por bloco, as mesmas 7 valem **+0,031 ± 0,030, 4 de
+   5**. O que mudou não foi a informação, foi o peso dado a 7 direções do vetor que são relevantes para
+   emoção. E as 527 com o mesmo peso dão só +0,009 porque o peso se dilui por 527 direções, a maioria sobre
+   sons que não são música.
+3. **Não são fuga,** que é a pergunta a sério: os pesos da `fc_audioset` foram aprendidos no AudioSet, com
+   527 classes de som, e **nunca viram os nossos quadrantes**. O ε² de 0,55 da `lullaby` mede que uma
+   canção de embalar cai preferencialmente num quadrante de **arousal baixo** — uma regularidade do mundo,
+   não um atalho para o nosso alvo. Nada aqui foi ajustado em dev nem em teste. (Em **qual** dos dois,
+   Q3 ou Q4, fica por calcular: o `10.3_audio_tags.csv` só guarda o ε² e o p. O Emerson esperava Q4 —
+   calma com valência positiva — e eu tinha escrito Q3 sem o medir; é uma célula a acrescentar, não uma
+   afirmação a manter.)
+
+**O extrator amplia 21,3 % das músicas para 32 kHz. Não contradiz a vossa #48? (10.4)**
+Contradiz num ponto só, e assumimo-lo como exceção escrita (**#69**) em vez de o esconder. **Primeiro, o que
+não é contradição:** a #48 lê tudo a 22 050 Hz e corta acima de ~11 kHz, enquanto a CNN14 lê a 32 kHz e vê
+até 14 kHz — portanto o extrator descarta **menos** espectro do que a nossa própria regra, não mais. A
+contradição é a outra metade da #48, a que proíbe reamostrar para cima: em dev, 191 das 896 estão a
+22 050 Hz e são **ampliadas**.
+
+**E ampliar não fabrica conteúdo** (correção da revisão do Emerson no #75): uma reamostragem com filtro
+anti-aliasing deixa a banda 11–14 kHz praticamente vazia, logo o modelo não lê sinal inventado — lê áudio
+**sem o topo do espectro**. O custo é um buraco, não uma invenção, e isso é melhor: não há conteúdo falso a
+que a rede possa reagir.
+
+Essa assimetria dá, provavelmente, o **mecanismo** das dimensões ligadas à taxa (hipótese do Gonçalo no
+#75, que não medi): a banda 11–14 kHz tem conteúdo nas 705 músicas a 32 e 44,1 kHz e está vazia nas 191 a
+22,05 kHz, e é a mesma banda que na #48 enviesava a planura espectral em −1,09 desvios. Alterar o extrator
+deixaria de ser o modelo fornecido e obrigaria a aplicação da 16 a reproduzir a alteração. Em vez de o
+argumentar, medi-o: das 762 dimensões vivas, **61 (8,0 %) associam-se à taxa nativa** (Holm 1 %, ε² máximo
+0,196, mediana 0,0022) contra **418 (54,9 %) ao quadrante** (ε² máximo 0,594, mediana 0,0312); em 145 das
+762 a taxa pesa mais do que o quadrante. Como a 4.5.1 já tinha mostrado que a taxa não depende do quadrante
+(χ² = 4,5, p = 0,61), o resíduo é ruído e não fuga. A consequência a dizer em voz alta: **as duas famílias
+do áudio leem o mesmo ficheiro a taxas diferentes**, 22 050 Hz as engenheiradas e 32 000 Hz as aprendidas.
+Evidência: `reports/tables/10.4_audio_entrada.csv`.
+
+**Como garantem que nada foi ajustado na partição de teste? (10.6)**
+Três garantias, e nenhuma depende de disciplina minha a meio do notebook. **Uma**: o modelo é congelado e
+*stateless* (notas, 13.5) — não aprende nada das músicas, por isso extrair também o teste é legítimo, e
+nenhum parâmetro dele vem dos nossos dados. **Duas**: o `load_learned` recebe o `dev` como argumento, logo
+as linhas do teste nunca chegam a ser lidas nesta secção; e tudo o que aprende (padronização, seleção) está
+dentro do pipeline avaliado pelo `evaluate`, nunca ajustado antes da CV. **Três**: a cópia é a de
+referência — o `verify()` compara o SHA-256 dos quatro CSV com os versionados no código e o notebook
+rebenta logo na primeira linha se não bater (#51). Confirmei ainda que a extração é reproduzível nesta
+máquina: re-extraí 5 músicas e a diferença máxima para o CSV do Drive é **5,06·10⁻⁶** (relativa 6,6·10⁻⁷).
+
 ---
 
 ## 10 — Letras (10b) e tags (10.5) (notebook 10b)
@@ -1405,10 +1546,10 @@ AllMusic; é a valência verdadeira que os liga. Nenhuma tag de `Genres`/`Styles
 - [x] ~~Descartar `Themes`/`ThemeWeights` ou manter e verificar em 15.3~~ → descartar (2026-10-10).
 - [x] ~~O que fazer às 281 músicas Q3 sem áudio (4.2 / 4.5)~~ → não existem: cópia local incompleta (#22, 2026-10-24).
 - [x] ~~Letras trocadas? *Getting Closer* (McCartney) e *Getting Better* (Beatles) têm Jaccard 0,72 → 4.3.~~ → não se faz nada: a música de dev já saiu (#14) e corrigir obrigaria a decidir pelo conteúdo do teste; fica como limitação (#36, 2026-11-06).
-- [ ] **4.1:** validar com Gonçalo e Martim o grupo da CV (opção B, decisão #16) e a retirada do dev das versões de músicas de teste (#14). — **Gonçalo: validado (2026-11-06)**; falta o Martim. Registado na decisão #43 (2026-11-07): na prática já se segue (a #31 do Martim parte da opção B e a #37 aplicou-a), falta o acordo explícito.
-- [ ] **4.4:** validar com Emerson e Gonçalo que 4.4 não retira nenhuma linha (#29) — afeta o dataset de 4.6 — e o espaço multivariado sem `LowestYear` (#28). — **Gonçalo: #29 validada (2026-11-06); #28 validada (2026-11-23)**; falta o Emerson.
+- [x] ~~**4.1:** validar com Gonçalo e Martim o grupo da CV (opção B, decisão #16) e a retirada do dev das versões de músicas de teste (#14).~~ — **validada pelos três** (Martim, 2026-11-28, comentário no #75). A #16 cumpre o enunciado por construção (B é superconjunto de A) e custa 12 grupos; na #14, o argumento que fecha é a **direção do erro** — usar a identidade das músicas de teste para retirar 17 linhas de *dev* **baixa** o score que se reporta, ao contrário de uma violação da regra 1. Consequência para a 14.4: a #14 fecha as gravações e canções que atravessam a fronteira, **mas não os artistas**, que ficam para medir.
+- [x] ~~**4.4:** validar com Emerson e Gonçalo que 4.4 não retira nenhuma linha (#29) — afeta o dataset de 4.6 — e o espaço multivariado sem `LowestYear` (#28).~~ — **validadas pelos três** (Gonçalo: #29 em 2026-11-06, #28 em 2026-11-23; Emerson: as duas em 2026-11-28, na revisão do #75). A #29 é a que tem consequência fora da 4.4: é por ela que a 4.6 não retira linhas além das da 4.1, e é por ela que a linha "4.4/4.5" da Exp. 2 dá exatamente 0,0000 — o zero é a confirmação da decisão à quarta casa, não um empate. A #28 custa 462 músicas invisíveis a qualquer método multivariado, e o argumento que a fecha é que exigir o `LowestYear` deixaria **nenhum** dos 4 registos com `ActualYear` < 1950.
 - [x] **4.5:** validar a decisão #31 (acrescentar "mesma capa" ao grupo da CV) com o Emerson, que tem a secção 8, e abrir um PR `infra/` para a inversão com vírgula no `artist_key` (`The Heptones` / `Heptones, The`). — **Gonçalo: de acordo com a #31 (2026-11-06)**; aplicadas pelo Gonçalo, com o acordo do Emerson (decisão #37, 2026-11-06).
 - [x] **7–14 (reprodutibilidade):** validar com Gonçalo e Martim a decisão #44 — cada comparação corre numa só máquina e os números do relatório são gerados no fim, numa só máquina. Na 4.2.3 o mesmo código dá accuracy 0,344 (macOS) e 0,375 (Windows). — **validada pelos três (Gonçalo, 2026-11-23)**; a ressalva do Martim (fixar as versões das bibliotecas) ficou feita no `requirements-lock.txt` (#64).
-- [ ] **7.1 / 9:** validar com o Gonçalo a ressalva à #35 (#46): a Exp. 1 e o passo "raw" da Exp. 2 usam os dados crus da #45; o limpo é a entrada a partir do passo "cleaned". E com o Martim, dono da 9, as colunas do passo "raw" (#45). — **Gonçalo: #46 validada (2026-11-23)**; falta o Martim na #45.
+- [x] ~~**7.1 / 9:** validar com o Gonçalo a ressalva à #35 (#46): a Exp. 1 e o passo "raw" da Exp. 2 usam os dados crus da #45; o limpo é a entrada a partir do passo "cleaned". E com o Martim, dono da 9, as colunas do passo "raw" (#45).~~ — **validada pelos três** (Martim, 2026-11-28, comentário no #75). O ponto decisivo na #45 é o confundimento: com a alternativa (a) o passo "raw" teria 1 coluna e o "cleaned" 4, e a Exp. 2 mediria "mais colunas" ao mesmo tempo que "dados limpos". Fica registado que "as read" é interpretado como "sem limpeza" e não como "sem conversão de tipo" — e a 14.6, que compara contra este baseline, herda a interpretação e tem de a declarar.
 - [x] **8.4:** validar com Gonçalo e Martim o protocolo daqui em diante = artist-disjoint (#47). — **validada pelos três (Gonçalo, 2026-11-23)**.
-- [ ] **12:** o Gonçalo validou a célula final (#67) no #73 e fica com a troca da representação provisória da 13 por essa célula; falta a validação do Martim (#64–#67).
+- [x] ~~**12:** o Gonçalo validou a célula final (#67) no #73 e fica com a troca da representação provisória da 13 por essa célula; falta a validação do Martim (#64–#67).~~ — **validadas pelos três** (Martim, 2026-11-28, comentário no #73), com uma **reserva registada na #67**: o empate que decidiu a célula é na macro F1 agregada (+0,006, 2 de 5 folds), mas por classe as duas células não empatam e em sentidos opostos — recall do Q4 **0,231** contra 0,366 (ambas melhor em 4 de 5) e do Q3 0,868 contra 0,792 (engenheiradas melhor em 4 de 5). Não é motivo para trocar a célula (seria mudar o nível a que se olha depois de ver os números, contra a ressalva da #47), **é matéria da 14.5 e da 14.7**.
