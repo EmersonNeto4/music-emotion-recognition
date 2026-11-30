@@ -14,7 +14,7 @@ entram as repostas do teto (\#68).
 
 \begin{table}[ht]\centering\footnotesize\renewcommand{\arraystretch}{0.9}
 \tabela{13.1_condicoes}
-\caption{Exp.~5 em dev (CV artist-disjoint). As duas últimas linhas são diagnósticos, não condições.}
+\caption{Exp.~5 em dev (CV artist-disjoint).}
 \label{tab:13.1}
 \end{table}
 
@@ -22,21 +22,19 @@ entram as repostas do teto (\#68).
 \q{13.1} No macro F1 não há distância a recuperar: o teto fica ao nível do sem tratamento ($-0{,}004$), e os
 remédios sobem sem se separar (SMOTE $+0{,}022$, a favor em 3 de 5 folds; \texttt{PriorKNN} $+0{,}023$, 4 de 5). As
 repostas mudam as proporções do treino e não as da validação, e mesmo com os votos corrigidos valem $-0{,}002$ (por testar: o Q4 sobrepõe-se nas features, ou a LDA segue as
-repostas, sem danos e mais de metade do treino). No
-F1 de cada classe rara (o recall sobe só por se prever mais a classe, \#63), o SMOTE recupera 96\,\% da distância
-ao teto no Q4 e o \texttt{PriorKNN} 86\,\%; no Q2 o teto fica abaixo e não há fração. Os dois pagam no Q1 e no Q3.
+repostas). No
+F1 de cada classe rara (não no recall, que sobe só por se prever mais a classe, \#63), o SMOTE recupera 96\,\% da distância
+ao teto no Q4 e o \texttt{PriorKNN} 86\,\%; no Q2 o teto fica abaixo e não há fração.
 
 % 13.2 — The two subsampled classes are equally rare and do not behave the same way. Explain the difference, per class and not on the average.
-\q{13.2} O Q2 está separado: no espaço da LDA, 79\,\% das 15 vizinhas de uma música Q2 são Q2 (o Q2 é 12\,\% de
-dev), e os remédios sobem-lhe o recall de 0,86 para 0,91--0,94 com precisão 0,78--0,81. O Q4 sobrepõe-se ao Q3 e
+\q{13.2} O Q2 está separado: no espaço da LDA, 79\,\% das 15 vizinhas de uma música Q2 são Q2 (12\,\% de dev), e os remédios sobem-lhe o recall de 0,86 para 0,91--0,94 com precisão 0,78--0,81. O Q4 sobrepõe-se ao Q3 e
 ao Q1 (28\,\% das vizinhas são Q4, 48\,\% Q3, 24\,\% Q1): o recall sobe de 0,23 para cerca de 0,51, mas a precisão
-fica em 0,38--0,42. Os remédios só trocam erros de um lado da fronteira pelo outro.
+fica em 0,38--0,42. Os remédios só trocam erros de lado.
 
 % 13.3 — SMOTE builds its samples with nearest neighbours too. What does that imply for a classifier that then looks for nearest neighbours?
 \q{13.3} Cada sintética combina duas vizinhas que o kNN já tinha: não acrescenta informação, muda os votos e, antes
 da LDA, o espaço. No 1.º fold são 37\,\% do treino, mas 40--50\,\% das vizinhas das músicas Q2 e Q4 de validação
-(6--14\,\% nas Q1 e Q3). A LDA ajustada com elas aproxima as vizinhas Q4 de uma Q4 (21\,\% $\to$ 29\,\%), mas o Q3
-continua a ser metade, e ao interpolar o SMOTE encolhe a variância do Q4. O \texttt{PriorKNN} dá o mesmo macro F1
+(6--14\,\% nas Q1 e Q3).  O \texttt{PriorKNN} dá o mesmo macro F1
 (0,734) sem fabricar músicas.
 
 % 13.4 — Resampling applied in the wrong place inflates the result. Demonstrate it.

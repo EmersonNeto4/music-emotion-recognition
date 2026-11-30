@@ -10,15 +10,9 @@ maior tem 4,09 vezes a menor (4,16 antes da limpeza: o desequilíbrio é do data
 
 % 5.2 — Which metrics stop being informative at that ratio?
 \q{5.2} A accuracy e o F1 ponderado, que pesam cada classe pelo tamanho: responder sempre Q1 dá accuracy 0,40,
-mais do que adivinhar com as proporções (0,33). O macro F1 e a accuracy equilibrada põem-no no fundo (0,14 e
-0,25; tabela~\ref{tab:5.3}). No kNN só com a \texttt{Duration} (4.2.3), a accuracy (0,34) fica abaixo da
-maioritária e o macro F1 (0,25) acima dela: por isso o macro F1 decide, com a accuracy ao lado.
+acima de adivinhar com as proporções (0,33); o macro F1 (0,14) e a accuracy equilibrada (0,25)
+põem-no no fundo. No kNN só com a \texttt{Duration} (4.2.3), a accuracy (0,34) fica abaixo da maioritária e
+o macro F1 (0,25) acima: decide o macro F1, com a accuracy ao lado.
 
 % 5.3 — What does a majority-class classifier obtain? Read IMBALANCE.md before 13.
-\q{5.3} Accuracy 0,40 e macro F1 0,14 (F1 de Q1 0,57, das outras três 0): o chão do projeto em macro F1.
-
-\begin{table}[ht]\centering\footnotesize\renewcommand{\arraystretch}{0.9}
-\tabela{5_baselines}
-\caption{5.2--5.3: classificadores sem features (dev, folds artist-disjoint).}
-\label{tab:5.3}
-\end{table}
+\q{5.3} Macro F1 0,14 (F1 de Q1 0,57, das outras 0): o chão do projeto.

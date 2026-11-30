@@ -7,8 +7,8 @@
 % 3.3_associacao.csv; decisões #9, #30, #42, #51.
 \section{Representações}\label{sec:10}
 
-\q{10.1} Pelo menos 10 features por domínio, cada uma com o que mede, como se calcula e o eixo esperado,
-comparado com a associação real com a valência e o arousal em dev.
+\q{10.1} Por domínio, pelo menos 10 features, com o que medem, como se calculam e o eixo esperado, contra a
+associação real em dev.
 \input{sections/10_1a_audio}
 \input{sections/10_1b_letras}
 \input{sections/10_1c_capas}
@@ -23,19 +23,17 @@ ResNet-50), congelado; os vetores foram extraídos uma só vez e cada cópia é 
 \input{sections/10_2c_capas}
 
 % 10.5 — The tag columns of the metadata are lists. How are they encoded, and which of them can be used at all?
-\q{10.5} São listas o \texttt{Genres}, o \texttt{Styles}, o \texttt{Moods}, o \texttt{MoodsAll} e o
-\texttt{Themes}, com os seus pesos. Só o \texttt{Genres} e o \texttt{Styles} se podem usar: as tags de emoção são a
+\q{10.5} São listas o \texttt{Genres}, o \texttt{Styles}, o \texttt{Moods}, o \texttt{MoodsAll} e o \texttt{Themes} (com pesos). Só o \texttt{Genres} e o \texttt{Styles} se podem usar: as tags de emoção são a
 anotação de onde o alvo saiu (na 3.3, o \texttt{MoodsAll} tem efeito 0,59), e o \texttt{Themes} é um proxy dela
 (0,41) que nenhuma música fora do catálogo teria (\#9, \#30). As duas codificam-se como presença
-(\texttt{TagEncoder}): uma coluna 0/1 por tag com pelo menos 5 músicas no treino do fold (127 no primeiro fold);
-uma tag que o treino não viu é ignorada. Presença e não peso (\#42): os pesos variam pouco (61\,\% dos de género
-são 8 ou 9, de 1 a 10) e alinham mal com as tags imputadas. As tags informam: 27 dos 32 estilos testados estão
-associados ao quadrante (Holm a 1\,\%), o \texttt{Heavy Metal} com V = 0,60, sobre-representado em Q2.
+(\texttt{TagEncoder}): uma coluna 0/1 por tag com pelo menos 5 músicas no treino do fold; uma tag que o treino não
+viu é ignorada. Presença e não peso (\#42): 61\,\% dos pesos de género são 8 ou 9. As tags informam: 27 dos 32 estilos testados associam-se
+ao quadrante (Holm a 1\,\%; \texttt{Heavy Metal}: V = 0,60, sobretudo no Q2).
 
 % 10.6 — How was it guaranteed that nothing was fitted on the test partition?
 \q{10.6} As features engenheiradas não aprendem nada: a de uma música depende só do seu ficheiro e de um léxico
 fixo (juntas ou uma a uma dão o mesmo, verificado). Os modelos pré-treinados são congelados, uma transformação
-\emph{stateless} (notas, 13.5): o mesmo ficheiro dá sempre o mesmo vetor (verificado por re-extração), por isso
-extraiu-se tudo de uma vez, e as linhas de teste só se leem na secção~\ref{sec:14}. O que aprende (medianas,
+\emph{stateless} (notas, 13.5): o mesmo ficheiro dá sempre o mesmo vetor (verificado), e as linhas de
+teste só se leem na secção~\ref{sec:14}. O que aprende (medianas,
 vocabulários, escala, seleção, PCA, LDA) está no pipeline, ajustado só no treino de cada fold. As associações com
 o alvo foram medidas só em dev.

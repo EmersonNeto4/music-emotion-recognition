@@ -9,9 +9,8 @@ from ecac.report import csv_to_tex
 
 TABLES = [
     # 4.2–4.6, 5 (notebooks 04 e 06; Gonçalo)
-    ("4.2.3_duration_imputacao", ["imputação", "macro F1", "± F1", "accuracy", "± acc"], None),
     ("4.6.2_custo", ["decisão", "o que faz", "valores mexidos (dev)"], {"valores mexidos (dev)": "valores em dev"},
-     {"query": "`valores mexidos (dev)` != '0'", "align": "llr"}),   # as linhas retiradas (4.1) e as decisões sem valores vão no texto
+     {"query": "`valores mexidos (dev)` != '0' and decisão != '#27'", "align": "llr"}),   # #27: Artist/Title não são features   # as linhas retiradas (4.1) e as decisões sem valores vão no texto
     ("5_baselines", None, None),
     # 6 (notebook 07; Gonçalo)
     ("6.1_detetores", ["detetor", "assinala", "no truth", "fora do truth", "precisão (contra o truth)"],
@@ -24,7 +23,8 @@ TABLES = [
     # 13 (notebook 13; Gonçalo)
     ("13.1_condicoes", ["condição", "macro F1", "± (folds)", "recall Q1", "recall Q2", "recall Q3", "recall Q4",
                         "F1 Q2", "F1 Q4"],
-     {"± (folds)": "±", "recall Q1": "rec. Q1", "recall Q2": "rec. Q2", "recall Q3": "rec. Q3", "recall Q4": "rec. Q4"}),
+     {"± (folds)": "±", "recall Q1": "rec. Q1", "recall Q2": "rec. Q2", "recall Q3": "rec. Q3", "recall Q4": "rec. Q4"},
+     {"query": "not condição.str.contains('diagnóstico')"}),   # os diagnósticos ficam no notebook (orçamento, #78)
     # 7–8 (notebook 08)
     ("7.2_baseline", ["pipeline", "macro F1", "accuracy"], None),
     ("8.1_protocolos", ["protocolo", "macro F1", "accuracy"], None),
