@@ -1,22 +1,51 @@
-% Secção 11 do enunciado. Dono: Emerson. Orçamento: ~0.9 página(s) (total ≤ 12).
+% Secção 11 do enunciado. Dono: Emerson. Orçamento: ~0.7 página(s) (total ≤ 12; revisto no #78).
 % Cada resposta fica sob o número da sua pergunta (\q{N.N}). Uma figura ou tabela não é
 % resposta sem a frase que a lê. Números só de tabelas geradas pelo código (\input{...}).
+% Evidência: notebook 11; ecac.selection; reports/tables/11.*.csv; decisões #53–#56, #58, #59.
 \section{Seleção e transformação}\label{sec:11}
 
 % 11.1 — Select with a filter, a wrapper and an embedded method, on the engineered features of the training songs. Do they agree? Which features survive all three?
-\q{11.1} \todo
+\q{11.1} Nas 243 colunas engenheiradas (\#53). Filtro: $\varepsilon^2$ de Kruskal--Wallis. Wrapper: seleção para a frente com o próprio kNN. Embedded:
+ordem de entrada no caminho de uma regressão logística L1, com as contínuas em quantis para os extremos (\#29) não
+decidirem a escala (\#55). Ajustados em todo o dev, só descrevem: os scores vêm do \texttt{evaluate}, com o seletor
+reajustado em cada fold. Filtro e embedded concordam: 11 das 16 primeiras
+em comum, contra 1,1 ao acaso; o wrapper partilha 6 com cada. Diferem na redundância: o filtro tira 9 das 16 ao
+áudio, com 14 de 36 pares a $|\rho| \geq 0{,}7$; o embedded fica com uma de cada grupo correlacionado (4 de 28
+pares); o wrapper junta 11 tags de estilos raros. Sobrevivem aos três seis: \texttt{mfcc1\_mean} e
+\texttt{mfcc3\_mean}, \texttt{valence\_mean} e duas componentes do TF-IDF, e \texttt{Styles=Heavy Metal}.
 
 % 11.2 — The embedded method ranks features with a model other than kNN. Does that matter?
-\q{11.2} \todo
+\q{11.2} Para quais escolhe, sim: partilha 6 das 16 com o wrapper, que usa o kNN, e 11 com o filtro, e o modelo
+linear não vê interações (as tags raras que só corrigem vizinhos). Para servir o kNN, não: dentro do fold nunca
+fica abaixo do filtro (11.3): o que o ajuda é penalizar a redundância.
 
 % 11.3 — One selection method is carried into 12, where it is fitted again inside every fold of every cell. Which one, and why? What would the wrapper cost there?
-\q{11.3} \todo
+\q{11.3} O embedded (\#56). A 3, 8, 16 e 32 colunas fica à frente do filtro por $+0{,}015$, $+0{,}066$, $0{,}000$ e
+$+0{,}036$ (2, 4, 3 e 4 de 5 folds): nunca abaixo, sem se separar. A 32 dá $0{,}658 \pm 0{,}050$, o mesmo que as 243
+($0{,}660 \pm 0{,}045$). Custa 8~s por ajuste nas engenheiradas e 70~s nas aprendidas. Com 30 ajustes por linha (5
+folds externos $\times$ 5 internos, mais o reajuste), o wrapper custaria cerca de 0,3~h nas engenheiradas e 5~h nas
+aprendidas (estimado). E ajusta-se aos folds: medido onde escolheu, chega a 0,746 a 32 colunas, contra 0,684 das 243.
 
 % 11.4 — Transform with PCA and with LDA. How many dimensions can LDA produce with four classes? Which of the two uses the labels, and what does that require of the protocol?
-\q{11.4} \todo
+\q{11.4} O PCA procura as direções de maior variância, sem ver a classe; a LDA, as que maximizam a dispersão entre
+as médias das classes sobre a dispersão dentro delas (notas, 10.2 e 10.7). Com 4 classes dá no máximo 3 dimensões:
+as 4 médias centradas, pesadas pelo tamanho, somam zero. Por usar os rótulos, só pode ser ajustada no treino de
+cada fold: nas aprendidas, o seu critério $J$ vale 5,8 nas músicas do ajuste e 0,36 nas outras. Com 4480 colunas
+para cerca de 717 músicas, a covariância dentro das classes é singular; o \emph{shrinkage} de Ledoit--Wolf sobe o
+macro F1 de 0,644 para 0,709 (\#59), sem dispensar o fold ($J$ 13,87 contra 1,41). O PCA também aprende (média e
+direções) e vai para dentro. As 32 primeiras componentes guardam 73\,\% da variância nas engenheiradas e 32\,\% nas
+aprendidas, mas variância não é informação sobre o quadrante: a LDA, com 3, é a melhor (0,712 nas engenheiradas).
 
 % 11.5 — What does a single dimension of a learned embedding mean? What follows for selecting among them?
-\q{11.5} \todo
+\q{11.5} Sozinha, nada: não tem nome nem unidade, e a base é arbitrária (notas, 12.2 e 13.2). Rodar os vetores das
+letras com uma matriz ortogonal ao acaso não muda nenhuma distância: o kNN com todas as coordenadas (0,543 e
+0,544) e o PCA a 16 (0,556) dão o mesmo, mas o filtro escolhe outras 16 coordenadas, com o mesmo score. Selecionar
+coordenadas é escolher eixos arbitrários, cada um com pouco sinal: 16 escolhidas dão 0,476, abaixo de todas, e o
+PCA a 16, que as combina, fica acima. Daí a expectativa, na 12, de transformar ganhar a selecionar nas aprendidas.
 
 % 11.6 — kNN weighs every dimension equally. With about 700 songs to train on, what happens to the distances between songs as the number of dimensions grows? Why, then, is no representation compared at its native dimension?
-\q{11.6} \todo
+\q{11.6} Perdem contraste: a distância ao vizinho mais próximo aproxima-se da do mais distante (notas, 10.1). Em
+ruído, a razão vai de 0,02 a 2 dimensões a 0,93 a 3179; nos nossos dados é mais suave (0,39 com todas as
+aprendidas), porque têm menos dimensões efetivas. Mas a fração de vizinhos do mesmo quadrante deixa de subir por volta das 1000 colunas aprendidas.
+Comparar nas dimensões nativas (243, 4480, 4723) misturaria a representação com a dimensão: as aprendidas perderiam
+por terem mais colunas (0,554 com todas, 0,709 com 3 da LDA). Por isso a 12 compara todas à mesma dimensão.
