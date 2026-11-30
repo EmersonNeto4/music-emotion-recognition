@@ -1,4 +1,4 @@
-% Secção 7 do enunciado. Dono: Emerson. Orçamento: ~0.5 página(s) (total ≤ 12).
+% Secção 7 do enunciado. Dono: Emerson. Orçamento: ~0.5 página(s) (total ≤ 12; revisto no #78).
 % Cada resposta fica sob o número da sua pergunta (\q{N.N}). Uma figura ou tabela não é
 % resposta sem a frase que a lê. Números só de tabelas geradas pelo código (\input{...}).
 % Rascunho condensado das leituras do notebook 08 (aceites a 2026-11-07); evidência no notebook.
@@ -7,10 +7,8 @@
 % 7.1 — Build the simplest pipeline that runs end to end: the numeric columns of metadata.csv as read, median imputation, no scaling, kNN, five-fold cross-validation stratified by class, on the 914 songs outside the test partition.
 \q{7.1} O pipeline mais simples lê as quatro medições numéricas do \texttt{metadata.csv} tal como estão
 (\texttt{Duration}, \texttt{ActualYear} e o ano das datas \texttt{Year} e \texttt{LowestYear}; decisão \#45),
-sem nenhuma regra de limpeza, nas 914 músicas de dev (só sem as 18 linhas repetidas por inteiro). A mediana
-é ajustada dentro de cada fold e o kNN corre sem escala, com CV estratificada em 5 folds. Sem escala, a
-distância é decidida sobretudo pela duração (IQR de 94,5~s, contra 17--21 anos nas datas), e os valores
-por limpar (53 durações acima de 4800, 14 anos iguais a 0 ou 9999) ficam como pontos isolados.
+sem nenhuma regra de limpeza, nas 914 músicas de dev. A mediana é ajustada dentro de cada fold e o kNN corre
+sem escala, com CV estratificada em 5 folds: a distância é decidida sobretudo pela duração (secção~\ref{sec:9}).
 
 \begin{table}[ht]\centering\small
 \tabela{7.2_baseline}
@@ -23,16 +21,14 @@ A condição escolhe $k$, distância e pesos dentro de cada fold, sobre a grelha
 \q{7.2} Com $k=5$ fixo, a accuracy é a da regra ``prever sempre Q1'', mas o macro F1 é quase o dobro
 (tabela~\ref{tab:7.2}). A condição sobe o macro F1 e desce a accuracy: escolhendo por macro F1, que pesa
 as quatro classes por igual, fica em $k=1$ ou $3$, e vizinhanças pequenas dão previsões às classes pequenas
-(Q4 passa de 7 para 66 previsões; recall 0,011 $\to$ 0,079) à custa de Q1, a maior (recall 0,590 $\to$ 0,497).
-Perder acertos em Q1 custa accuracy; ganhar em Q4 dá macro F1. Q1 e Q3, quadrantes opostos, confundem-se em
-massa: duração e ano quase não informam a emoção.
+(Q4 passa de 7 para 66 previsões) à custa de Q1, a maior. Perder acertos em Q1 custa accuracy; ganhar em Q4 dá
+macro F1.
 
 % 7.3 — Why does choosing k on the same folds that are then reported produce a number that does not survive the test partition?
 \q{7.3} Escolher $k$ nos mesmos folds que se reportam dá 0,300, mais 0,011 do que a condição aninhada:
 é o máximo de 64 estimativas ruidosas dos mesmos folds, enviesado para cima (notas, 8.10). O melhor
 ponto é um pico isolado da curva de validação (0,281, 0,300 e 0,271 em $k = 5$, 7 e 9), o desenho do
-ruído; o teste não entrou na escolha, por isso o pico não se repete nele. O otimismo cresce com o número
-de escolhas feitas a olhar para scores, e por isso todas ficam dentro do fold.
+ruído; o teste não entrou na escolha, por isso o pico não se repete nele.
 
 % 7.4 — When a change to the pipeline moves the best k, what does that say about the feature space?
 \q{7.4} O melhor $k$ é a escala a que o rótulo é consistente entre vizinhos. Se uma mudança no pipeline o
