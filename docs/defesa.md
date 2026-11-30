@@ -1313,19 +1313,33 @@ avaliado nas músicas em que foi ajustado, e tudo pareceria importante. Na valid
 músicas que o modelo não viu.
 
 **O que usa o modelo?**
-O áudio (baralhar o bloco custa 0,230 de macro F1, nos 5 folds), as letras (0,091; o TF-IDF 0,045) e as tags (`Styles`
-0,026, `Genres` 0,014). As capas (0,003) e os metadados numéricos (−0,010) não contam: as 3 direções da LDA não lhes dão
-peso. Nenhuma entrada sozinha passa de 0,045, e nenhuma do áudio passa de 0,011: repetem-se, e a LDA junta-as.
+O áudio (baralhar o bloco custa 0,230 de macro F1, nos 5 folds), as letras (0,091; o TF-IDF 0,045, também nos 5) e, como
+direção, o `Styles` (0,026, 4 de 5), que se lê por estar apoiado na 3.3 (a coluna dos metadados mais associada ao
+quadrante), não pela contagem. O `Genres` (0,014) cai só em 3 de 5, um empate pela regra, e não se lê. Das capas (0,003) e dos metadados numéricos (−0,010) o modelo não depende. (Dizer que "a LDA não
+lhes dá peso" seria uma inferência; o que se mediu é isto.) Nenhuma entrada sozinha passa de 0,045, e nenhuma do áudio passa de 0,011: repetem-se, e a LDA junta-as.
 
 **Qual é o ruído do método?**
 As permutações quase não acrescentam ruído: o texto da letra, medido duas vezes (como bloco e como entrada), dá 0,045 e
-0,045, e o erro da média das 10 repetições é ~0,003. O que limita a leitura é a variação entre folds (± 0,01 a 0,03 no
-topo). Por isso só se lê a ordem acima de 0,01: são 7 das 78 entradas.
+0,045, e o erro da média das 10 repetições é ~0,003. O que limita a leitura é a variação entre folds: logo abaixo do topo,
+o desvio é maior do que a queda (`negative_words` 0,011 ± 0,028). Por isso uma entrada só se lê quando cai em pelo menos
+4 dos 5 folds, a regra da #47 (5 de 5 separa-se, 4 de 5 é uma direção): são 15 de 78, e só 3 caem nos 5. A primeira
+versão usava um corte fixo de 0,01; o Emerson notou que não tinha justificação, porque o limite é a variação entre folds.
+
+**Então as 15 entradas são as que o modelo usa?**
+Não se pode dizer: a lista é exploratória. Aqui a regra filtra 78 entradas. Se nenhuma importasse, cada fold seria uma
+moeda ao ar, e ≥ 4 de 5 aconteceria por acaso com probabilidade 6/32: em ~15 das 78, e 5 de 5 em 78/32 ≈ 2,4. Passaram
+15 e 3, o que o acaso daria. Exigir também a queda média positiva não ajuda: com 4 de 5 folds a favor, vem quase de
+graça (Martim, #80). O que se sustenta: o nível de bloco (áudio, letras e TF-IDF em 5 de 5; entre 7 blocos, o acaso daria
+5 de 5 em 7/32 ≈ 0,2) e o sentido onde coincide com a 10.1, que é evidência independente (associação com a valência e o
+arousal verdadeiros, sem o modelo). As 3 features das capas na lista, sem sentido e com o bloco a cair só em 2 de 5, são
+das que podem ter passado por acaso. O `Styles` também é uma das 78: lê-se como direção por ter apoio na 3.3, não pelos
+4 de 5. Apontou-o o Emerson na revisão do #80.
 
 **E o sentido dos efeitos?**
 É o ρ de Spearman entre o valor da feature e o lado de cada eixo que o modelo previu, nas músicas de validação. Mede a
 associação com as previsões, não o que o modelo faz com a feature: o `mfcc1_mean` tem ρ 0,68 com o arousal previsto e
-importância de 0,007. Por isso só se lê nas entradas acima do ruído. Aí bate com a 10.1: as letras falam da valência
+importância de 0,007, a cair só em 3 de 5 folds. Por isso só se lê nas 15 entradas que caem em pelo menos 4, e é a
+coincidência com a 10.1, não a contagem, que sustenta a leitura: as letras falam da valência
 (`negative_words` ρ −0,48, `valence_mean` 0,45) e o áudio do arousal (um som mais harmónico leva a prever arousal
 baixo, `harmonic_ratio` −0,69).
 
@@ -1354,14 +1368,16 @@ Os dois erros são a fronteira Q3/Q4 da 13.2, atravessada nos dois sentidos. Nen
 
 **Há sentinelas de ano que escaparam à limpeza. Mudam o modelo?**
 Não. As 3 músicas de dev com `ActualYear` = 1900 (#38), previstas pelo modelo do seu fold com o ano em falta (o imputer
-preenche-o como a qualquer falta): nenhuma muda de quadrante, e a confiança até sobe em duas. Bate com a 15.1: os
-metadados numéricos não contam no modelo final. (Com o modelo provisório, uma delas, a Billie Holiday de «Can't Help
+preenche-o como a qualquer falta): nenhuma muda de quadrante, e a confiança até sobe em duas. Mas as vizinhas mudam
+(mantêm-se 9 de 29, 13 de 19 e 7 de 9): o ano mexe na vizinhança no espaço da LDA, só não muda a classe. Os metadados
+numéricos não contam para a previsão (15.1), mas não são invisíveis. (Com o modelo provisório, uma delas, a Billie Holiday de «Can't Help
 Lovin' Dat Man», era uma das músicas da 15.2; o teste passou a ser feito nas 3, por regra.)
 
 **O modelo concorda com a secção 3 (15.3)?**
-Nas tags sim, nos anos não (ρ 0,49 nas 6 colunas dos metadados que ficaram). As tags são as mais associadas ao quadrante
-na 3.3 (0,26–0,28) e estão entre as entradas mais usadas (2.ª e 3.ª de 78). Os anos tinham 0,13–0,15 na 3.3 e o modelo
-não os usa (−0,006 a 0,000). A explicação provável, que não testámos: o que os anos diziam (a época, o género) já vem nas
+No `Styles` sim, nos anos não. As tags são as colunas que ficaram mais associadas ao quadrante na 3.3 (`Styles` 0,28,
+`Genres` 0,26). O `Styles` cai em 4 de 5 folds (uma direção); o `Genres` em 3 de 5, um empate pela regra, e não se lê. Os anos tinham 0,13–0,15 na 3.3, e o modelo não depende deles: baralhar o `Year` e o
+`ActualYear` não faz cair o macro F1 em nenhum dos 5 folds, até o melhora ligeiramente (−0,006). Não resumimos isto num
+ρ entre o efeito e a queda: abaixo das tags, a ordem das quedas está dentro da variação entre folds e não se lê. A explicação provável, que não testámos: o que os anos diziam (a época, o género) já vem nas
 tags e no áudio.
 
 **E fuga ainda presente?**
