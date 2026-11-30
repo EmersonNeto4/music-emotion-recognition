@@ -1100,7 +1100,7 @@ p = 0,65, V de Cramér 0,04). É ruído, não fuga. (Teste do Gonçalo no #65, r
 
 **Quanta variância guardam 32 componentes? (11.4)**
 73 % nas engenheiradas e 32 % nas aprendidas. A análise paralela (cada coluna baralhada à parte como referência
-sem estrutura) deixa 19 componentes acima do ruído nas engenheiradas e 112 nas aprendidas. Mas variância não é
+sem estrutura) deixa 20 componentes acima do ruído nas engenheiradas e 112 nas aprendidas. Mas variância não é
 informação sobre o quadrante (notas, 10.3): a LDA, que nem sequer procura variância, é a que tem melhor score na
 11, só com 3 dimensões. Evidência: `11.4_pca_variancia.csv`, `11.4_variancia_explicada.png`.
 
