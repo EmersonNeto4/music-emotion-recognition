@@ -1,4 +1,4 @@
-% Parte da secção 4 do enunciado. Dono: Emerson. Orçamento: ~0.5 página(s) (total ≤ 12).
+% Parte da secção 4 do enunciado. Dono: Emerson. Orçamento: ~0.38 página(s) (total ≤ 12; revisto no #78).
 % Cada resposta fica sob o número da sua pergunta (\q{N.N}). Uma figura ou tabela não é
 % resposta sem a frase que a lê. Números só de tabelas geradas pelo código (\tabela{...}).
 % Evidência: notebook 03; ecac.duplicates; reports/tables/4.1_pares.csv, 4.1_custo_decisoes.csv;
@@ -11,17 +11,14 @@
 (decisão \#10): mantida, a mesma música cairia em dois folds.
 
 % 4.1.2 — No column states which rows are the same recording. Compare four kinds of evidence: the identifier columns, the artist and title, the lyrics, the audio. Do they agree? Which of them establishes that two rows are the same recording?
-\q{4.1.2} Não concordam. Os IDs não chegam (o mesmo ficheiro aparece como \texttt{A\dots} e \texttt{MT\dots}; o
-\texttt{AllMusic Id} só se repete no sentinela \texttt{not\_found}), e artista e título falham com
-\texttt{- Remastered} ou com censura. A letra (Jaccard de sequências de 3 palavras) estabelece a mesma
-\emph{canção}; só o MD5 do áudio estabelece a mesma \emph{gravação}. A semelhança de timbre não serve: dos 174
-pares com cosseno $\geq 0{,}90$ entre perfis de chroma e MFCC, só 4 são pares firmes, e os outros partilham
-sobretudo o género (decisões \#11, \#12).
+\q{4.1.2} Não concordam. Os IDs não chegam (o mesmo ficheiro aparece como \texttt{A\dots} e \texttt{MT\dots}), e
+artista e título falham com \texttt{- Remastered} ou com censura. A letra (Jaccard de sequências de 3 palavras)
+estabelece a mesma \emph{canção}; só o MD5 do áudio, a mesma \emph{gravação}. O timbre não serve: dos 174 pares
+com cosseno $\geq 0{,}90$ entre perfis de chroma e MFCC, só 4 são pares firmes (\#11, \#12).
 
 % 4.1.3 — A remix, an edit or a live version is the same song and a different recording. Is it a duplicate?
-\q{4.1.3} Não é duplicado de gravação, e apagá-la perderia uma observação real. Mas nos 15 pares de versões
-inteiramente em dev as duas têm o mesmo quadrante: uma no treino e outra na validação dão ao kNN um vizinho
-``cábula''. Ficam, no mesmo grupo da CV (decisão \#13).
+\q{4.1.3} Não é duplicado de gravação. Mas nos 15 pares de versões inteiramente em dev as duas têm o mesmo
+quadrante: uma no treino e outra na validação dão ao kNN um vizinho ``cábula''. Ficam, no mesmo grupo (\#13).
 
 % 4.1.4 — Does any recording, or any song, appear on both sides of the test boundary? What does that do to the test score, and what can be done about it without changing the test partition?
 \q{4.1.4} Sim, 19 pares (1 gravação, 18 canções). O vizinho de uma dessas músicas de teste seria a sua própria
@@ -30,14 +27,12 @@ versão, com o mesmo quadrante, e o score de teste sairia inflacionado. Sem mexe
 secção~\ref{sec:14}.
 
 % 4.1.5 — How many artists are written in more than one way? What does that do to a cross-validation that places all the songs of each artist in the same fold?
-\q{4.1.5} Em dev, 650 grafias para 608 artistas: 42 artistas (128 músicas) estão escritos de mais de uma
-maneira (espaços, maiúsculas, acentos, \texttt{\&}/\texttt{and}, \texttt{Heptones, The}). Agrupando pela
-grafia crua, 27 deles ficariam dos dois lados de uma divisão, e a CV ``por artista'' seria otimista sem o
-dizer. O grupo usa uma chave normalizada e liga também a mesma gravação, canção e capa (decisões \#15, \#16,
-\#31, \#37): 594 grupos, o maior com 24 músicas.
+\q{4.1.5} Em dev, 42 artistas (128 músicas) estão escritos de mais de uma maneira (espaços, maiúsculas,
+acentos, \texttt{\&}/\texttt{and}, \texttt{Heptones, The}). Pela grafia crua, 27 ficariam dos dois lados de uma
+divisão, e a CV ``por artista'' seria otimista sem o dizer. O grupo usa uma chave normalizada e liga a mesma
+gravação, canção e capa (\#15, \#16, \#31, \#37): 594 grupos.
 
 % 4.1.6 — What should be done with each kind of duplicate? Justify.
-\q{4.1.6} Linha igual: sai a cópia. Mesma gravação na mesma partição: sai a linha menos completa (um caso;
-\#17), porque fundir campos inventaria uma linha. Mesma canção noutra gravação: fica, no mesmo grupo. Versão
-dos dois lados do teste: sai a de dev. Grafias do mesmo artista: junta-se no grupo. Saem de dev 18 músicas
-além das linhas repetidas, e nenhuma do teste.
+\q{4.1.6} Linha igual: sai a cópia. Mesma gravação na mesma partição: sai a linha menos completa (um caso,
+\#17); fundir campos inventaria uma linha. As outras ficam no mesmo grupo, salvo a versão de dev de uma música de
+teste. Saem de dev 18 músicas além das linhas repetidas, e nenhuma do teste.
