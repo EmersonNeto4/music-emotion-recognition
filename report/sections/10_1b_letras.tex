@@ -8,17 +8,15 @@
 comprimento em palavras e em linhas, número de secções, repetição de linhas, refrão e título na letra.
 \emph{Estilo} (10): diversidade lexical (MATTR), comprimento das palavras, exclamações, interrogações,
 maiúsculas, vocalizações, vozes de fundo, calão e foco no ``eu'' e no ``tu''. \emph{Semântica} (6): valência e
-arousal médios das palavras no léxico de Warriner et al.~\cite{warriner} (13\,915 entradas; 13\,905 palavras distintas depois de passar a minúsculas), palavras positivas,
+arousal médios das palavras no léxico de Warriner et al.~\cite{warriner} (13\,915 entradas), palavras positivas,
 negativas e intensas, e negações. O quarto grupo, o \emph{conteúdo}, é o TF-IDF: como aprende o vocabulário, vive
-no pipeline (1643 palavras no treino de um fold, com as palavras gramaticais: o IDF baixa-lhes o peso, \#60). Tudo é regex e um léxico fixo, por isso a aplicação da 16
+no pipeline (sem lista de palavras gramaticais, \#60). Tudo é regex e um léxico fixo, por isso a aplicação da 16
 recalcula as features sem modelos.
 
-Em dev, a valência e o arousal têm $\rho = 0{,}58$, e quase tudo o que se associa a um eixo arrasta o outro. Por
-isso o veredito usa a correlação parcial de Spearman, com o outro eixo fixo (Holm a 1\,\%,
+Como a valência e o arousal têm $\rho = 0{,}58$ em dev, o veredito usa a correlação parcial de Spearman, com o outro eixo fixo (Holm a 1\,\%,
 $|\rho| \geq 0{,}1$). Os dados apoiam o eixo esperado em 12 das 22 features. A semântica é valência, e é o grupo
 mais forte (\texttt{negative\_words} $-0{,}39$, \texttt{valence\_mean} $0{,}36$, \texttt{positive\_words}
 $0{,}23$). O comprimento e os sinais de excitação são arousal (\texttt{n\_words} e \texttt{n\_lines} $0{,}29$,
 exclamações $0{,}22$, calão $0{,}21$). Duas saem num eixo inesperado: as secções são arousal, porque voltam a
 medir o comprimento, e a repetição é valência ($0{,}14$). As outras 8 não informam nenhum eixo (pronomes,
-negações, diversidade lexical, refrão). O maior $\varepsilon^2$ contra o quadrante é 0,28 (\texttt{valence\_mean}):
-as letras separam bem mais do que as capas.
+negações, diversidade lexical, refrão).

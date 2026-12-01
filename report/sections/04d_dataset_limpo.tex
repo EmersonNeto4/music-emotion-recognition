@@ -6,17 +6,15 @@
 \subsection*{4.6 O dataset limpo}
 
 % 4.6.1 — Apply the decisions of 4.1 to 4.5 and produce the cleaned dataset. The test partition is cleaned by the same rules, fitted on the rest.
-\q{4.6.1} As regras de 4.1--4.5 aplicam-se igual às duas partições. Só a imputação aprende: ajustada nas 896 músicas
-de dev e aplicada às 409 de teste. O ficheiro imputado é o entregável; as experiências usam o não imputado, com o
-imputer no pipeline (\#35).
+\q{4.6.1} As regras de 4.1--4.5 aplicam-se igual às duas partições. Só a imputação aprende: o ficheiro entregue
+usa as medianas de dev, e as experiências reajustam-na dentro de cada fold (\#35).
 
 % 4.6.2 — What did each decision cost? Rows removed, values replaced, information lost.
-\q{4.6.2} Só a 4.1 retira linhas: 36 de dev e 7 de teste (\#10, \#14, \#17). A \#9 tira mais informação (19 de 27
-colunas) e evita o leakage. Nos valores pesa a imputação (tabela~\ref{tab:4.6.2}): valores iguais entre si, que o
-kNN vê como músicas parecidas.
+\q{4.6.2} Só a 4.1 retira linhas: 36 de dev e 7 de teste (\#10, \#14, \#17). A \#9 tira mais (19 de 27 colunas) e evita
+a fuga. Nos valores pesa a imputação (tabela~\ref{tab:4.6.2}): valores iguais, que o kNN vê como músicas parecidas.
 
 \begin{table}[ht]\centering\footnotesize\renewcommand{\arraystretch}{0.9}
 \tabela{4.6.2_custo}
-\caption{4.6.2: valores mexidos por cada decisão em dev (as que retiram linhas ou colunas estão no texto).}
+\caption{4.6.2: valores mexidos por cada decisão em dev.}
 \label{tab:4.6.2}
 \end{table}

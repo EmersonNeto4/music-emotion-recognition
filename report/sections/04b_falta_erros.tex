@@ -7,8 +7,8 @@
 \subsection*{4.2 Valores em falta}
 
 % 4.2.1 — Classify the missingness mechanism of each column. Justify from the data, not from the column name.
-\q{4.2.1} ``Em falta'' inclui as sentinelas, valores exatos muito repetidos e fora do domínio (\texttt{Duration} 0
-aparece 59 vezes; \#18). O mecanismo vem do que a falta acompanha em dev. \texttt{Styles}, \texttt{Moods},
+\q{4.2.1} ``Em falta'' inclui as sentinelas, valores exatos muito repetidos e fora do domínio (\texttt{Duration} 0,
+59 vezes; \#18). O mecanismo vem do que a falta acompanha em dev. \texttt{Styles}, \texttt{Moods},
 \texttt{Sample} e \texttt{Relevance} faltam em toda a recolha \texttt{New} (MAR); fora das 42 músicas \texttt{Old}
 sem datas, o \texttt{ActualYear} não depende do quadrante ($p = 0{,}66$; MCAR). A \texttt{Duration} (30\,\%) falta
 mais nas antigas, e a dependência do quadrante desaparece com o ano ($p$ de 0,04 para 0,58): MAR. O \texttt{Genres}
@@ -24,13 +24,7 @@ depende só do quadrante (Q4 21\,\%, Q1 6\,\%, $p = 2\cdot10^{-5}$): MNAR prová
 \q{4.2.3} A \texttt{Duration} pela mediana de cada quadrante: parece seguir o mecanismo, mas usa o alvo, a
 dependência era do ano, e as 270 músicas em falta recebem um de quatro valores exatos, onde o kNN lê o rótulo.
 Inventa uma associação que não existia (Kruskal--Wallis $p$ de 0,74 para 0,0002) e leva um kNN só com a
-\texttt{Duration} de macro F1 0,25 (adivinhar com as proporções dá 0,23) a 0,53 (tabela~\ref{tab:4.2.3}; \#34).
-
-\begin{table}[ht]\centering\footnotesize\renewcommand{\arraystretch}{0.9}
-\tabela{4.2.3_duration_imputacao}
-\caption{4.2.3: kNN só com a \texttt{Duration} (dev, CV artist-disjoint); muda só o valor posto nas 270 em falta.}
-\label{tab:4.2.3}
-\end{table}
+\texttt{Duration} de macro F1 0,25 (adivinhar com as proporções dá 0,23) a 0,53 (\#34).
 
 \subsection*{4.3 Erros}
 
