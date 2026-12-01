@@ -7,7 +7,7 @@
 \section{Interpretação}\label{sec:15}
 
 % 15.1 — Which features does the model use? Use a model-agnostic method.
-\q{15.1} Em cada fold de dev, baralha-se uma entrada nas músicas de validação e mede-se a queda do macro F1: baralhar antes da LDA torna o método
+\q{15.1} No pipeline final (\#67), em cada fold de dev baralha-se uma entrada nas músicas de validação e mede-se a queda do macro F1: baralhar antes da LDA torna o método
 agnóstico ao modelo. O modelo usa o \textbf{áudio} (0,230), as letras (0,091) e o TF-IDF (0,045), nos 5 folds, e, como direção, o \texttt{Styles} (0,026, 4 de 5, apoiado pela 3.3); o \texttt{Genres} (3 de 5) não se lê, e as capas e os metadados numéricos não
 contam. Nenhuma entrada passa de 0,045 (figura~\ref{fig:15.1}): as do áudio repetem-se. Por entrada, a lista é exploratória: ao acaso, $\geq$ 4 de 5 folds dar-se-ia em $\sim$15 das 78 (6/32) e 5 de 5 em $\sim$2,4; passaram 15 e 3. Sustentam-se os blocos e o sentido onde coincide com a 10.1 (independente):
 as letras falam da valência (\texttt{negative\_words} $\rho = -0{,}48$), o áudio do arousal (\texttt{harmonic\_ratio} $-0{,}69$).
@@ -20,8 +20,8 @@ as letras falam da valência (\texttt{negative\_words} $\rho = -0{,}48$), o áud
 
 % 15.2 — Explain two songs classified correctly and two classified incorrectly, through their nearest neighbours.
 \q{15.2} Quatro músicas, por regra (as mais confiantes de quatro casos), sem vizinhas do mesmo artista. A
-razão entre a distância às vizinhas e a média ao treino, por bloco e antes da LDA, diz onde se parecem (abaixo de 1). Certas: \emph{Serial Killer} (Vio-Lence, Q2), próxima das vizinhas no áudio
-(0,48) e nas letras (0,77), não nas tags; \emph{Feels Just Like It Should} (Jamiroquai, Q1), em tudo um pouco (0,71--0,85). Erradas, ambas na fronteira Q3/Q4: \emph{It Had to Be You} (Ella Fitzgerald, Q4
+razão entre a distância às vizinhas e a média ao treino, por bloco e antes da LDA, diz onde se parecem (abaixo de 1). Certas: \emph{Serial Killer} (Vio-Lence, Q2), vizinhas de thrash e hardcore, próximas no áudio
+(0,48) e nas letras (0,77), não nas tags; \emph{Feels Just Like It Should} (Jamiroquai, Q1), pop e soul, próximas em tudo um pouco (0,71--0,85). Erradas, ambas na fronteira Q3/Q4: \emph{It Had to Be You} (Ella Fitzgerald, Q4
 $\to$ Q3), próxima sobretudo nas letras (0,52); \emph{You're Too Lovely to Last} (Billie Holiday, Q3
 $\to$ Q4), nas letras e no áudio (0,57--0,63). As 3 sentinelas \texttt{ActualYear} = 1900 (\#38),
 previstas sem o ano, não mudam de quadrante (as vizinhas mudam).

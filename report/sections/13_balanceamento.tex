@@ -24,7 +24,7 @@ remédios sobem sem se separar (SMOTE $+0{,}022$, a favor em 3 de 5 folds; \text
 repostas mudam as proporções do treino e não as da validação, e mesmo com os votos corrigidos valem $-0{,}002$ (por testar: o Q4 sobrepõe-se nas features, ou a LDA segue as
 repostas). No
 F1 de cada classe rara (não no recall, que sobe só por se prever mais a classe, \#63), o SMOTE recupera 96\,\% da distância
-ao teto no Q4 e o \texttt{PriorKNN} 86\,\%; no Q2 o teto fica abaixo e não há fração.
+ao teto no Q4 e o \texttt{PriorKNN} 86\,\%; no Q2 o teto fica abaixo e não há fração. Os dois pagam no Q1 e no Q3.
 
 % 13.2 — The two subsampled classes are equally rare and do not behave the same way. Explain the difference, per class and not on the average.
 \q{13.2} O Q2 está separado: no espaço da LDA, 79\,\% das 15 vizinhas de uma música Q2 são Q2 (12\,\% de dev), e os remédios sobem-lhe o recall de 0,86 para 0,91--0,94 com precisão 0,78--0,81. O Q4 sobrepõe-se ao Q3 e

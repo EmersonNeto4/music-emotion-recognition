@@ -8,10 +8,10 @@ opcionalmente, um dicionário com outros argumentos de `csv_to_tex` (ex.: `align
 from ecac.report import csv_to_tex
 
 TABLES = [
-    # 4.2–4.6, 5 (notebooks 04 e 06; Gonçalo)
+    # 4.6 (notebook 06; Gonçalo). A 4.2.3 e a 5 dão os números no texto (orçamento, #78)
     ("4.6.2_custo", ["decisão", "o que faz", "valores mexidos (dev)"], {"valores mexidos (dev)": "valores em dev"},
-     {"query": "`valores mexidos (dev)` != '0' and decisão != '#27'", "align": "llr"}),   # #27: Artist/Title não são features   # as linhas retiradas (4.1) e as decisões sem valores vão no texto
-    ("5_baselines", None, None),
+     {"query": "`valores mexidos (dev)` != '0' and decisão != '#27'", "align": "llr"}),
+    # ↑ no texto: as linhas retiradas (4.1), as decisões sem valores e a #27 (Artist/Title não são features)
     # 6 (notebook 07; Gonçalo)
     ("6.1_detetores", ["detetor", "assinala", "no truth", "fora do truth", "precisão (contra o truth)"],
      {"precisão (contra o truth)": "precisão"}),
