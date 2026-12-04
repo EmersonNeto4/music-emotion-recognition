@@ -853,7 +853,8 @@ sem um único valor em falta: o áudio é a única das três fontes que está co
 
 **O enunciado deixa escolher outro modelo. Porque ficaram com o fornecido? (10.2)**
 Por três razões, e a primeira é do enunciado. A 10.2 exige que o modelo escolhido "must run in the base
-application of **16**" — a aplicação ainda não foi publicada, por isso trocar de modelo seria assumir um
+application of **16**" — e à data da decisão a aplicação ainda não tinha sido publicada (chegou a
+2026-11-30, #84; o modelo correu nela sem alterações), por isso trocar de modelo seria assumir um
 risco de integração que recai só sobre mim, para ganhar o quê não se sabe. Segundo, a #51 só funciona com
 os três domínios extraídos da mesma maneira e numa máquina só; um modelo meu quebrava essa simetria e
 reabria a #44. Terceiro, a distância entre a tarefa de treino e a emoção é precisamente o que a **10.3**

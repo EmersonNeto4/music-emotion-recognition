@@ -10,7 +10,8 @@
 \q{10.2 (áudio)} O extrator fornecido: \textbf{PANNs CNN14} (\texttt{Cnn14\_mAP=0.431.pth}, Kong et
 al.~2020, AudioSet), congelado, de onde saem as 2048 ativações da \texttt{fc1}; 1186\,ms por música, zero
 falhas. Ficámos com ele porque a 10.2 exige que o modelo \emph{``must run in the base application of 16''},
-que ainda não foi publicada. Das 2048 colunas, \textbf{1286 (62,8\,\%) são constantes a zero} em dev --- a
+que à data da decisão ainda não tinha sido publicada (chegou a 30 nov., \#84) --- e correu nela sem
+alterações. Das 2048 colunas, \textbf{1286 (62,8\,\%) são constantes a zero} em dev --- a
 camada é ReLU e a maioria das 527 classes do AudioSet não é música ---, logo a comparação honesta é 762
 contra 22. Não as retirámos: uma coluna constante contribui 0 para qualquer distância, e retirá-la por ter
 variância zero \emph{em dev} era seleção fora do fold (regra~2). Nos mesmos folds

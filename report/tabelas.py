@@ -39,6 +39,9 @@ TABLES = [
     # 7–8 (notebook 08)
     ("7.2_baseline", ["pipeline", "macro F1", "accuracy"], None),
     ("8.1_protocolos", ["protocolo", "macro F1", "accuracy"], None),
+    # 9 (notebook 09; Martim)
+    ("9_experiencia2", ["condição", "macro F1", "desvio", "accuracy", "diferença", "face a", "k"],
+     {"desvio": "±", "diferença": "dif.", "face a": "face a"}, {"align": "lrrrrlr"}),
     # 14 (notebook 14; Martim). A 14.1 é exigida pelo enunciado (17): nomes abreviados e \footnotesize.
     ("14.1_experiencias", None, None, {"align": "lllrrrll"}),
     ("14_classes", None, {"prev. Q1": "Q1", "prev. Q2": "Q2", "prev. Q3": "Q3", "prev. Q4": "Q4"},

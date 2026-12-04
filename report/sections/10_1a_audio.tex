@@ -1,5 +1,32 @@
 % Parte da 10.1 do enunciado: áudio. Dono: Martim. Orçamento: ~0.35 página(s) (total ≤ 12).
 % Cada resposta fica sob o número da sua pergunta (\q{N.N}). Uma figura ou tabela não é
 % resposta sem a frase que a lê. Números só de tabelas geradas pelo código (\tabela{...}).
+% Evidência: notebook 10a; ecac.audio; reports/tables/10.1_audio_features.csv,
+% 10.1_audio_associacao.csv, 10.1_audio_correlacao.csv, 10.1_taxa_amostragem.csv;
+% figuras 10.1_audio_por_quadrante.png e 10.1_audio_correlacao.png; decisões #48, #50.
 % 10.1 — Extract engineered features from each domain. The choice of features and of tools is free. Audio, lyrics and cover have at least 10 columns each, covering at least: domain groups covered audio 4 of: melody, harmony, rhythm, dynamics, tone colour, expressivity, texture, form [5] lyrics 3 of: content, style, song structure, semantics [6] cover 3 of: colour, texture, composition, content [7] The metadata contributes the columns kept in 3. A feature is one column: the mean and the standard deviation of a descriptor are two. Each feature is documented with what it measures, how it is computed and with which parameters, and the axis of Figure 1 it is expected to inform: valence, arousal or neither. Features computed the same way are documented together. Does the data support the expected axis? Compare it with the association of each feature with valence and with arousal, on the training songs.
-\paragraph{Áudio.} \todo
+\paragraph{Áudio.} 22 features em quatro dos oito grupos da ref.~\cite{panda} (\#50). \emph{Ritmo} (5) e
+\emph{dinâmica} (4) saem do envelope de ataque e do RMS, que não exigem separar fontes nem identificar
+notas; \emph{timbre} (10): ZCR, centroide, \emph{rolloff} a 85\,\%, planura e entropia espectrais e os
+primeiros MFCC; \emph{harmonia} (3): razão harmónica, modo maior e dispersão do cromagrama --- o único
+grupo que aponta à valência. Ficaram de fora a melodia (exige $f_0$, frágil em polifonia), a forma (30\,s
+raramente têm duas secções) e a expressividade e textura, cujas aproximações baratas já estão na dinâmica
+e no timbre: separá-las era mudar a etiqueta às mesmas medições. Tudo é lido a \textbf{22\,050\,Hz mono}
+(\#48: os excertos vêm a três taxas e ler à nativa enviesa a planura espectral em $-1{,}09$ desvios em 705
+das 896), em janelas de 93\,ms agregadas por música.
+
+Pela correlação parcial de Spearman (\#41), os dados apoiam o eixo esperado em 12 das 22 --- mas o
+agregado esconde o resultado: \textbf{arousal 10 de 12, nenhum eixo 2 de 7, valência 0 de 3}. A maior
+$|\rho|$ com a valência
+em todo o domínio é \textbf{0,177} e com o arousal \textbf{0,508}: a melhor feature de valência é mais
+fraca do que a sexta melhor de arousal. \textbf{O áudio é um detetor de arousal}, e a fronteira que
+desenha no plano de Russell é horizontal --- o que confirma pelo lado difícil o que os autores do
+MERGE~\cite{merge} reportam. Feature a feature nenhuma informa a valência, e a secção~\ref{sec:12} não
+deve contar com o áudio para separar Q3 de Q4. O \textbf{Q2 é a exceção}: em conjunto, o timbre
+afasta-o do Q1 --- é a classe mais separada do modelo final (79\,\% das vizinhas de uma Q2 são Q2,
+13.2) e na 15.2 a Q2 certa está perto das vizinhas sobretudo no áudio. A exceção aponta a saída: o \texttt{mode\_major} liga-se à valência com o sinal esperado
+($\rho = 0{,}125$, sobrevive a Holm) e a proporção de modo maior acerta a direção dentro de cada nível de
+arousal (0,607 em Q1 contra 0,342 em Q2; 0,816 em Q4 contra 0,646 em Q3). Uma feature está avariada e
+fica: o andamento dá $\rho = -0{,}047$, não concorda com os outros descritores de ritmo e concentra-se em
+92--162\,BPM, sinais de que o estimador devolve o seu \emph{prior}; corrigir oitavas não a salva. Retirá-la
+agora seria seleção pela associação medida em dev, que a regra~2 proíbe.

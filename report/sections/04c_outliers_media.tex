@@ -1,28 +1,74 @@
-% Parte da secção 4 do enunciado. Dono: Martim. Orçamento: ~0.5 página(s) (total ≤ 12).
+% Parte da secção 4 do enunciado. Dono: Martim. Orçamento: ~0.5 página(s), tecto prometido 0,40 (issue #78).
 % Cada resposta fica sob o número da sua pergunta (\q{N.N}). Uma figura ou tabela não é
 % resposta sem a frase que a lê. Números só de tabelas geradas pelo código (\tabela{...}).
+% Evidência: notebook 05; reports/tables/4.4.1_criterios.csv, 4.4.2_multivariado.csv,
+% 4.4.3_grupo_vs_sozinho.csv, 4.4.4_mahalanobis.csv, 4.4.4_so_no_conjunto.csv,
+% 4.4.5_extremos_duration.csv, 4.4.6_erro_vs_outlier.csv, 4.5.1_capas_repetidas.csv,
+% 4.5.1_dependencia_alvo.csv; figuras 4.4.1, 4.4.2, 4.4.4, 4.5.1. Decisões #28, #29, #31, #32, #33.
+% O raciocínio completo de cada resposta está em docs/defesa.md, secções 4.4 e 4.5.
+% Cortada para o orçamento do #78: o que saiu foram alternativas rejeitadas e justificações de
+% parâmetros, que ficam no defesa.md. Nenhuma resposta nem nenhum número saiu.
 
 \subsection*{4.4 Outliers}
 
 % 4.4.1 — Detect outliers with univariate methods. Compare the z-score, the MAD-based modified z-score and Tukey’s fences. Which worked better, on which columns, and why do they disagree?
-\q{4.4.1} \todo
+\q{4.4.1} Discordam porque estimam a dispersão de formas diferentes: média e desvio são arrastados pelas
+caudas, mediana, MAD e quartis não. No \texttt{Year} o \textbf{z-score não assinala nada} --- cercas
+[1952,0; 2034,1] e a mais antiga de dev é de 1953 --- contra 34 do MAD e 28 do Tukey: mascaramento, com o
+desvio inflacionado pela cauda que devia assinalar. O Tukey inverte-se com o IQR: na \texttt{Duration}
+assinala mais do que o MAD (26 contra 10) e no \texttt{ActualYear} muito menos (4 contra 31). Os
+robustos funcionam melhor, e nenhum sozinho chega.
 
 % 4.4.2 — Detect outliers with multivariate methods. Compare k-means and DBSCAN on a numeric feature space. Justify the parameters of each.
-\q{4.4.2} \todo
+\q{4.4.2} Espaço: \texttt{Duration}, \texttt{Year} e \texttt{ActualYear} padronizadas, nas 434 linhas
+completas; o \texttt{LowestYear} ficou fora por correlacionar 0,929 com o \texttt{Year} e porque exigi-lo
+obrigaria a eliminar os quatro registos anteriores a 1950, que são o objeto da secção (\#28). DBSCAN:
+\texttt{min\_samples} = 6 ($2\times$ dimensão), $\varepsilon = 0{,}6$ (joelho da distância ao 6.º
+vizinho). $k$-means: $k = 2$, máximo da silhueta (0,550 contra 0,465).
 
 % 4.4.3 — Which of the two separates a record that is alone from a small group of records that are together and far from everything else? What does that distinction change in the decision to delete?
-\q{4.4.3} \todo
+\q{4.4.3} O \textbf{DBSCAN}. Dev tem um grupo de 43 músicas antigas, compacto (0,88 dentro contra 1,51 do
+bloco principal) e a 3,37 de tudo. O $k$-means \textbf{não assinala nenhuma, para nenhum $k$ de 2 a 6},
+porque elas atraem um centróide; dos 21 pontos isolados assinala 9 a 14. Muda a decisão de apagar: 43
+juntos não são 43 anomalias, são uma \textbf{subpopulação} --- 10\,\% das linhas completas, todo o
+segmento anterior a 1977 --- e apagá-la enviesaria contra a música antiga. O univariado é o pior dos
+mundos: leva 12 e deixa 31, mutila o grupo sem o reconhecer.
 
 % 4.4.4 — At least one record is unremarkable in every column, violates no rule, and is still isolated. Which method found it, and which did not?
-\q{4.4.4} \todo
+\q{4.4.4} \emph{My Kind of Girl} (Count Basie): \texttt{Duration} no percentil 87, \texttt{Year} no 4,
+nenhum valor extremo e sem vizinhos. Achou-o o \textbf{DBSCAN}; não o univariado, nem as regras de 4.3,
+nem o $k$-means --- são seis casos assim. \textbf{Nem o Mahalanobis}, que supõe um núcleo elíptico único
+onde dev é bimodal: o clássico assinala 7 e nenhum dos seis, e o MCD ou apanha 5 arrastando 33 das 43
+antigas, ou poupa-as e não apanha nenhum (\#33).
 
 % 4.4.5 — Which of the flagged records are extreme and correct, and must survive the filter? How does the criterion keep them?
-\q{4.4.5} \todo
+\q{4.4.5} As 26 durações extremas estão todas dentro de [30; 4800]\,s e os \texttt{Styles} explicam-nas
+(Hardcore Punk a 48\,s, Blues e Disco acima de 400\,s); os erros de unidade foram convertidos em 4.3. O
+critério mantém-nas porque \textbf{a 4.4 não retira nenhuma linha} (\#29): assinala e documenta. A
+proteção passa para o pipeline: a padronização dentro do fold --- não o $k$, que a grelha pode
+fixar em 1, e fixa em quatro das condições da secção~\ref{sec:9}.
 
 % 4.4.6 — Errors and outliers are different things. From this dataset, give one example of each: an error that is also an outlier; an error that no univariate method flags and a rule over two columns does; an error that no rule finds and only the joint distribution reveals; an outlier that is not an error.
-\q{4.4.6} \todo
+\q{4.4.6} \emph{Summer Days}, \texttt{Duration} 367\,000: erro \textbf{e} extremo (6,3 desvios).
+\emph{Long Tall Texan}, \texttt{Year} = \texttt{LowestYear} 1996 > \texttt{ActualYear} 1973: erro que
+\textbf{só uma regra entre duas colunas} apanha, com cada valor banal --- 28 dos 38 casos desta regra são
+invisíveis a todos os critérios. O Count Basie da 4.4.4 é o \textbf{extremo que não é erro}. Do quarto
+tipo --- um erro com os \emph{dois} valores banais, que só a distribuição conjunta revelasse ---
+\textbf{não encontrámos exemplo}: os seis isolados só no conjunto (4.4.4) são todos plausíveis. O
+\emph{Say I} (\texttt{Year} 2006, \texttt{ActualYear} 1900) parecia ser um, e não é: o 1900 é uma
+\textbf{sentinela} (\#38, 6.1) que só escapou por não estar na lista de 4.3, e o MAD assinala-o no
+\texttt{ActualYear} (31 valores). É um erro que uma regra apanharia, não um que nenhuma apanha.
 
 \subsection*{4.5 Media (capas e áudio)}
 
 % 4.5.1 — Inspect the covers and the audio. Repeated images, missing covers, excerpts that are not what they claim. Does any of it threaten the evaluation?
-\q{4.5.1} \todo
+\q{4.5.1} Lidos dos ficheiros, nas 1323: faltam 109 capas, os excertos duram 26,27--30,48\,s, há três
+taxas de amostragem, nenhum está mudo e 493 têm pico $\geq 1$ --- masterização comprimida, que satura as
+features de dinâmica da 10.1. A falta de capa não depende do quadrante ($p = 0{,}65$), nem a taxa
+($p = 0{,}61$). A ameaça são as \textbf{79 imagens repetidas byte a byte em 179 músicas}: 26 grupos
+atravessam dev/teste e em 22 o quadrante é o mesmo, logo 30 músicas de teste teriam no treino uma imagem
+idêntica com o mesmo rótulo. Nenhum envolve artistas diferentes, e acrescentámos a capa às ligações do
+grupo (\#31) --- mas isso protege a \emph{estimativa da CV}, não o score do teste: a partição de teste
+é fixa e dev e teste partilham artistas, logo no modelo final essas 30 têm a capa gémea no treino.
+Entram todas pelo artista, e é esse efeito que a 14.4 mede --- uma direção, não uma separação. A duração do excerto é o caso inverso: depende do quadrante ($p = 0{,}0088$), mas são 0,067\,s
+em 30 --- mede o corte do corpus, não a música, e não entra como feature (\#32).
