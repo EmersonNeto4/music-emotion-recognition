@@ -664,6 +664,18 @@ Artist-disjoint (#47): a aplicação da 16 recebe músicas "que ainda não estã
 este protocolo não premeia representações que reconhecem o artista, o que tornaria injusta a comparação
 entre representações em 10–12. Custa um score mais baixo e mais instável (desvio 0,054 contra 0,021).
 
+**Onde é que a regra dos 4 de 5 folds vale, e onde não vale?**
+A regra da #47 lê a diferença entre **duas condições fixadas antes** de se olhar para os números: aí, 4 de 5
+é uma leitura honesta da variação entre folds e não há comparações múltiplas para corrigir. Aplicada como
+**filtro a muitas entradas**, não serve sem correção para testes múltiplos: se nenhuma entrada importasse,
+cada fold era uma moeda ao ar e passar ≥ 4 de 5 tem probabilidade 6/32 = 0,19 — com as 78 entradas da 15.1
+são ~15 esperadas por acaso (e ~2,4 a 5 de 5); passaram 15 e 3. Juntar "queda média positiva" não salva,
+porque está correlacionado com a contagem de folds. Nesses casos usa-se Holm, como fiz na 10.3 e na 10.4
+(762 dimensões e 527 tags, Kruskal–Wallis com Holm a 1 %), ou diz-se que a lista é exploratória.
+Onde **não** é preciso invocar isto: na 14.2, o `PriorKNN` fica fora do modelo final porque a 4 de 5 não há
+separação, e sem separação fica a condição mais simples (#67) — não por causa de testes múltiplos. Observação
+do Emerson no #80, a 2026-11-28; a distinção entre os dois usos é do Gonçalo, na revisão do #82.
+
 **Porque é que o grupo da Exp. 1 não é o `group` da 4.6?**
 Porque a Exp. 1 corre sobre as 914 músicas cruas e o `group` da 4.6 só existe para as 896 que ficam. Aplicámos
 a mesma definição (#16, #31) às 914 (`ecac.baseline.raw_groups`): 600 grupos. Os grupos da 4.6 são
@@ -1429,6 +1441,122 @@ Só entram no treino, nunca na validação, e só quando nenhum grupo de dev a q
 canção, capa) está na validação, também na CV interna (`evaluate(extra=)`, #69, com testes). Saíram as 10 que eram
 versões de músicas de teste (decisão 14). Do `merge_original/` só se leram essas linhas, nunca os valores originais
 das músicas que já estavam no dataset.
+
+---
+
+## 14 — Modelo final e teste (notebook 14)
+
+Pipeline final: engenheiradas → LDA a 3 → kNN (#67), sem remédio da 13 (#70). Teste: macro F1 **0,758**
+[0,708; 0,804], accuracy 0,829, numa só medição das 409.
+
+**Quantas vezes tocaram no teste?**
+Uma, para o modelo final: `gs.best_estimator_.predict(X_test)`, na célula da 14.2, que é onde `y_test` é
+definido pela primeira vez no notebook. Depois disso nada no pipeline mudou — mudar seria escolher a olhar
+para o teste, e o enunciado diz que isso anula a secção. As contas da 14.3 a 14.7 são leituras **das mesmas
+previsões** (guardadas em `artifacts/14_previsoes_teste.csv`). A 14.6 pontua lá uma segunda coisa, a baseline
+da 7 (#72), porque a pergunta pede essa comparação; também uma só vez.
+
+**O teste deu 0,758 e a validação 0,712. Não deviam ter dado ao contrário?**
+Sim, se só houvesse a maldição do vencedor — escolher a melhor de muitas condições infla a validação, e o
+teste devia cair. Há três outras forças, e a que medimos é a dos artistas: **55 % das músicas de teste têm o
+artista no treino** (a partição de teste não foi construída por artista; o nosso protocolo proíbe-o de
+propósito). Nessas o macro F1 é 0,786; nas outras 0,724 — e 0,724 é o que a CV artist-disjoint previa
+(0,712). O protocolo da #47 acertou no caso que a 16 vai enfrentar. A quarta força, não pedida pelo
+enunciado: o modelo final treina em 896 músicas e cada fold treinava em ~717.
+
+**Mediram a diferença, ou leram dois intervalos que se sobrepõem?**
+Medimos a diferença, e **ela não se distingue de zero**: +0,062 com 95 % [−0,034; 0,155], por *bootstrap*
+independente dos dois subconjuntos (`14.4_diferenca.csv`). A direção está observada em 89 % das
+reamostragens, mas o intervalo contém zero, logo a frase honesta é "a direção observada é esta", e não "os
+artistas partilhados dominam" — que foi o que escrevi primeiro. Com 225 e 184 músicas, e com o lado dos
+artistas vistos a ter menos Q2 (22 contra 34), não dá para mais. Apanhou-o o Emerson na revisão do #82, e é
+o mesmo erro de leitura que o Gonçalo me apontou na 14.7: ler intervalos lado a lado em vez do intervalo da
+quantidade sobre a qual se quer afirmar algo. Pela ligação completa da CV dá o mesmo (+0,062, [−0,035;
+0,158]), o que também diz que não é a capa nem os covers.
+
+**Como é que sabem que o efeito dos artistas não é só a capa ou os covers?**
+Repetimos a conta com a ligação completa da CV (artista ∪ gravação ∪ canção ∪ capa) e deu exactamente o
+mesmo: as mesmas 225 músicas. Nenhuma música de teste entra por capa ou cover sem já entrar pelo artista —
+o que a #31 suspeitava e nunca tinha sido medido.
+
+**Porque é que o intervalo é de bootstrap e não o ± dos folds?**
+Porque no teste há uma medição de um modelo (#71). O ± da validação mede a variação entre folds; o do teste
+responde a "se fossem outras 409 músicas". E como as 409 não são independentes (72 grupos com mais de uma
+música), corremos também o bootstrap por grupo: 0,097 de largura contra 0,096. A dependência existe e não
+chega para mexer no intervalo, porque 192 dos 264 grupos têm uma só música.
+
+**O `PriorKNN` subiu +0,023 com 4 de 5 folds. Pela vossa regra, isso é um efeito. Porque não foi para o
+modelo final?**
+Porque 4 de 5 não é um efeito, é uma **direção**. A regra que a 12 fixou e a #67 aplicou tem três patamares:
+5 de 5 separa-se, 4 de 5 é uma direção, ≤ 3 é empate; e quando não há separação fica a condição **mais
+simples**. Foi assim que caiu a célula «ambas × LDA × 3», que tinha a média mais alta (+0,006) com 2 de 5 —
+e o `PriorKNN`, a 4 de 5, cai pela mesma razão, não por uma razão inventada para ele. A 13 leu o efeito onde
+ele é grande, no F1 das classes raras (#63). E o teste mostra que a questão nunca seria decidida aqui: o
+intervalo do F1 do Q4, [0,235; 0,538], contém os três valores.
+
+**Então os testes múltiplos não entram aqui?**
+Não, e é uma correção do Gonçalo na revisão do #82. A minha primeira versão fundava a #70 nos testes
+múltiplos ("na 13 comparavam-se seis entradas, onde passar por acaso tem probabilidade 6/32"). Três
+problemas: o número estava errado (a probabilidade de **ao menos uma** de seis passar é 1 − (26/32)⁶ ≈ 0,71,
+não 6/32 — apanhou-o o Emerson); os candidatos ao modelo final eram **dois**, não seis, porque o teto está
+barrado pela regra 6 e as outras linhas são diagnósticos; e, pior do que os números, o argumento dava a
+entender que **com duas condições 4 de 5 bastaria** — o que contradiz a 12, onde 4 de 5 nunca separou nada.
+O argumento dos testes múltiplos continua certo e necessário, mas no sítio onde há muitas entradas: a 15.1.
+
+**O k passou de 9 na CV aninhada para 21 no modelo final. Isso não é instabilidade?**
+Duas correções antes da resposta, as duas do Emerson na revisão do #82. **"De 9" é só o primeiro fold:** a CV
+aninhada escolheu 9/19/5/25/29, um k por fold. E **os dois números não se comparam como parecem**: na 14.2 a
+`GridSearchCV` escolhe *uma* vez sobre os 5 folds do protocolo, e em cada um deles o kNN ajusta em ~717
+músicas (4/5 das 896); na CV aninhada cada escolha era feita dentro de um fold, logo em ~574 (4/5 das 717).
+As 896 são o **reajuste final**, que não participa na escolha.
+
+Dito isso, é o treino a crescer: o argumento "mais dados, mais vizinhos" é **717 contra 574**, e não 896
+contra 717. E a curva da 14.6 mostra que é indiferente:
+entre k = 5 e k = 31 o score em dev anda entre 0,70 e 0,73. Na baseline da 7 a curva desce com o k e o melhor
+é k = 1 — sem representação, o único sinal está no vizinho mais próximo (é a 7.4 em imagem).
+
+**Como é que sabem que os números da 12 e da 14 se podem comparar, se correram em máquinas diferentes?**
+Não assumimos: repetimos a CV aninhada da célula final nesta máquina antes de tocar no teste e deu
+**igual aos três decimais nos cinco folds** (0,606 / 0,721 / 0,796 / 0,684 / 0,752). A #44 existe porque na
+4.2.3 o mesmo código deu números diferentes entre Windows e macOS; aqui não dá, e ficou provado em vez de
+suposto.
+
+**A comparação com os 81,74 % do artigo é legítima?**
+Não, e as outras duas comparações da 14.6 são-no pela razão que a esta falta: mudam uma coisa de cada vez.
+Contra o publicado mudam quatro ao mesmo tempo — os dados (a nossa versão está danificada e tem o Q2 e o Q4
+a 25 %), a partição (o nosso teste são 31 % do dataset, o deles 15 %), o classificador (kNN fixo contra rede
+neuronal) e possivelmente a métrica (não se sabe se o F1 é macro). Os rótulos é que são os mesmos — ambos
+medimos contra a anotação do MERGE —, e é por isso que "comparamos os dois com o correcto" não basta: um
+score é modelo × músicas × métrica. Seria legítima se tivéssemos as previsões deles para estas 409 músicas,
+ou o nosso pipeline na partição 70-15-15 com os dados intactos.
+
+**Qual é o par confundido, e uma pessoa confundiria o mesmo?**
+Q3↔Q4: 28 erros, 18 deles Q4→Q3 (44 % das músicas Q4). Os dois quadrantes partilham o arousal baixo e
+diferem só na valência. Dos 70 erros, **34 trocam só a valência** e 14 só o arousal: o modelo ouve a energia
+e não o humor, o que bate com as features (tempo, RMS, taxa de ataques medem arousal). Os autores do MERGE
+reportam o mesmo desequilíbrio entre modalidades — letras para a valência, áudio para o arousal (enunciado,
+p. 2). Mas há um limite: testámos se as músicas erradas são as ambíguas e **não são** — as 28 erradas do par
+Q3↔Q4, que é o par da pergunta, estão tão longe da fronteira da valência (0,210) como as acertadas (0,233).
+O erro é da representação, não da anotação.
+
+**34 de 70 é muito, ou é o que o acaso daria?**
+Destaca-se, mas o referencial é grosseiro e convém dizê-lo. Cada erro tem três destinos possíveis — trocar a
+valência, o arousal, ou os dois —, logo se fossem igualmente prováveis esperavam-se ~23 de cada: observámos
+**34 na valência (1,46×), 22 nos dois (0,94×) e 14 no arousal (0,60×)** (`14.5_tipos_erro.csv`). A assimetria
+é do tamanho que o argumento precisa. O que não faço é um teste: o referencial supõe os três destinos
+igualmente prováveis e a matriz de confusão não é uniforme — as classes têm tamanhos muito diferentes, o que
+já torna alguns destinos mais prováveis do que outros. Serve para dizer que 34 não é o que o acaso daria,
+não para pôr um *p* ao lado. Pedido do Emerson na revisão do #82.
+
+**O que é que 41 músicas no Q4 deixam concluir?**
+Uma coisa: o Q4 é a pior classe (abaixo das outras em 100 % das 10 000 reamostragens). Mais nada: o intervalo
+do seu F1 é [0,235; 0,538], quatro vezes mais largo do que o do Q1 (0,075), e uma única música vale 2,4
+pontos de recall. É o fecho honesto da #70 — o teste não confirma nem desmente a escolha de não tratar o
+desequilíbrio.
+
+**Porque é que a tabela da 14.1 põe A e B assim, e porque é que a coluna "mantida" diz tantas vezes B?**
+A é sempre a condição de média mais alta e B a que se lhe compara. Em quatro das sete leituras ficámos com a
+de média mais baixa, e é isso que a tabela mostra de uma vez: o critério (#47) existia antes dos números.
 
 ---
 

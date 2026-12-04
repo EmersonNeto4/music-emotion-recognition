@@ -1,25 +1,69 @@
-% Secção 14 do enunciado. Dono: Martim. Orçamento: ~0.9 página(s) (total ≤ 12).
+% Secção 14 do enunciado. Dono: Martim. Orçamento: ~0.75 página(s) (total ≤ 12).
 % Cada resposta fica sob o número da sua pergunta (\q{N.N}). Uma figura ou tabela não é
 % resposta sem a frase que a lê. Números só de tabelas geradas pelo código (\input{...}).
+% Evidência: notebooks/14_final_test.ipynb; reports/tables/14*.csv; artifacts/14_previsoes_teste.csv.
+% Os números em texto desta secção vêm desses CSV: a diferença e o seu intervalo da 14.4 de
+% 14.4_diferenca.csv, e os tipos de erro contra o acaso da 14.5 de 14.5_tipos_erro.csv.
+% As figuras 14.5_confusao.png e 14.6_score_k.png ficam no notebook: não há página para elas.
+% O raciocínio de cada resposta está por inteiro em docs/defesa.md (secção 14).
+% Decisões: pipeline #67, remédio #70, intervalo #71, baseline cru #45/#72, grupos #43, máquina #44.
 \section{Modelo final e teste}\label{sec:14}
 
-% 14.1 — Collect the five experiments in one table. experiment condition A condition B score A score B difference hyperparameters kept For experiments 3 and 4, one row per reading of the grid: the best row against the next, and the best column against the next.
-\q{14.1} \todo
+\q{14.1} Tabela~\ref{tab:14.1}: \textbf{A} é a de média mais alta e \textbf{B} a que se lhe compara.
+Em \textbf{quatro das sete} leituras ficou a de média \emph{mais baixa}: na Exp.~1 pelo protocolo
+(\#47) e nas outras por não haver separação fold a fold, caso em que fica a mais simples (\#67).
 
-% 14.2 — Build the final pipeline from the decisions that earned their place. Choose its hyperparameters with the protocol of 8 on the 914 songs, refit on all of them, and score once on the test partition.
-\q{14.2} \todo
+\begin{table}[ht]\centering\scriptsize\renewcommand{\arraystretch}{0.9}
+\setlength{\tabcolsep}{3pt}
+\tabela{14.1_experiencias}
+\caption{As cinco experiências (macro F1 em dev); em parênteses, os folds a favor e a decisão que
+fixou a escolha. ``eng.''~=~engenheiradas, ``sel.''~=~\emph{selected}, ``padr.''~=~padronizado; a
+Exp.~5 ocupa três linhas por ter quatro condições.}
+\label{tab:14.1}
+\end{table}
 
-% 14.3 — Report the test score with an interval.
-\q{14.3} \todo
+\q{14.2} Engenheiradas $\to$ LDA a 3 $\to$ kNN (\#67), com imputação, escala, vocabulário, tags e LDA
+lá dentro, e \textbf{sem remédio da secção~\ref{sec:13}}: o \texttt{PriorKNN} subiu $+0{,}023$ em 4 de
+5 folds, uma direção e não uma separação (\#70). As ``914 músicas'' são as nossas 896 (\#14, \#17).
+Hiperparâmetros escolhidos \emph{uma vez} nos folds da secção~\ref{sec:8} ($k=21$, euclidiana,
+uniforme), reajuste nas 896 e uma previsão das 409. A CV aninhada repetida nesta máquina deu
+$0{,}712\pm0{,}072$, igual à da secção~\ref{sec:12} nos cinco folds (\#44).
 
-% 14.4 — Compare it with the best validation score. Three things separate them: the choice of the best among many conditions, the artists shared between the test partition and the training data, and the size of the test partition. In which direction does each push, and which dominates here?
-\q{14.4} \todo
+\q{14.3} Macro F1 \textbf{0,758} (accuracy 0,829), 95\,\% \textbf{[0,708; 0,804]} por \emph{bootstrap}
+das 409: uma medição de um modelo, não cinco folds (\#71). Por grupo dá a mesma largura (0,097 contra
+0,096), porque 192 dos 264 grupos têm uma só música.
 
-% 14.5 — Report per-class precision, recall and F1, and a confusion matrix. Which pair of classes is confused, and would a person confuse the same pair?
-\q{14.5} \todo
+\q{14.4} O teste está $+0{,}046$ acima da validação (0,712) e acima do melhor score de validação do
+projeto (0,734). A \textbf{escolha entre muitas condições} empurra a validação para cima, logo faria o
+teste parecer mais baixo (0,728 contra 0,712); o \textbf{tamanho do teste} alarga o intervalo mas não
+enviesa; os \textbf{artistas partilhados} empurram-no para cima --- 55\,\% das músicas de teste têm o
+artista no treino, e aí o macro F1 é 0,786 contra 0,724, que é o que a CV artist-disjoint previa.
+\textbf{Mas a diferença não se distingue de zero}: $+0{,}062$, 95\,\% $[-0{,}034;\,0{,}155]$ por
+\emph{bootstrap} dos dois subconjuntos. É a direção observada (89\,\% das reamostragens), não uma
+força medida: com 225 e 184 músicas, e menos Q2 num lado, não dá para mais.
 
-% 14.6 — Compare against the majority-class baseline, against 7, and against the published results for this dataset. Is that last comparison legitimate?
-\q{14.6} \todo
+\q{14.5} Tabela~\ref{tab:14.classes}. O par é \textbf{Q3$\leftrightarrow$Q4} (28 erros, 18 Q4$\to$Q3,
+44\,\% das Q4). No plano de Russell, \textbf{34 dos 70 erros trocam só a valência} contra 14 só o
+arousal --- e 34 destaca-se: se os três destinos de cada erro fossem igualmente prováveis seriam
+${\sim}23$ ($1{,}46\times$, contra $0{,}60\times$ no arousal). O modelo ouve a energia, não o humor.
+Se uma pessoa falharia o mesmo par, \textbf{não o medimos} --- não temos anotações de pessoas para
+estas músicas. O que se mede é que \textbf{não é ambiguidade do rótulo}: as erradas do par
+Q3$\leftrightarrow$Q4 estão tão longe da fronteira da valência (0,210) como as certas (0,233).
 
-% 14.7 — The smallest class has 41 songs in the test partition. What do the per-class intervals permit concluding?
-\q{14.7} \todo
+\q{14.6} No mesmo teste: maioritária 0,140, baseline da secção~\ref{sec:7} nos dados crus 0,295 e
+pipeline final \textbf{0,758} --- as secções~\ref{sec:9} a~\ref{sec:13} valem $+0{,}463$ (\#72). Estas
+duas são legítimas porque mudam uma coisa de cada vez; a do publicado (81,74\,\%, rede neuronal,
+70-15-15~\cite{merge}) \textbf{não é}, porque muda quatro --- dados, partição, classificador e talvez a
+métrica. Serve de ordem de grandeza: ``a reference, not a target''.
+
+\q{14.7} Com 41 músicas uma vale 2,4 pontos de recall, e o intervalo do F1 do Q4,
+\textbf{[0,235; 0,538]}, tem 0,303 de largura, quatro vezes o do Q1. Permite uma conclusão (o Q4 é a
+pior classe em 100\,\% das reamostragens) e proíbe o resto: essa largura é o dobro da diferença entre
+as condições da secção~\ref{sec:13} no F1 do Q4 (0,151), logo \textbf{o teste não arbitra} aqui.
+
+\begin{table}[ht]\centering\scriptsize\renewcommand{\arraystretch}{0.9}
+\setlength{\tabcolsep}{4pt}
+\tabela{14_classes}
+\caption{Teste: confusão (linhas = classe real) e métricas por classe, com intervalo de 95\,\%.}
+\label{tab:14.classes}
+\end{table}

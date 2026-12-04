@@ -1,0 +1,2 @@
+n,macro F1,accuracy,k,distância,pesos,score da escolha (otimista)
+409,0.7583,0.8289,21,euclidean,uniform,0.7277

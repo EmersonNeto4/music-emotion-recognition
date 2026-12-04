@@ -1,0 +1,5 @@
+subconjunto,n,macro F1,accuracy
+artista visto no treino,225,0.786 [0.715; 0.848],0.853 [0.804; 0.898]
+artista novo,184,0.724 [0.649; 0.792],0.799 [0.739; 0.853]
+grupo visto (art.∪grav.∪canç.∪capa),225,0.786 [0.716; 0.846],0.853 [0.804; 0.898]
+grupo novo,184,0.724 [0.648; 0.792],0.799 [0.739; 0.853]
