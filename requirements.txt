@@ -41,3 +41,9 @@ tqdm>=4.60
 
 # Ler os slides das teóricas (references/Slides/*.pdf)
 pymupdf
+
+# A aplicação da secção 16 (16_deployment/). Um só ambiente para o projeto e para a app: a 16.3
+# compara as previsões da aplicação com as do notebook 14, e isso só é uma comparação se as duas
+# correrem com as mesmas versões (o README da app avisa que outro scikit-learn muda uma previsão).
+# Proposta do Emerson na revisão do #90.
+streamlit==1.67.0

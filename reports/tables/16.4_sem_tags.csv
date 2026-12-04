@@ -1,0 +1,3 @@
+condição,queda média,desvio entre folds,folds com queda,leitura (#47)
+tags ausentes (16.4),0.026,0.0273,4/5,direção
+tags baralhadas (como a 15.1),0.06,0.037,5/5,separa-se

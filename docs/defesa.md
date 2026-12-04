@@ -1657,6 +1657,186 @@ AllMusic; é a valência verdadeira que os liga. Nenhuma tag de `Genres`/`Styles
 
 ---
 
+## 16 — Deployment (`16_deployment/`)
+
+A aplicação base chegou a 2026-11-30 (PR #84) e está em `references/base_app/`: Streamlit, não se edita, e a
+cópia que se altera vive em `16_deployment/`. A camada de features por música está em `ecac.serving`.
+Falta correr a página Streamlit de pé: o que está verificado é o caminho que a página usa
+(`contract.predict`), não a página em si.
+
+**A aplicação dá a mesma previsão que o notebook? (16.1, 16.3)**
+Sim, nas dez músicas da regra, e não só a classe: a **confiança também bate aos quatro decimais**.
+`reports/tables/16.3_dez_musicas.csv`, gerado por `16_deployment/demo_16_3.py`.
+
+**Como é que isso se prova, e não apenas se observa?**
+Dez previsões que coincidem podiam coincidir por sorte. Por isso a demonstração compara, para cada música,
+**as 80 colunas de entrada** com a linha que o notebook 14 usou: **800 de 800 iguais** (tolerância 1e−6).
+Se os vectores de entrada são os mesmos e o estimador é o mesmo objecto, as previsões não *podem* divergir
+— a tabela das dez passa a ser a demonstração em vez de ser o teste. E quando falha, falha a dizer *qual
+coluna*, em vez de dizer "deu Q3 em vez de Q4".
+
+**Porque é que o estimador é "o mesmo objecto"?**
+Porque o notebook 14 grava o `gs.best_estimator_` em `artifacts/14_modelo_final.joblib` e o `train()` da app
+copia-o. A 16.3 pede "with the same fitted parameters": assim é verdade por construção. Se a app reajustasse,
+só seria verdade se as linhas, a ordem, a semente e as versões coincidissem todas — passaria a ser uma
+coincidência que teríamos de esperar que acontecesse. Sem esse ficheiro (quem clona o repositório não tem
+`artifacts/`), o `train()` reajusta nas 896 limpas com os hiperparâmetros da 14.2.
+
+**As dez músicas foram escolhidas a dedo?**
+Não, saem de uma regra escrita antes de ver resultados: ordenadas por `Audio_Song`, as **duas primeiras de
+cada quadrante** (8) mais as **duas primeiras sem capa** (2). As duas sem capa estão lá de propósito, para a
+previsão passar pela política de faltas da decisão 73 — são 20 das 409 músicas de teste que não têm capa.
+
+**E como é que sabem que a app não está a "espiar" o id da música ou a pasta do quadrante?**
+Porque os três ficheiros são **copiados para nomes neutros** num diretório temporário (`audio.mp3`,
+`lyrics.txt`, `cover.jpg`) antes de entrarem, que é o que a página faz com os ficheiros carregados. As 800
+colunas continuam a bater, logo nada depende do nome do ficheiro nem da pasta `Q1..Q4` — que é o rótulo, e a
+regra 5 proíbe lê-lo como informação. Era o atalho mais fácil de cometer sem dar por isso.
+
+**Houve alguma diferença?**
+Uma, e não é de lógica: o `pulse_clarity` de uma música difere **1,2e−07** da matriz guardada (1,6e−06
+desvios-padrão da coluna). Recalculado três vezes nesta máquina dá sempre o mesmo valor, por isso é float32
+e a matriz da 10.1 ter sido calculada noutra máquina — o fenómeno da decisão 44. É por isso que a comparação
+tem tolerância de 1e−6 e não exige igualdade exacta, com a razão escrita no código.
+
+A 16.2, a 16.4 e a 16.5 respondem-se lendo o contrato, e é isso que está abaixo.
+
+**O que é que a aplicação espera de um pipeline (16.2)?**
+Sete exigências, todas verificáveis no código dela:
+1. **Um estimador do scikit-learn com `predict` e `predict_proba`**, devolvido por `make_pipeline()` e
+   gravado como `joblib.dump({"pipeline": …, "columns": […]})`.
+2. **Entrada como `DataFrame` de uma linha**, com nomes de coluna e na ordem gravada no `joblib`
+   (`_column_order`) — não um array anónimo.
+3. **O mesmo esquema de colunas para todas as músicas.** O `_require_same_keys` recusa o treino se uma
+   música devolver chaves diferentes; o `_require_stored_columns` recusa a previsão se o código e o
+   `model.joblib` divergirem, e manda correr `python student_pipeline.py` outra vez.
+4. **Uma música de cada vez.** O `feature_row` é chamado por música: nenhuma feature pode depender do
+   conjunto.
+5. **Valores escalares.** Um vetor tem de ser espalhado numa chave por dimensão.
+6. **Tudo o que se ajusta vive dentro do pipeline**, para o estado ir no `joblib`. É a nossa regra 2, e a
+   app chega-lhe por outro caminho: o vocabulário do TF-IDF tem de ser o do treino, logo o vectorizer tem
+   de estar lá dentro.
+7. **Falta é `float("nan")` nos números e `""` no texto.** A imputação é do pipeline, não das funções de
+   features.
+
+Duas assinaturas são fixas e o resto do corpo pode mudar: `predict(metadata, audio_path, lyrics_path,
+cover_path)` e `train()` sem argumentos.
+
+Evidência: `references/base_app/student_pipeline.py` e `contract.py`; `references/base_app/README.md`.
+
+**Uma coisa que já tínhamos feito a pensar nisto.**
+O `ecac.imputation.numeric_part` é uma função com nome e não uma `lambda`, com o comentário «para o pipeline
+poder ser guardado em ficheiro (16)». Uma `lambda` não se serializa, e sem isso o `joblib.dump` do modelo
+final falhava. Foi a única parte do contrato que acertámos antes de o ver.
+
+**E o que tem de mudar no nosso pipeline para caber (16.2, segunda metade)?**
+Seis coisas. Nenhuma está implementada ainda — é o trabalho da 16.1:
+1. **Features por música, não por matriz.** O `ecac.selection.engineered_data` lê matrizes já calculadas de
+   `artifacts/features/`; a app dá um ficheiro de cada vez. As funções de domínio já trabalham música a
+   música (`ecac.audio.audio_features(y, sr)`, `ecac.covers.cover_row(path)`,
+   `ecac.lyrics.lyric_features(text, title)`), mas é preciso uma camada que as chame por caminho e devolva
+   as colunas com **os mesmos nomes** da matriz de treino.
+2. **O áudio carrega-se por caminho, a 22 050 Hz mono.** O `ecac.audio.load_audio` recebe um id de música,
+   não um caminho (decisão 48, e ler à taxa nativa enviesa o centroide).
+3. **As letras precisam do `Title`.** A `title_mentions` conta o título dentro da letra; o
+   `lyric_features(lyrics_path)` da app só recebe o caminho. Sem passar o título, a feature fica a 0 em
+   todas as músicas e as dez da 16.3 deixam de bater. O corpo do `feature_row` pode mudar, por isso
+   passa-se lá.
+4. **Os metadados chegam crus e em texto, e uma célula vazia é uma chave ausente**, não `""`. O
+   `clean_metadata` e o `_song_metadata` apagam as chaves em branco. O nosso `MetadataImputer` espera as 8
+   colunas presentes, por isso há que repor as chaves antes de lhe entregar a linha.
+5. **Escolher as colunas por lista do que entra, não do que sai.** O menu da app manda a linha inteira do
+   `metadata.csv`, incluindo `MoodsAll`, `Moods`, `Themes` e `Relevance` — as colunas de fuga que a 3.3
+   confirmou e a decisão 9 tirou. Uma lista negativa deixa entrar o que for acrescentado no futuro.
+6. **O ambiente da app tem de ter o `ecac` instalado.** O `joblib` guarda as nossas classes
+   (`TagEncoder`, `MetadataImputer`) pelo caminho de import; e o treino faz-se com
+   `python student_pipeline.py` e não chamando `train()` à mão, senão ficam gravadas como `__main__.X` e a
+   página não as abre. O léxico de Warriner não vai na pasta da app: descarrega-se com
+   `ecac.lyrics.download_warriner()` (decisão 40, sem licença para redistribuir).
+
+**Dos campos de metadados que o modelo usa, quais existiriam para uma música que ainda não está em catálogo
+nenhum (16.4)?**
+O modelo usa 8 colunas de metadados (decisão 9): `Duration`, `Year`, `LowestYear`, `ActualYear`, `Genres`,
+`GenreWeights`, `Styles`, `StyleWeights`. Separam-se em três grupos:
+- **`Duration` existe sempre**, e não é sequer um campo: mede-se do próprio ficheiro de áudio.
+- **`Year` existe** para quem submete a música — é o ano em que ela foi feita. Já o `LowestYear` (primeira
+  edição) e o `ActualYear` (ano original da gravação) são artefactos de catálogo: para uma música nova não
+  há edições anteriores nem gravação original diferente, e os dois colapsam no `Year`. A nossa regra de
+  irmãs (`fill_dates`) faz exactamente isso sozinha, o que é uma boa notícia.
+- **As quatro colunas de tags não existem.** `Genres` e `Styles` são tags editoriais do AllMusic, e os pesos
+  também. Uma música fora de qualquer catálogo não as tem, por definição.
+
+**E o que é que isso implica para o modelo (16.4)?**
+As tags chegam vazias, o `split_tags` dá listas vazias, e o `MetadataImputer` tenta a sua regra — `Genres` ←
+género mais frequente dos seus `Styles` — que também falha, porque os `Styles` estão vazios. O `TagEncoder`
+devolve zeros em todas as tags, **sem indicador de falta** (decisão 39). Ou seja: uma música nova é
+classificada pelo áudio, pelas letras e pela capa, com o bloco dos metadados a contribuir medianas e um
+vetor de tags todo a zeros.
+
+**Quanto é que isso custa?**
+**0,026 de macro F1, em 4 de 5 folds** — uma *direção*, não uma separação pela regra da #47
+(`16.4_sem_tags.csv`, medido por `16_deployment/medir_tags.py`). É pouco, e nem isso se separa do ruído: uma
+música fora de catálogo é classificada praticamente só pelo áudio, pelas letras e pela capa, e perde pouco.
+
+**E não é o 0,026 da 15.1, por coincidência.** A 15.1 mediu o `Styles` *baralhado*; aqui estão as quatro
+colunas de tags *a vazio*. Baralhar as mesmas quatro custa **0,060 (5 de 5 folds, separa-se)** — mais do
+dobro. Disse ao Gonçalo que o sinal não se adivinhava e fiz bem em não adivinhar: teria apostado no
+contrário.
+
+**Porque é que tirar custa menos do que baralhar?** Com as tags a zero, todas as músicas ficam com o mesmo
+vetor: o bloco deixa de informar, mas não **engana** — a direção da LDA ligada às tags passa a contribuir
+uma constante, e os vizinhos continuam a vir do áudio, das letras e das capas. Com as tags baralhadas, cada
+música recebe tags *activamente erradas* e é empurrada para o sítio errado. Informação errada é pior do que
+informação nenhuma.
+
+**Como é que isto se mede sem medir outra coisa?** O modelo é ajustado como em produção (com tags no treino,
+porque as músicas de treino têm-nas) e a condição muda **só na validação** — é a situação real: o modelo já
+existe e a música nova é que chega sem tags. Ajustar sem tags dos dois lados mediria uma ablação de
+features, que é outra pergunta. As duas condições correm sobre as mesmas colunas e os mesmos folds, com o
+`evaluate(..., keep_models=True)` que a 15.1 usa.
+
+**E porque é que aqui a regra dos 4 de 5 vale, se na 15.1 não valia?** Porque são **duas condições fixadas
+de antemão**, não um filtro sobre muitas entradas: não há comparações múltiplas para corrigir. É a distinção
+que a #70 fixou.
+
+Evidência: `src/ecac/imputation.py` (`NUMERIC`, `TAGS`, `fill_dates`, `MetadataImputer`), decisões 9 e 39,
+`reports/tables/15.1_entradas.csv`.
+
+**O que faz a aplicação quando falta um campo, e porquê (16.5)?**
+Há dois níveis, e convém não os confundir.
+
+*O que a app faz por si:* o `clean_metadata` apaga a chave (uma célula vazia não chega como `""`, chega
+ausente); o `receipt` mostra na página quais as entradas que foram enviadas e quais faltaram; e o `predict`
+monta a linha com `row.get(name, np.nan)`, logo uma coluna gravada que o código não produza entra como
+`NaN`. Um ficheiro que não se carrega chega como `None`.
+
+*O que nós decidimos fazer (decisão 73):* **não herdar os indicadores de falta do protótipo.** O
+`metadata_features` que vem na app cria `duration_missing` e `year_missing` e imputa pela mediana. A
+mediana mantém-se — é a nossa política —, mas os indicadores saem, pela razão da decisão 39: a falta neste
+dataset depende do quadrante (p = 5e-6 na falta injetada; o `truth_readme` diz MAR sobre o alvo). Um
+indicador de falta mediria **como o dataset foi danificado**, não a música, e numa música nova mediria
+ainda menos: ela não foi danificada por ninguém, mas chegaria com os mesmos indicadores a 1 das músicas de
+treino às quais o rótulo foi escondido. É fuga disfarçada de boa prática.
+
+A política que fica é a do pipeline, igual à do treino: mediana do treino nos números, regra de irmãs nas
+datas, `Genres` ← género mais frequente dos seus `Styles`, e lista vazia (→ zeros) nos `Styles` e nos pesos,
+que não têm coluna irmã que os revele. Ficheiros em falta: as funções de features devolvem as mesmas chaves
+com `NaN` e o imputer do pipeline enche-as — nunca se devolve um número de colunas diferente, senão o
+`_require_stored_columns` recusa a previsão.
+
+Evidência: `references/base_app/student_pipeline.py` (`metadata_features`, `predict`), `contract.py`
+(`clean_metadata`, `receipt`), `src/ecac/imputation.py`, decisões 39 e 73.
+
+**Porque é que o `train()` da app não serve como está (liga à 16.3)?**
+Porque ele ajusta nas linhas **cruas** do `metadata.csv` menos o `test_songs.csv`: ficam as 18 cópias exatas
+(decisão 10), as 17 músicas que partilham gravação ou canção com o teste (decisão 14) e os erros que a 4.3
+repara. Não são as nossas 896. A 16.3 pede previsões **idênticas** às do notebook, e isso só acontece se o
+modelo for o mesmo — logo o `train()` tem de passar pelas nossas regras (`load_cleaned_dataset` →
+`split_test` → as mesmas features). O corpo do `train` pode mudar; os argumentos é que não. Apontaram-no o
+Emerson e o Gonçalo, nos dois lados, na issue #20.
+
+---
+
 ## Visão geral: as quatro fontes e as fases
 
 - **Metadata:** as colunas já existem → perceber, limpar, escolher quais ficam (secções 2–4).

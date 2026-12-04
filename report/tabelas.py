@@ -46,6 +46,15 @@ TABLES = [
     ("14.1_experiencias", None, None, {"align": "lllrrrll"}),
     ("14_classes", None, {"prev. Q1": "Q1", "prev. Q2": "Q2", "prev. Q3": "Q3", "prev. Q4": "Q4"},
      {"align": "lrrrrrlll"}),
+    # 16 (16_deployment/demo_16_3.py; Martim). A 16.3 é um output sugerido pelo enunciado: dez músicas,
+    # duas previsões cada. A coluna das colunas iguais é o que torna isto uma prova e não uma
+    # coincidência; o "idêntica" e os "ficheiros" ficam só no CSV e no defesa.md (orçamento, #78).
+    ("16.3_dez_musicas",
+     ["música", "quadrante real", "previsão (notebook)", "confiança (notebook)",
+      "previsão (aplicação)", "confiança (aplicação)", "colunas iguais"],
+     {"quadrante real": "real", "previsão (notebook)": "prev. nb", "confiança (notebook)": "conf. nb",
+      "previsão (aplicação)": "prev. app", "confiança (aplicação)": "conf. app",
+      "colunas iguais": "colunas"}),
 ]
 
 if __name__ == "__main__":
