@@ -43,14 +43,13 @@ mediana --- e $-60$\,s às vinte e uma com \texttt{-1}. Medido: 730 valores em v
 passar de \textbf{63\,s para 961\,s}.
 
 % 9.4 — Repeat the cleaning step once per defect family of 4. Which part of the cleaning paid for itself?
-\q{9.4} A \textbf{4.1, os duplicados} ($+0{,}021$, o maior ganho), e com ela o \textbf{$k$ passa de 1
-para 7}. A explicação que ocorre --- com as gémeas presentes a vizinha mais próxima é a própria gémea, e
-$k=1$ acerta sempre --- \textbf{fica como hipótese}: o grupo da CV (artista $\cup$ gravação $\cup$
-canção) devia pô-las no mesmo fold, e aí a gémea não podia ser vizinha. Ou escapam ao grupo, o que não
-verificámos, ou o mecanismo é outro. A 4.2 dá $+0{,}012$ e a 4.3
-$-0{,}015$; as famílias não somam ($\approx +0{,}018$ contra $-0{,}014$ do \texttt{cleaned}), porque as
-regras interagem. A 4.4/4.5 dá exatamente 0,0000: é a confirmação à quarta casa de que a 4.4 não altera
-uma célula.
+\q{9.4} Cada família parte do \texttt{raw} e aplica só as suas regras. A que mais se paga é a
+\textbf{4.1, os duplicados}: $+0{,}021$, e o melhor $k$ passa de 1 para 7. A explicação óbvia (a vizinha mais
+próxima é a própria cópia) \textbf{fica como hipótese}, porque o grupo da CV devia pôr as duas cópias no mesmo
+fold. A 4.2 dá $+0{,}012$ e a 4.3, medida face à 4.2 (as suas regras precisam dos sentinelas já em falta),
+$-0{,}015$. Somadas dão $\approx +0{,}018$, mas a limpeza toda dá $-0{,}014$: as regras interagem. A 4.4/4.5
+dá exatamente 0, porque a 4.4 não altera nenhuma célula. Nenhuma destas diferenças se separa do desvio entre
+folds: a 4.1 é a candidata mais forte, não um ganho provado.
 
 % 9.5 — If a step lowered the score, what does that mean, and is it kept anyway?
 \q{9.5} Baixaram o \texttt{cleaned} ($-0{,}014$) e a 4.3. Três explicações, por ordem de crença:
