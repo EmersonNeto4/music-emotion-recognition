@@ -34,6 +34,8 @@ excerto (30~s) e um CD (4800~s): os 16 valores abaixo e os 44 acima são minutos
 unidade. Anos no futuro (9) e ilegíveis (3) passam a em falta.
 
 % 4.3.2 — Identify the values that are impossible only next to another column, where each one alone is unremarkable. Which rule finds them?
-\q{4.3.2} As relações que o dicionário promete. \texttt{LowestYear} depois do \texttt{ActualYear} (38): a terceira
-data mostra que o errado é o \texttt{ActualYear}, que passa a em falta e vem do \texttt{Year}. Tags e pesos
-com contagens diferentes (15): saem os pesos. Escapa o \texttt{ActualYear} = 1900 sem \texttt{LowestYear}.
+\q{4.3.2} As relações que o dicionário promete. Em 38 músicas de dev, o \texttt{LowestYear} é posterior ao
+\texttt{ActualYear}. O \texttt{Year} desempata: é igual ao \texttt{LowestYear} em 36 e nunca ao \texttt{ActualYear}.
+O errado é o \texttt{ActualYear}, que passa a em falta e vem do \texttt{Year}. Em 15 músicas, uma lista de tags e a
+dos seus pesos têm tamanhos diferentes; saem os pesos. Escapam 3 músicas com \texttt{ActualYear} = 1900 sem
+\texttt{LowestYear}.
