@@ -1,6 +1,6 @@
 detetor,assinala,no truth,fora do truth,precisão (contra o truth),famílias
 4.2 em falta,3966,508,3458,0.128,"B2 152, B1 124, B3 104, B4 86, C3 42"
 4.3 regras,183,174,9,0.951,"C1 46, C6 32, C7 30, C2 18, A3 16, A2 15, C4 11, C3 6"
-4.4 univariado,99,8,91,0.081,"C3 3, C1 3, C2 1, H5 1"
-4.4 DBSCAN,63,5,58,0.079,"C1 2, C3 2, C2 1"
+4.4 univariado,99,8,91,0.081,"C3 3, C1 3, H5 1, C2 1"
+4.4 DBSCAN,63,5,58,0.079,"C3 2, C1 2, C2 1"
 4.1.1 duplicado exato (linhas),18,18,0,1.0,A1 18

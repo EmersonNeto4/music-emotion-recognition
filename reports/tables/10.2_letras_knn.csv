@@ -1,7 +1,7 @@
 representação,colunas,macro F1,± (folds),accuracy,± acc,k,distância,pesos,tempo (s)
-engenheiradas (22),22,0.509,0.051,0.627,0.034,7,manhattan,uniform,10
-TF-IDF completo,1643,0.49,0.049,0.602,0.034,7,euclidean,distance,11
-TF-IDF → SVD 22,22,0.473,0.027,0.612,0.02,21,euclidean,distance,10
-engenheiradas + SVD 22,44,0.546,0.049,0.663,0.045,9,euclidean,distance,11
-"MiniLM (384), como o modelo o dá",384,0.543,0.046,0.671,0.038,13,manhattan,distance,10
-"MiniLM (384), padronizado",384,0.537,0.041,0.66,0.05,11,manhattan,distance,10
+engenheiradas (22),22,0.509,0.051,0.627,0.034,7,manhattan,uniform,82
+TF-IDF completo,1643,0.49,0.049,0.602,0.034,7,euclidean,distance,76
+TF-IDF → SVD 22,22,0.473,0.027,0.612,0.02,21,euclidean,distance,75
+engenheiradas + SVD 22,44,0.546,0.049,0.663,0.045,9,euclidean,distance,74
+"MiniLM (384), como o modelo o dá",384,0.543,0.046,0.671,0.038,13,manhattan,distance,72
+"MiniLM (384), padronizado",384,0.537,0.041,0.66,0.05,11,manhattan,distance,69

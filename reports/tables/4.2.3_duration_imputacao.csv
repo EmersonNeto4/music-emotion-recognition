@@ -1,3 +1,3 @@
 imputação,macro F1,± F1,accuracy,± acc,hiperparâmetros
-mediana no fold (correta),0.24770739711336387,0.031983358288112024,0.3437988826815642,0.061059689108538685,"{'knn__metric': 'euclidean', 'knn__n_neighbors': 5, 'knn__weights': 'distance'}"
-"mediana do quadrante, antes da CV",0.534013119852783,0.029009238706263336,0.5781005586592178,0.03062553323274684,"{'knn__metric': 'euclidean', 'knn__n_neighbors': 21, 'knn__weights': 'uniform'}"
+mediana no fold (correta),0.24820871645970488,0.031224737488858997,0.37500931098696455,0.026761402831869046,"{'knn__metric': 'euclidean', 'knn__n_neighbors': 7, 'knn__weights': 'distance'}"
+"mediana do quadrante, antes da CV",0.5274796459596358,0.034416352927067725,0.5769832402234637,0.029820054775300295,"{'knn__metric': 'euclidean', 'knn__n_neighbors': 19, 'knn__weights': 'uniform'}"

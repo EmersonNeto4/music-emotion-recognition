@@ -4,5 +4,5 @@ exp.,condição A,condição B,F1 A,F1 B,A − B,k por fold · dist·peso,mantid
 3 linhas,ambas×LDA×3,eng.×LDA×3,0.718 ± 0.030,0.712 ± 0.072,+0.006 (2/5),9/19/5/25/29 · euc·dist,B (67)
 4 colunas,ambas×LDA×3,ambas×sel.×32,0.718 ± 0.030,0.683 ± 0.027,+0.034 (5/5),11/15/5/1/13 · euc·dist,"A, LDA (67)"
 5 SMOTE,SMOTE,sem tratamento,0.734 ± 0.029,0.712 ± 0.072,+0.022 (3/5),9/19/5/25/29 · euc·dist,B
-5 PriorKNN,PriorKNN,sem tratamento,0.734 ± 0.064,0.712 ± 0.072,+0.023 (4/5),9/19/5/25/29 · euc·dist,B
+5 PriorKNN,PriorKNN,sem tratamento,0.728 ± 0.071,0.712 ± 0.072,+0.016 (4/5),9/19/5/25/29 · euc·dist,B
 5 teto,teto,sem tratamento,0.708 ± 0.049,0.712 ± 0.072,-0.004 (1/5),9/19/5/25/29 · euc·dist,—
