@@ -1,18 +1,18 @@
 ,ρ com a Relevance
 word_length,-0.17
-negative_words,-0.26
 harmonic_ratio,-0.15
 valence_mean,0.27
+negative_words,-0.26
 onset_rate,0.09
 n_words,0.24
 first_person,0.02
 mfcc1_mean,0.07
 uppercase,-0.03
-lbp_2,-0.05
 backing_vocals,0.23
+lbp_2,-0.05
 spectral_entropy_mean,0.08
 lbp_4,0.1
 asymmetry,0.07
 beat_interval_sd,-0.17
-rms_sd,-0.02
 key_strength,0.02
+rms_sd,-0.02

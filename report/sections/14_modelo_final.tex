@@ -11,7 +11,7 @@
 
 \q{14.1} Tabela~\ref{tab:14.1}: \textbf{A} é a de média mais alta e \textbf{B} a que se lhe compara.
 Em \textbf{quatro das sete} leituras ficou a de média \emph{mais baixa}: na Exp.~1 pelo protocolo
-(\#47) e nas outras por não haver separação fold a fold, caso em que fica a mais simples (\#67).
+ e nas outras por não haver separação fold a fold, caso em que fica a mais simples.
 
 \begin{table}[ht]\centering\scriptsize\renewcommand{\arraystretch}{0.9}
 \setlength{\tabcolsep}{3pt}
@@ -22,15 +22,15 @@ Exp.~5 ocupa três linhas por ter quatro condições.}
 \label{tab:14.1}
 \end{table}
 
-\q{14.2} Engenheiradas $\to$ LDA a 3 $\to$ kNN (\#67), com imputação, escala, vocabulário, tags e LDA
-lá dentro, e \textbf{sem remédio da secção~\ref{sec:13}}: o \texttt{PriorKNN} subiu $+0{,}023$ em 4 de
-5 folds, uma direção e não uma separação (\#70). As ``914 músicas'' são as nossas 896 (\#14, \#17).
+\q{14.2} Engenheiradas $\to$ LDA a 3 $\to$ kNN, com imputação, escala, vocabulário, tags e LDA
+lá dentro, e \textbf{sem remédio da secção~\ref{sec:13}}: o \texttt{PriorKNN} subiu $+0{,}016$ em 4 de
+5 folds, uma direção e não uma separação. As ``914 músicas'' são as nossas 896.
 Hiperparâmetros escolhidos \emph{uma vez} nos folds da secção~\ref{sec:8} ($k=21$, euclidiana,
 uniforme), reajuste nas 896 e uma previsão das 409. A CV aninhada repetida nesta máquina deu
-$0{,}712\pm0{,}072$, igual à da secção~\ref{sec:12} nos cinco folds (\#44).
+$0{,}712\pm0{,}072$, igual à da secção~\ref{sec:12} nos cinco folds.
 
 \q{14.3} Macro F1 \textbf{0,758} (accuracy 0,829), 95\,\% \textbf{[0,708; 0,804]} por \emph{bootstrap}
-das 409: uma medição de um modelo, não cinco folds (\#71). Por grupo dá a mesma largura (0,097 contra
+das 409: uma medição de um modelo, não cinco folds. Por grupo dá a mesma largura (0,097 contra
 0,096), porque 192 dos 264 grupos têm uma só música.
 
 \q{14.4} O teste está $+0{,}046$ acima da validação (0,712) e acima do melhor score de validação do
@@ -51,7 +51,7 @@ estas músicas. O que se mede é que \textbf{não é ambiguidade do rótulo}: as
 Q3$\leftrightarrow$Q4 estão tão longe da fronteira da valência (0,210) como as certas (0,233).
 
 \q{14.6} No mesmo teste: maioritária 0,140, baseline da secção~\ref{sec:7} nos dados crus 0,295 e
-pipeline final \textbf{0,758} --- as secções~\ref{sec:9} a~\ref{sec:13} valem $+0{,}463$ (\#72). Estas
+pipeline final \textbf{0,758} --- as secções~\ref{sec:9} a~\ref{sec:13} valem $+0{,}463$. Estas
 duas são legítimas porque mudam uma coisa de cada vez; a do publicado (81,74\,\%, rede neuronal,
 70-15-15~\cite{merge}) \textbf{não é}, porque muda quatro --- dados, partição, classificador e talvez a
 métrica. Serve de ordem de grandeza: ``a reference, not a target''.

@@ -8,6 +8,6 @@ regra das irmãs + mediana,C3/C4/C6 (as regras de 4.3 apagaram),61,0.9,0.0,0.9,0
 mediana do quadrante (usa o alvo),todas,211,9.7,7.0,3.8,0.05,0.13
 mediana do quadrante (usa o alvo),B2 (o truth apagou),150,10.1,7.0,3.6,0.05,0.12
 mediana do quadrante (usa o alvo),C3/C4/C6 (as regras de 4.3 apagaram),61,8.7,5.0,4.4,0.05,0.15
-KNNImputer (k = 5),todas,211,2.3,0.2,0.1,0.66,0.7
-KNNImputer (k = 5),B2 (o truth apagou),150,2.5,0.2,0.0,0.64,0.68
+KNNImputer (k = 5),todas,211,2.3,0.2,0.1,0.65,0.7
+KNNImputer (k = 5),B2 (o truth apagou),150,2.5,0.2,0.0,0.63,0.68
 KNNImputer (k = 5),C3/C4/C6 (as regras de 4.3 apagaram),61,1.9,0.2,0.3,0.7,0.75

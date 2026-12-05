@@ -8,7 +8,7 @@
 % 10.2 — Extract learned representations with pre-trained models (…)
 \q{10.2 (capas)} O modelo fornecido, ResNet-50 com os pesos \texttt{IMAGENET1K\_V2} do torchvision, sem a última
 camada: 2048 números por capa. 40 capas de dev re-extraídas batem com os vetores guardados até $5\cdot10^{-6}$.
-Custa 84~ms por capa, o dobro das 27 engenheiradas (41~ms). Na 12.6, com a LDA a 3, as capas dão 0,382 com o ResNet
+Custa 84~ms por capa, a mesma ordem das 27 engenheiradas (103~ms nesta corrida). Na 12.6, com a LDA a 3, as capas dão 0,382 com o ResNet
 e as engenheiradas, e 0,318 só com as engenheiradas: com ou sem ele, muito abaixo do áudio e das letras.
 
 % 10.3 — What was each model trained to do? How far is that task from recognising emotion?
@@ -19,8 +19,8 @@ o que se associa parece género (guitarras e chapéus de cowboy: 64--69\,\% em Q
 
 % 10.4 — Each model expects its input in a particular form (…) What was lost in the process?
 \q{10.4 (capas)} Espera RGB a 224 $\times$ 224, normalizado com as médias do ImageNet, e recebe-o com o
-pré-processamento dos pesos (\#52): lado menor a 232~px e corte do quadrado central. Perde-se resolução (mediana de
+pré-processamento dos pesos: lado menor a 232~px e corte do quadrado central. Perde-se resolução (mediana de
 6,7 pixels de origem por pixel de entrada), as margens (6,8\,\% da área numa capa quadrada, até 53\,\% nas mais
-alongadas) e a posição, que o \emph{average pooling} final apaga. A 10.1 não corta (\#49); aqui a rede exige o
+alongadas) e a posição, que o \emph{average pooling} final apaga. A 10.1 não corta; aqui a rede exige o
 quadrado, e o corte quase não mexe na vizinhança: nas 43 capas com mais de 10\,\% cortado, o vetor tem cosseno 0,95
 com o da capa inteira, contra 0,61 com a capa vizinha mais próxima.

@@ -1,6 +1,6 @@
 representação (todas as colunas),peso,macro F1,± (folds),accuracy,± acc,k vizinhos,tempo (s)
-aprendidas,peso por coluna,0.506,0.046,0.635,0.045,1,391
-aprendidas,mesmo peso por domínio,0.554,0.032,0.681,0.025,3,441
-ambas,peso por coluna,0.525,0.039,0.645,0.04,1,474
-ambas,4 blocos iguais (1/4 cada),0.598,0.01,0.712,0.024,3,486
-ambas,metade por família (1/2; 3 × 1/6),0.622,0.028,0.747,0.012,5,484
+aprendidas,peso por coluna,0.506,0.046,0.635,0.045,1,791
+aprendidas,mesmo peso por domínio,0.554,0.032,0.681,0.025,3,784
+ambas,peso por coluna,0.525,0.039,0.645,0.04,1,902
+ambas,4 blocos iguais (1/4 cada),0.598,0.01,0.712,0.024,3,898
+ambas,metade por família (1/2; 3 × 1/6),0.622,0.028,0.747,0.012,5,892

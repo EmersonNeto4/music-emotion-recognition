@@ -7,10 +7,10 @@
 
 % 4.6.1 — Apply the decisions of 4.1 to 4.5 and produce the cleaned dataset. The test partition is cleaned by the same rules, fitted on the rest.
 \q{4.6.1} As regras de 4.1--4.5 aplicam-se igual às duas partições. Só a imputação aprende: o ficheiro entregue
-usa as medianas de dev, e as experiências reajustam-na dentro de cada fold (\#35).
+usa as medianas de dev, e as experiências reajustam-na dentro de cada fold.
 
 % 4.6.2 — What did each decision cost? Rows removed, values replaced, information lost.
-\q{4.6.2} Só a 4.1 retira linhas: 36 de dev e 7 de teste (\#10, \#14, \#17). A \#9 tira mais (19 de 27 colunas) e evita
+\q{4.6.2} Só a 4.1 retira linhas: 36 de dev e 7 de teste. A escolha das colunas na secção~\ref{sec:3} tira mais (19 de 27) e evita
 a fuga. Nos valores pesa a imputação (tabela~\ref{tab:4.6.2}): valores iguais, que o kNN vê como músicas parecidas.
 
 \begin{table}[ht]\centering\footnotesize\renewcommand{\arraystretch}{0.9}

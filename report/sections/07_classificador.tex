@@ -6,7 +6,7 @@
 
 % 7.1 — Build the simplest pipeline that runs end to end: the numeric columns of metadata.csv as read, median imputation, no scaling, kNN, five-fold cross-validation stratified by class, on the 914 songs outside the test partition.
 \q{7.1} O pipeline mais simples lê as quatro medições numéricas do \texttt{metadata.csv} tal como estão
-(\texttt{Duration}, \texttt{ActualYear} e o ano das datas \texttt{Year} e \texttt{LowestYear}; decisão \#45),
+(\texttt{Duration}, \texttt{ActualYear} e o ano das datas \texttt{Year} e \texttt{LowestYear}),
 sem nenhuma regra de limpeza, nas 914 músicas de dev. A mediana é ajustada dentro de cada fold e o kNN corre
 sem escala, com CV estratificada em 5 folds: a distância é decidida sobretudo pela duração (secção~\ref{sec:9}).
 
@@ -26,7 +26,7 @@ macro F1.
 
 % 7.3 — Why does choosing k on the same folds that are then reported produce a number that does not survive the test partition?
 \q{7.3} Escolher $k$ nos mesmos folds que se reportam dá 0,300, mais 0,011 do que a condição aninhada:
-é o máximo de 64 estimativas ruidosas dos mesmos folds, enviesado para cima (notas, 8.10). O melhor
+é o máximo de 64 estimativas ruidosas dos mesmos folds, enviesado para cima~\cite[8.10]{notas}. O melhor
 ponto é um pico isolado da curva de validação (0,281, 0,300 e 0,271 em $k = 5$, 7 e 9), o desenho do
 ruído; o teste não entrou na escolha, por isso o pico não se repete nele.
 

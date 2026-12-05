@@ -28,12 +28,16 @@
 \captionsetup{font=small,labelfont=bf}
 \setlength{\parskip}{0.2em}
 
-\title{Reconhecimento de emoção em música:\\ engenharia de características para um kNN}
-\author{Emerson Neto \and Gonçalo Bento \and Martim Soares}
-\date{Engenharia de Características para Aprendizagem Computacional, LIACD, FCTUC --- 2026/27}
+% Título compacto em vez do bloco do maketitle (que ocupava ~0,3 p do limite de 12).
+\newcommand{\titulo}{Reconhecimento de emoção em música: engenharia de características para um kNN}
+\hypersetup{pdftitle={\titulo}, pdfauthor={Emerson Neto, Gonçalo Bento, Martim Soares}}
 
 \begin{document}
-\maketitle
+{\centering
+  {\large\bfseries \titulo\par}\smallskip
+  Emerson Neto (2023108722) \quad Gonçalo Bento (2024208164) \quad Martim Soares (2024202883)\par
+  {\small Engenharia de Características para Aprendizagem Computacional, LIACD, FCTUC --- 2026/27\par}}
+\medskip
 
 \input{sections/01_dataset}
 \input{sections/02_compreensao}
@@ -53,6 +57,8 @@
 \input{sections/16_deployment}
 
 \begin{thebibliography}{9}\footnotesize\setlength{\itemsep}{0pt}
+\bibitem{notas} M. Sim\~oes, \emph{Inside the Machine Learning Pipeline: Feature Engineering from Data to Deployment},
+  notas e diapositivos das aulas te'oricas de ECAC, DEI--FCTUC, 2026/27.
 \bibitem{merge} P.~L. Louro et al., ``MERGE: A Bimodal Audio-Lyrics Dataset for Static Music Emotion Recognition'',
   \emph{IEEE Trans. Affective Computing}, 17(2), 2058--2075, 2026.
 \bibitem{mergedata} P.~L. Louro et al., ``MERGE Dataset'', v1.1.0, Zenodo, 2024.

@@ -8,9 +8,9 @@
 Cada célula é uma condição no mesmo \texttt{evaluate}, nos mesmos 5 folds artist-disjoint
 (tabela~\ref{tab:12}). As linhas são as engenheiradas da secção~\ref{sec:10}, os vetores aprendidos (PANNs,
 MiniLM e ResNet-50 lado a lado, 4480 colunas) e os dois juntos. As colunas são o embedded da 11 (L1 com
-quantis, \#56), o PCA e a LDA com \emph{shrinkage} (\#59), a 3, 8, 16 e 32 dimensões (\#54). As comparações
+quantis), o PCA e a LDA com \emph{shrinkage}, a 3, 8, 16 e 32 dimensões. As comparações
 são fold a fold: uma diferença só se separa se tiver o mesmo sinal nos 5 folds. Com 4 de 5 é uma direção, e
-com menos é um empate (\#47).
+com menos é um empate.
 
 \begin{table}[ht]\centering\footnotesize\renewcommand{\arraystretch}{0.9}
 \tabela{12_grelha_relatorio}
@@ -44,11 +44,11 @@ engenheiradas, 4 de 5 nas outras).
 % 12.4 — Joining two representations lets the larger one dominate the distance, and the variance that PCA sees. How were they joined, and how was that prevented?
 \q{12.4} Lado a lado, cada coluna padronizada. Antes do PCA e da LDA, cada bloco é multiplicado de modo a que
 as variâncias das suas colunas somem um valor fixo: metade para as engenheiradas e 1/6 para cada domínio
-aprendido (\#58). Sem peso, as capas (ResNet) ficariam com 60\,\% da variância das 32 primeiras componentes e
+aprendido. Sem peso, as capas (ResNet) ficariam com 60\,\% da variância das 32 primeiras componentes e
 as engenheiradas com 3\,\%. Mas o peso iguala a variância total, não a que o PCA vê. Correlacionadas entre si,
 as engenheiradas concentram a sua metade em poucas direções e ficam com 76--79\,\% das primeiras componentes. O
 peso inverteu a dominância em vez de a anular, e ficou como estava, para não mudar a definição depois de ver a
-grelha (\#64). Nas células selected, que não levam peso, o bloco maior domina pelo número de colunas: até 8
+grelha. Nas células selected, que não levam peso, o bloco maior domina pelo número de colunas: até 8
 dimensões, o embedded de ``ambas'' escolhe só colunas do PANNs. Por isso ambas e aprendidas dão o mesmo a 3
 dimensões.
 
@@ -59,21 +59,21 @@ manhattan. No selected há empate (29 contra 31); só as engenheiradas, com extr
 manhattan (12 de 20), que pesa menos uma diferença grande.
 
 % 12.6 — Repeat the best cell once per domain. Which domain carries the signal?
-\q{12.6} Repetimos as duas LDA que empatam no topo (\#65). Em ambas $\times$ LDA, o áudio transporta o sinal:
+\q{12.6} Repetimos as duas LDA que empatam no topo. Em ambas $\times$ LDA, o áudio transporta o sinal:
 sozinho dá 0,678, contra 0,718 com os quatro domínios (abaixo em 4 de 5, não se separa). Ganha às letras
 (0,594) em 5 de 5, e as capas ficam em 0,382. Esse sinal vem do PANNs: as 22 engenheiradas do áudio dão 0,536.
 Só com engenheiradas, nenhum domínio chega sozinho: todos ficam abaixo da combinação em 5 de 5, e as letras
 (0,595) empatam com os metadados (0,550).
 
 % 12.7 — Report the cost of each cell. At what price is the cheaper option still preferable?
-\q{12.7} Um ajuste no treino de um fold leva menos de 1~s em engenheiradas $\times$ LDA e 20--25~s em ambas
-$\times$ LDA, e extrair os três modelos custa cerca de 1,35~s por música (\#66; as 27 células em
+\q{12.7} Um ajuste no treino de um fold leva 1,6~s em engenheiradas $\times$ LDA e 47~s em ambas
+$\times$ LDA, e extrair os três modelos custa cerca de 1,35~s por música (as 27 células em
 \texttt{12.7\_custo.csv}). A versão barata é preferível a qualquer preço enquanto a cara não se separar dela, e
 aqui não se separa. Sob PCA, pagar mais compra alguma coisa (a 16 dimensões, as aprendidas ganham às engenheiradas
 em 5 de 5), mas fica abaixo de engenheiradas $\times$ LDA, que custa menos.
 
-\paragraph{A célula levada ao pipeline final} é engenheiradas $\times$ LDA $\times$ 3 (\#67). Fica a de maior
-média, a não ser que uma mais simples ou mais barata não se separe dela: é a ressalva da \#47, anterior à grelha,
+\paragraph{A célula levada ao pipeline final} é engenheiradas $\times$ LDA $\times$ 3. Fica a de maior
+média, a não ser que uma mais simples ou mais barata não se separe dela: é a ressalva, fixada antes da grelha,
 de dizer que não se separam em vez de escolher a maior. Mais simples quer dizer sem modelos pré-treinados (menos
 1,35~s por música) e com features que têm nome e eixo. Ambas $\times$ LDA tem mais 0,006, a favor em só 2 de 5
 folds. As engenheiradas têm o dobro do desvio, mas com 5 folds o

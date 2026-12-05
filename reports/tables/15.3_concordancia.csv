@@ -1,7 +1,7 @@
 ,efeito na 3.3,queda do macro F1 no modelo (15.1),folds com queda (de 5),posição no modelo (de 78)
-Year,0.133,-0.006,0,78
-LowestYear,0.131,0.0,2,51
+Year,0.133,-0.007,0,78
+LowestYear,0.131,0.0,2,50
 ActualYear,0.147,-0.006,0,76
-Duration,0.0,0.004,4,24
+Duration,0.0,0.004,4,23
 Genres,0.262,0.018,3,3
 Styles,0.283,0.028,4,2

@@ -10,7 +10,7 @@ comprimento em palavras e em linhas, número de secções, repetição de linhas
 maiúsculas, vocalizações, vozes de fundo, calão e foco no ``eu'' e no ``tu''. \emph{Semântica} (6): valência e
 arousal médios das palavras no léxico de Warriner et al.~\cite{warriner} (13\,915 entradas), palavras positivas,
 negativas e intensas, e negações. O quarto grupo, o \emph{conteúdo}, é o TF-IDF: como aprende o vocabulário, vive
-no pipeline (sem lista de palavras gramaticais, \#60). Tudo é regex e um léxico fixo, por isso a aplicação da 16
+no pipeline (sem lista de palavras gramaticais). Tudo é regex e um léxico fixo, por isso a aplicação da 16
 recalcula as features sem modelos.
 
 Como a valência e o arousal têm $\rho = 0{,}58$ em dev, o veredito usa a correlação parcial de Spearman, com o outro eixo fixo (Holm a 1\,\%,
