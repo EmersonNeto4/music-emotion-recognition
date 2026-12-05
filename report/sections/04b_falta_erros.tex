@@ -8,14 +8,14 @@
 
 % 4.2.1 — Classify the missingness mechanism of each column. Justify from the data, not from the column name.
 \q{4.2.1} ``Em falta'' inclui as sentinelas, valores exatos muito repetidos e fora do domínio (\texttt{Duration} 0,
-59 vezes; \#18). O mecanismo vem do que a falta acompanha em dev. \texttt{Styles}, \texttt{Moods},
+59 vezes). O mecanismo vem do que a falta acompanha em dev. \texttt{Styles}, \texttt{Moods},
 \texttt{Sample} e \texttt{Relevance} faltam em toda a recolha \texttt{New} (MAR); fora das 42 músicas \texttt{Old}
 sem datas, o \texttt{ActualYear} não depende do quadrante ($p = 0{,}66$; MCAR). A \texttt{Duration} (30\,\%) falta
 mais nas antigas, e a dependência do quadrante desaparece com o ano ($p$ de 0,04 para 0,58): MAR. O \texttt{Genres}
 depende só do quadrante (Q4 21\,\%, Q1 6\,\%, $p = 2\cdot10^{-5}$): MNAR provável (a secção~\ref{sec:6} corrige).
 
 % 4.2.2 — Impute. Why should the method differ between columns?
-\q{4.2.2} Decide haver uma coluna observada que saiba o valor (\#19--\#21). Nas datas, a irmã (\texttt{Year} =
+\q{4.2.2} Decide haver uma coluna observada que saiba o valor. Nas datas, a irmã (\texttt{Year} =
 \texttt{ActualYear} em 92\,\% dos pares), e a mediana só nas 70 sem nenhuma data. No \texttt{Genres}, os
 \texttt{Styles}: o género mais frequente de cada estilo acerta 94\,\% em artistas não vistos (a moda, 51\,\%). Na
 \texttt{Duration} não há ($\rho = 0{,}19$ com o ano): mediana. Tudo é ajustado no treino de cada fold.
@@ -24,16 +24,16 @@ depende só do quadrante (Q4 21\,\%, Q1 6\,\%, $p = 2\cdot10^{-5}$): MNAR prová
 \q{4.2.3} A \texttt{Duration} pela mediana de cada quadrante: parece seguir o mecanismo, mas usa o alvo, a
 dependência era do ano, e as 270 músicas em falta recebem um de quatro valores exatos, onde o kNN lê o rótulo.
 Inventa uma associação que não existia (Kruskal--Wallis $p$ de 0,74 para 0,0002) e leva um kNN só com a
-\texttt{Duration} de macro F1 0,25 (adivinhar com as proporções dá 0,23) a 0,53 (\#34).
+\texttt{Duration} de macro F1 0,25 (adivinhar com as proporções dá 0,23) a 0,53.
 
 \subsection*{4.3 Erros}
 
 % 4.3.1 — Identify the impossible values: sentinel codes, values outside the domain of the column, dates that have not happened.
 \q{4.3.1} Regras com limites do domínio, sem estatística (\texttt{ecac.cleaning}). A \texttt{Duration} fica entre o
 excerto (30~s) e um CD (4800~s): os 16 valores abaixo e os 44 acima são minutos e milissegundos, e repara-se a
-unidade (\#24). Anos no futuro (9) e ilegíveis (3) passam a em falta (\#26).
+unidade. Anos no futuro (9) e ilegíveis (3) passam a em falta.
 
 % 4.3.2 — Identify the values that are impossible only next to another column, where each one alone is unremarkable. Which rule finds them?
 \q{4.3.2} As relações que o dicionário promete. \texttt{LowestYear} depois do \texttt{ActualYear} (38): a terceira
-data mostra que o errado é o \texttt{ActualYear}, que passa a em falta e vem do \texttt{Year} (\#26). Tags e pesos
-com contagens diferentes (15): saem os pesos (\#25). Escapa o \texttt{ActualYear} = 1900 sem \texttt{LowestYear}.
+data mostra que o errado é o \texttt{ActualYear}, que passa a em falta e vem do \texttt{Year}. Tags e pesos
+com contagens diferentes (15): saem os pesos. Escapa o \texttt{ActualYear} = 1900 sem \texttt{LowestYear}.

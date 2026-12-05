@@ -9,7 +9,7 @@
 por ver). Como classificadores de células (tabela~\ref{tab:6.1}), as regras de 4.3 acertam 174 das 183 que assinalam e
 repõem o valor original em 64 de 64; a 4.1 apanha os 18 duplicados exatos e junta 81 de 81 artistas e 64 de 65
 títulos danificados. Falharam o \texttt{ActualYear} = 1900, uma sentinela fora da lista (3 de 9 ficam, e só a 4.4
-os assinala, \#38), um apóstrofo curvo e três outliers plantados. Quase tudo o que a 4.2 e a 4.4 assinalam nunca
+os assinala), um apóstrofo curvo e três outliers plantados. Quase tudo o que a 4.2 e a 4.4 assinalam nunca
 foi danificado: é a falta própria do dataset, ou valores raros que não são defeitos.
 
 \begin{table}[ht]\centering\footnotesize\renewcommand{\arraystretch}{0.9}
@@ -21,7 +21,7 @@ foi danificado: é a falta própria do dataset, ou valores raros que não são d
 % 6.2 — Take ten records flagged by a detector and absent from truth/. For each: an error, a legitimate extreme, or a member of a real sub-population?
 \q{6.2} Dez sorteados (\texttt{SEED}) na proporção de cada detetor, e nenhum é um erro: cinco extremos
 legítimos (uma faixa de 372~s) e cinco de subpopulações reais, sobretudo música dos anos
-1950--70 (4.4.3). Apoia a \#29.
+1950--70 (4.4.3). Apoia a decisão da 4.4 de não retirar linhas.
 
 % 6.3 — Compare imputation methods on one column against the real values.
 \q{6.3} No \texttt{ActualYear} (211 células com valor real), a regra das irmãs com a mediana erra 0,9 anos em média

@@ -22,7 +22,7 @@ robustos funcionam melhor, e nenhum sozinho chega.
 % 4.4.2 — Detect outliers with multivariate methods. Compare k-means and DBSCAN on a numeric feature space. Justify the parameters of each.
 \q{4.4.2} Espaço: \texttt{Duration}, \texttt{Year} e \texttt{ActualYear} padronizadas, nas 434 linhas
 completas; o \texttt{LowestYear} ficou fora por correlacionar 0,929 com o \texttt{Year} e porque exigi-lo
-obrigaria a eliminar os quatro registos anteriores a 1950, que são o objeto da secção (\#28). DBSCAN:
+obrigaria a eliminar os quatro registos anteriores a 1950, que são o objeto da secção. DBSCAN:
 \texttt{min\_samples} = 6 ($2\times$ dimensão), $\varepsilon = 0{,}6$ (joelho da distância ao 6.º
 vizinho). $k$-means: $k = 2$, máximo da silhueta (0,550 contra 0,465).
 
@@ -39,12 +39,12 @@ mundos: leva 12 e deixa 31, mutila o grupo sem o reconhecer.
 nenhum valor extremo e sem vizinhos. Achou-o o \textbf{DBSCAN}; não o univariado, nem as regras de 4.3,
 nem o $k$-means --- são seis casos assim. \textbf{Nem o Mahalanobis}, que supõe um núcleo elíptico único
 onde dev é bimodal: o clássico assinala 7 e nenhum dos seis, e o MCD ou apanha 5 arrastando 33 das 43
-antigas, ou poupa-as e não apanha nenhum (\#33).
+antigas, ou poupa-as e não apanha nenhum.
 
 % 4.4.5 — Which of the flagged records are extreme and correct, and must survive the filter? How does the criterion keep them?
 \q{4.4.5} As 26 durações extremas estão todas dentro de [30; 4800]\,s e os \texttt{Styles} explicam-nas
 (Hardcore Punk a 48\,s, Blues e Disco acima de 400\,s); os erros de unidade foram convertidos em 4.3. O
-critério mantém-nas porque \textbf{a 4.4 não retira nenhuma linha} (\#29): assinala e documenta. A
+critério mantém-nas porque \textbf{a 4.4 não retira nenhuma linha}: assinala e documenta. A
 proteção passa para o pipeline: a padronização dentro do fold --- não o $k$, que a grelha pode
 fixar em 1, e fixa em quatro das condições da secção~\ref{sec:9}.
 
@@ -56,7 +56,7 @@ invisíveis a todos os critérios. O Count Basie da 4.4.4 é o \textbf{extremo q
 tipo --- um erro com os \emph{dois} valores banais, que só a distribuição conjunta revelasse ---
 \textbf{não encontrámos exemplo}: os seis isolados só no conjunto (4.4.4) são todos plausíveis. O
 \emph{Say I} (\texttt{Year} 2006, \texttt{ActualYear} 1900) parecia ser um, e não é: o 1900 é uma
-\textbf{sentinela} (\#38, 6.1) que só escapou por não estar na lista de 4.3, e o MAD assinala-o no
+\textbf{sentinela} (6.1) que só escapou por não estar na lista de 4.3, e o MAD assinala-o no
 \texttt{ActualYear} (31 valores). É um erro que uma regra apanharia, não um que nenhuma apanha.
 
 \subsection*{4.5 Media (capas e áudio)}
@@ -68,7 +68,7 @@ features de dinâmica da 10.1. A falta de capa não depende do quadrante ($p = 0
 ($p = 0{,}61$). A ameaça são as \textbf{79 imagens repetidas byte a byte em 179 músicas}: 26 grupos
 atravessam dev/teste e em 22 o quadrante é o mesmo, logo 30 músicas de teste teriam no treino uma imagem
 idêntica com o mesmo rótulo. Nenhum envolve artistas diferentes, e acrescentámos a capa às ligações do
-grupo (\#31) --- mas isso protege a \emph{estimativa da CV}, não o score do teste: a partição de teste
+grupo --- mas isso protege a \emph{estimativa da CV}, não o score do teste: a partição de teste
 é fixa e dev e teste partilham artistas, logo no modelo final essas 30 têm a capa gémea no treino.
 Entram todas pelo artista, e é esse efeito que a 14.4 mede --- uma direção, não uma separação. A duração do excerto é o caso inverso: depende do quadrante ($p = 0{,}0088$), mas são 0,067\,s
-em 30 --- mede o corte do corpus, não a música, e não entra como feature (\#32).
+em 30 --- mede o corte do corpus, não a música, e não entra como feature.

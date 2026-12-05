@@ -12,8 +12,9 @@ artista $\cup$ gravação $\cup$ canção $\cup$ capa (600 grupos), também na e
 \end{table}
 
 % 8.1 — Report both estimates and the gap.
-\q{8.1} A diferença é de +0,018 em macro F1 e +0,006 em accuracy (tabela~\ref{tab:8.1}), no sentido
-esperado, mas menor do que o desvio entre folds da artist-disjoint: duração e ano reconhecem mal o artista.
+\q{8.1} A CV estratificada dá mais 0,018 de macro F1 e 0,006 de accuracy do que a artist-disjoint
+(tabela~\ref{tab:8.1}): o sentido esperado, mas menos do que o desvio entre folds, porque duração e ano
+reconhecem mal o artista.
 
 % 8.2 — The two estimates answer two different questions. Which question does each answer?
 \q{8.2} A estratificada estima o desempenho numa música nova de um catálogo cujos artistas o modelo já
@@ -21,11 +22,11 @@ conhece em parte (46\,\% das músicas de validação têm o artista no treino); 
 música de um artista que nunca viu (0\,\%).
 
 % 8.3 — The test partition was not built by artist. Given 3.5, which of the two estimates should it reproduce, and why?
-\q{8.3} A estratificada: o teste foi sorteado sem olhar ao artista, e 49--55\,\% das suas músicas têm o
-artista em dev (3.5), perto dos 46\,\% da CV estratificada: um score de teste acima da artist-disjoint é o
-esperado.
+\q{8.3} O teste deve reproduzir a estratificada: foi sorteado sem olhar ao artista, e 49--55\,\% das suas
+músicas têm o artista em dev (3.5), perto dos 46\,\% da CV estratificada. Um score de teste acima da
+artist-disjoint é o esperado.
 
 % 8.4 — Which of the two questions will the application of 16 face? Which protocol is used for the rest of the project? Justify.
 \q{8.4} A aplicação da secção~\ref{sec:16} recebe músicas que ainda não estão em nenhum catálogo (16.4),
-possivelmente de artistas novos: é a pergunta da artist-disjoint, o protocolo do projeto (\#47). Não premeia
+possivelmente de artistas novos: é a pergunta da artist-disjoint, o protocolo do projeto. Não premeia
 representações que reconhecem o artista; custa um score mais baixo e mais instável.

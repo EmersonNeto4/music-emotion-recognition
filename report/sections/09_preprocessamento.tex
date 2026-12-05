@@ -9,7 +9,7 @@
 \section{Efeito do pré-processamento}\label{sec:9}
 
 Exp.~2: o pipeline da secção~\ref{sec:7} com um passo de cada vez, nos mesmos folds (tabela~\ref{tab:9});
-em baixo, cada família de defeitos sobre os dados crus (\#45).
+em baixo, cada família de defeitos sobre os dados crus.
 
 \begin{table}[ht]\centering\footnotesize\renewcommand{\arraystretch}{0.9}
 \tabela{9_experiencia2}
@@ -21,7 +21,7 @@ em baixo, cada família de defeitos sobre os dados crus (\#45).
 \q{9.1} Do \texttt{raw} ao \texttt{scaled}, $+0{,}009$ --- menos de um quinto do desvio entre folds do
 ponto de partida. Todas as diferenças (0,007 a 0,021) são menores do que os desvios, e o emparelhado
 confirma: a imputação está à frente em 2 de 5 folds apesar da média positiva, a padronização em 4 de 5.
-\textbf{Nada se separa do ruído} --- a ressalva da \#47 aplicada ao nosso próprio resultado. O que é
+\textbf{Nada se separa do ruído}: uma diferença só conta se tiver o mesmo sinal nos 5 folds, e a regra vale também para o nosso resultado. O que é
 \textbf{consistente} está noutra coluna: o desvio desce de forma monótona, 0,054 $\to$ 0,037 $\to$
 0,024 $\to$ 0,015. Compra-se estabilidade, não acerto --- e é a variância das diferenças emparelhadas
 que depois separa as células da grelha da secção~\ref{sec:12}.
@@ -50,7 +50,7 @@ canção) devia pô-las no mesmo fold, e aí a gémea não podia ser vizinha. Ou
 verificámos, ou o mecanismo é outro. A 4.2 dá $+0{,}012$ e a 4.3
 $-0{,}015$; as famílias não somam ($\approx +0{,}018$ contra $-0{,}014$ do \texttt{cleaned}), porque as
 regras interagem. A 4.4/4.5 dá exatamente 0,0000: é a confirmação à quarta casa de que a 4.4 não altera
-uma célula (\#29).
+uma célula.
 
 % 9.5 — If a step lowered the score, what does that mean, and is it kept anyway?
 \q{9.5} Baixaram o \texttt{cleaned} ($-0{,}014$) e a 4.3. Três explicações, por ordem de crença:

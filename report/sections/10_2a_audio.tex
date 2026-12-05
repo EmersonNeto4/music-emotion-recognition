@@ -10,7 +10,7 @@
 \q{10.2 (áudio)} O extrator fornecido: \textbf{PANNs CNN14} (\texttt{Cnn14\_mAP=0.431.pth}, Kong et
 al.~2020, AudioSet), congelado, de onde saem as 2048 ativações da \texttt{fc1}; 1186\,ms por música, zero
 falhas. Ficámos com ele porque a 10.2 exige que o modelo \emph{``must run in the base application of 16''},
-que à data da decisão ainda não tinha sido publicada (chegou a 30 nov., \#84) --- e correu nela sem
+que à data da decisão ainda não tinha sido publicada (chegou a 30 nov.) --- e correu nela sem
 alterações. Das 2048 colunas, \textbf{1286 (62,8\,\%) são constantes a zero} em dev --- a
 camada é ReLU e a maioria das 527 classes do AudioSet não é música ---, logo a comparação honesta é 762
 contra 22. Não as retirámos: uma coluna constante contribui 0 para qualquer distância, e retirá-la por ter
@@ -40,8 +40,8 @@ $\sigma(\mathbf{W}x)$ do mesmo vetor, com pesos aprendidos no AudioSet, que nunc
 
 \q{10.4 (áudio)} A CNN14 espera \textbf{32\,kHz mono}, 64 bandas mel entre 50\,Hz e 14\,kHz, e recebe os
 30\,s em três janelas. Passámos 895 ficheiros a mono e reamostrámos: 627 já estavam a 32\,kHz, 78 desceram
-de 44,1 e \textbf{191 subiram de 22,05}. Esta última metade \textbf{contradiz a \#48}, que proíbe
-reamostrar para cima, e fica assumida como exceção escrita (\#69); a outra metade não contradiz nada,
+de 44,1 e \textbf{191 subiram de 22,05}. Esta última metade \textbf{contradiz a regra da 10.1}, que proíbe
+reamostrar para cima, e fica assumida como exceção escrita; a outra metade não contradiz nada,
 porque o extrator vê até 14\,kHz e a nossa regra corta aos 11. Ampliar não fabrica conteúdo: com filtro
 anti-\emph{aliasing} a banda 11--14\,kHz fica vazia e o modelo lê um buraco, não sinal inventado. O custo,
 medido: das 762 dimensões vivas, \textbf{61 (8,0\,\%) associam-se à taxa nativa} contra 418 (54,9\,\%) ao

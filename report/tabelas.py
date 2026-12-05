@@ -5,12 +5,15 @@ Correr depois de os notebooks escreverem os CSV, a partir da raiz do repositóri
 Cada secção acrescenta aqui as suas tabelas. Uma tabela por linha: nome do CSV, colunas, cabeçalhos e,
 opcionalmente, um dicionário com outros argumentos de `csv_to_tex` (ex.: `align` para colunas de texto longo).
 """
+import re
+
+from ecac.config import TABLES as TABLES_DIR
 from ecac.report import csv_to_tex
 
 TABLES = [
     # 4.6 (notebook 06; Gonçalo). A 4.2.3 e a 5 dão os números no texto (orçamento, #78)
-    ("4.6.2_custo", ["decisão", "o que faz", "valores mexidos (dev)"], {"valores mexidos (dev)": "valores em dev"},
-     {"query": "`valores mexidos (dev)` != '0' and decisão != '#27'", "align": "llr"}),
+    ("4.6.2_custo", ["o que faz", "valores mexidos (dev)"], {"valores mexidos (dev)": "valores em dev"},
+     {"query": "`valores mexidos (dev)` != '0' and decisão != '#27'", "align": "lr"}),
     # ↑ no texto: as linhas retiradas (4.1), as decisões sem valores e a #27 (Artist/Title não são features)
     # 6 (notebook 07; Gonçalo)
     ("6.1_detetores", ["detetor", "assinala", "no truth", "fora do truth", "precisão (contra o truth)"],
@@ -61,3 +64,6 @@ if __name__ == "__main__":
     for name, columns, rename, *extra in TABLES:
         csv_to_tex(name, columns=columns, rename=rename, **(extra[0] if extra else {}))
         print("escrita:", f"reports/tables/{name}.tex")
+    # Os números das decisões (docs/decisoes.md) não aparecem no relatório: tira-se o "(47)" da coluna "mantida".
+    exp = TABLES_DIR / "14.1_experiencias.tex"
+    exp.write_text(re.sub(r" \(\d+\)", "", exp.read_text(encoding="utf-8")), encoding="utf-8", newline="\n")
