@@ -1,0 +1,3 @@
+intervalo,macro F1,accuracy,largura (F1)
+bootstrap por música,0.758 [0.708; 0.804],0.829 [0.792; 0.863],0.096
+bootstrap por grupo,0.758 [0.707; 0.804],0.829 [0.789; 0.867],0.097

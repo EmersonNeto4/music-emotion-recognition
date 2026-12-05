@@ -1,0 +1,4 @@
+o quê,teste,estatística,p,"depende do quadrante (α=0,01)"
+taxa de amostragem,χ²,4.5,0.6063,False
+capa em falta,χ²,1.6,0.6485,False
+duração do excerto,Kruskal-Wallis,11.6,0.0088,True

@@ -1,0 +1,13 @@
+coluna,problema,evidência
+Sample,quase constante,'1.0' em 99.4% das preenchidas
+num_Genres,quase vazia,98.9% vazia
+num_MoodsAll,quase vazia,98.9% vazia
+Year,formato diferente do dicionário,531 de 800 preenchidas fora do formato documentado
+LowestYear,formato diferente do dicionário,225 de 600 preenchidas fora do formato documentado
+Duration,unidade/valores incompatíveis com 'segundos > 0',81 valores ≤ 0; 53 acima de 1 hora (máx 367000)
+ActualYear,"valores fora de 'quatro dígitos, não futuro'","25 valores (ex.: [0, 2030, 2031, 2032])"
+MoodsAllWeights,não acompanha MoodsAll,0 preenchidas com MoodsAll vazia; 8 com número de itens diferente
+GenreWeights,não acompanha Genres,104 preenchidas com Genres vazia; 8 com número de itens diferente
+ThemeWeights,não acompanha Themes,0 preenchidas com Themes vazia; 6 com número de itens diferente
+StyleWeights,não acompanha Styles,0 preenchidas com Styles vazia; 8 com número de itens diferente
+Year,vazia conforme a recolha,vazia em 100% das linhas 'New' e 5% das 'Old'

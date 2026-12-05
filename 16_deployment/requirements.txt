@@ -1,0 +1,13 @@
+# A aplicação da secção 16 corre no **ambiente do projeto**, não num ambiente próprio: instalar o
+# `requirements-lock.txt` da raiz e depois `pip install -e .` (ver o README desta pasta).
+#
+# Porquê um só ambiente: a 16.3 compara as previsões desta aplicação com as do notebook 14, e isso só é
+# uma comparação se as duas correrem com as mesmas versões. O README do professor avisa que outro
+# scikit-learn muda uma previsão. O `streamlit==1.67.0` está no requirements.txt e no lock do projeto.
+# Proposta do Emerson na revisão do #90, e resolve também os dois ambientes que havia aqui.
+#
+# As versões com que o protótipo do professor foi corrido, para referência (references/base_app/):
+#   streamlit==1.67.0  pandas==3.1.1  scikit-learn==1.9.1  joblib==1.6.0  numpy==2.5.5
+# O nosso lock tem pandas 3.0.6 e numpy 2.5.4; o scikit-learn é o mesmo 1.9.1, que é o que importa.
+-r ../requirements-lock.txt
+-e ..

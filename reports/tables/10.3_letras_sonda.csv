@@ -1,0 +1,8 @@
+,I am happy,I am not happy,I am sad,I am so happy tonight,I love you,I hate you,The weather is nice today
+I am happy,1.0,0.72,0.42,0.68,0.38,0.23,0.27
+I am not happy,0.72,1.0,0.53,0.56,0.31,0.31,0.24
+I am sad,0.42,0.53,1.0,0.36,0.28,0.28,0.17
+I am so happy tonight,0.68,0.56,0.36,1.0,0.39,0.2,0.37
+I love you,0.38,0.31,0.28,0.39,1.0,0.58,0.14
+I hate you,0.23,0.31,0.28,0.2,0.58,1.0,0.13
+The weather is nice today,0.27,0.24,0.17,0.37,0.14,0.13,1.0

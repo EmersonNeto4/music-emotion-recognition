@@ -1,0 +1,41 @@
+% Secção 16 do enunciado. Dono: Martim. Orçamento: ~0.45 página(s) (total ≤ 12; tecto do #78).
+% Cada resposta fica sob o número da sua pergunta (\q{N.N}). Uma figura ou tabela não é
+% resposta sem a frase que a lê. Números só de tabelas geradas pelo código (\input{...}).
+% Evidência: 16_deployment/ (app.py, student_pipeline.py, demo_16_3.py); src/ecac/serving.py;
+% tests/test_16_3_pagina.py; reports/tables/16.3_dez_musicas.csv. O raciocínio por inteiro está
+% em docs/defesa.md (secção 16). Decisões: pipeline #67, faltas #73, colunas #9, indicadores #39.
+% A tabela das dez músicas da 16.3 fica no CSV e no defesa.md: custava 0,17 p e é um output
+% sugerido, não exigido pela 17 (que pede a grelha da 12 e a tabela da 14.1). Ver #78.
+\section{Deployment}\label{sec:16}
+
+\q{16.1} O pipeline da secção~\ref{sec:14} corre na aplicação base, em
+\texttt{16\_deployment/}: entram metadados, um mp3, um txt e uma imagem, sai o quadrante e a sua
+probabilidade. As features de \emph{uma} música calculam-se por caminho (\texttt{ecac.serving}) com os
+\textbf{mesmos 80 nomes} da matriz de treino: a aplicação liga-as pelo nome, logo um nome trocado dá
+outra previsão em vez de um erro. A página diz também o que é cada quadrante.
+
+\q{16.2} Espera um estimador do \emph{scikit-learn} guardado com as suas colunas, uma linha por música
+com nomes e ordem iguais para todas, e tudo o que se ajusta lá dentro --- a nossa regra~2, por outra
+razão. Mudaram os caminhos (\texttt{ecac.config}), o cálculo à unidade, o \texttt{Title} passado às
+letras (sem ele a \texttt{title\_mentions} fica a 0 em todas), o áudio a 22\,050~Hz por caminho, a reposição das 8 colunas (uma célula vazia chega \emph{ausente}, não \texttt{""}) e a escolha
+por lista do que \textbf{entra} --- senão o menu traz as colunas de fuga que a secção~\ref{sec:3} tirou.
+
+\q{16.3} Dez músicas do teste pela aplicação dão \textbf{todas a previsão e a confiança do
+notebook} (\texttt{16.3\_dez\_musicas.csv}). Coincidirem podia ser sorte, por isso compararam-se as 80 colunas de entrada de cada
+uma: \textbf{800 de 800 iguais}. Com a mesma entrada e o mesmo estimador não \emph{podem} divergir.
+As dez saem de uma regra fixada antes e incluem dois erros do modelo, que provam mais do que acertos.
+
+\q{16.4} Das 8 colunas do modelo, a \texttt{Duration} e o \texttt{Year} \textbf{sabe-os quem
+submete} --- a duração da faixa, que não se mede do ficheiro, porque o ficheiro é um excerto de 30\,s;
+o \texttt{LowestYear} e o \texttt{ActualYear} são de catálogo e colapsam no \texttt{Year}, como a regra
+de irmãs já faz. As quatro de tags são do AllMusic e \textbf{não existem}: chegam vazias, o
+\texttt{TagEncoder} dá zeros, e prevê-se pelo áudio, letras e capa. \textbf{Custa 0,026} de macro F1,
+em 4 de 5 folds --- uma direção, não uma separação. E não é o número da 15.1: \textbf{baralhar} as
+mesmas quatro colunas custa \textbf{0,060} (5 de 5), porque tags erradas enganam e tags ausentes só
+deixam de informar.
+
+\q{16.5} Um campo vazio chega sem chave e um ficheiro ausente dá \texttt{NaN} no seu bloco, com as
+mesmas chaves; a página mostra o que faltou. Daí vale a política do pipeline: mediana do
+treino, regra de irmãs, \texttt{Genres} pelo \texttt{Styles}, listas vazias nas tags. \textbf{Sem
+indicadores de falta}, ao contrário do protótipo: a falta depende do quadrante, logo o
+indicador mediria como o dataset foi danificado, não a música.

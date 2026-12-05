@@ -1,0 +1,4 @@
+sentinela,músicas,regra de 4.3 que lhe acertaria,valor se a regra fosse aplicada em cru,valor com a 4.2 primeiro
+0,60,Duration < 30 s → × 60,0.0,em falta
+-1,21,Duration < 30 s → × 60,-60.0,em falta
+9999,7,Duration > 4800 s → ÷ 1000,9.999,em falta

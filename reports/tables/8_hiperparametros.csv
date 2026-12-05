@@ -1,0 +1,11 @@
+fold,metric,n_neighbors,weights,protocolo,f1
+1,euclidean,1,uniform,estratificada,0.26215437703791433
+2,euclidean,1,uniform,estratificada,0.3187922179986507
+3,manhattan,3,uniform,estratificada,0.28972665847665846
+4,manhattan,1,uniform,estratificada,0.2948423244262963
+5,euclidean,3,distance,estratificada,0.27780981883389455
+1,euclidean,1,uniform,artist-disjoint,0.3162938912938913
+2,manhattan,3,distance,artist-disjoint,0.23492118623717884
+3,euclidean,1,uniform,artist-disjoint,0.24001029384241063
+4,manhattan,3,distance,artist-disjoint,0.3410093167701863
+5,euclidean,1,uniform,artist-disjoint,0.22154234654234656

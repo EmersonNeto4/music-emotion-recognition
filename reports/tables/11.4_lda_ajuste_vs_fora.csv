@@ -1,0 +1,5 @@
+representação,colunas,solver,J nas músicas do ajuste,J nas não vistas,razão
+engenheiradas,221,svd (sem regularizar),3.06,0.92,3.33
+engenheiradas,221,eigen + shrinkage (Ledoit–Wolf),1.54,1.19,1.29
+aprendidas,4480,svd (sem regularizar),5.8,0.36,16.27
+aprendidas,4480,eigen + shrinkage (Ledoit–Wolf),13.87,1.41,9.85

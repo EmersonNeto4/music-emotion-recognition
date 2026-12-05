@@ -1,0 +1,43 @@
+% Parte da secção 4 do enunciado. Dono: Emerson. Orçamento: ~0.38 página(s) (total ≤ 12; revisto no #78).
+% Cada resposta fica sob o número da sua pergunta (\q{N.N}). Uma figura ou tabela não é
+% resposta sem a frase que a lê. Números só de tabelas geradas pelo código (\tabela{...}).
+% Evidência: notebook 03; ecac.duplicates; reports/tables/4.1_pares.csv, 4.1_custo_decisoes.csv;
+% decisões #10–#17, #31, #37.
+
+\subsection*{4.1 Duplicados}
+
+% 4.1.1 — Identify the identical rows.
+\q{4.1.1} Há 25 linhas do \texttt{metadata.csv} iguais a outra em todas as colunas (18 em dev, 7 no teste): a
+mesma música listada duas vezes. Fica uma linha e sai a repetição. No teste, as 409 músicas ficam todas; a
+regra é a mesma nas duas partições e não aprende nada dos dados. Em dev, a repetição podia pôr a mesma música
+em dois folds.
+
+% 4.1.2 — No column states which rows are the same recording. Compare four kinds of evidence: the identifier columns, the artist and title, the lyrics, the audio. Do they agree? Which of them establishes that two rows are the same recording?
+\q{4.1.2} As quatro evidências não concordam: cada uma junta pares diferentes. Os IDs e o par artista/título
+separam linhas que são a mesma gravação (o mesmo ficheiro aparece como \texttt{A\dots} e \texttt{MT\dots}; o
+título leva \texttt{- Remastered} ou palavras censuradas). A letra junta demais: versões da mesma
+\emph{canção} têm a mesma letra, mesmo de artistas diferentes. Só o áudio idêntico (o mesmo MD5) estabelece a
+mesma \emph{gravação}. O timbre não chega: dos 174 pares com cosseno $\geq 0{,}90$ entre perfis de chroma e
+MFCC, só 4 são a mesma música.
+
+% 4.1.3 — A remix, an edit or a live version is the same song and a different recording. Is it a duplicate?
+\q{4.1.3} Uma versão (remix, edit, ao vivo) não é duplicado da gravação, e fica. Mas nos 15 pares de versões em
+dev as duas têm o mesmo quadrante: uma no treino e outra na validação davam ao kNN um vizinho que já sabe a
+resposta. Por isso ficam no mesmo grupo da CV.
+
+% 4.1.4 — Does any recording, or any song, appear on both sides of the test boundary? What does that do to the test score, and what can be done about it without changing the test partition?
+\q{4.1.4} Sim: 19 pares atravessam a fronteira do teste (1 gravação e 18 canções). A música de teste teria como
+vizinho a sua própria versão, com o mesmo quadrante, e o score de teste sairia inflacionado. Sem mudar o teste,
+sai a versão de dev: 17 músicas (1,9\,\%). A deteção é par a par e não lê o quadrante do teste.
+
+% 4.1.5 — How many artists are written in more than one way? What does that do to a cross-validation that places all the songs of each artist in the same fold?
+\q{4.1.5} Em dev, 42 artistas (128 músicas) estão escritos de mais de uma maneira (espaços, maiúsculas, acentos,
+\texttt{\&}/\texttt{and}, \texttt{Heptones, The}). Agrupando pela grafia crua, 27 deles ficariam dos dois lados
+de uma divisão, e a CV por artista seria otimista sem o dizer. Por isso agrupamos por uma chave normalizada, que
+liga também a mesma gravação, canção e capa: 594 grupos.
+
+% 4.1.6 — What should be done with each kind of duplicate? Justify.
+\q{4.1.6} Linha repetida: sai a cópia. Mesma gravação na mesma partição: sai a linha menos completa (um caso),
+porque fundir campos inventaria uma linha. Versões da mesma canção: ficam no mesmo grupo da CV, salvo a versão
+de dev de uma música de teste, que sai. Ao todo saem de dev 18 músicas além das linhas repetidas, e nenhuma do
+teste.

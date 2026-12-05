@@ -1,0 +1,6 @@
+família,domínio,ms por música
+aprendidas,áudio (PANNs),1185.6046931407943
+aprendidas,letras (MiniLM),75.85740072202167
+aprendidas,capas (ResNet-50),83.85339276869738
+engenheiradas,letras,9.7
+engenheiradas,capas,103.4

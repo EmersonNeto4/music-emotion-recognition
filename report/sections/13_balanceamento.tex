@@ -1,0 +1,46 @@
+% Secção 13 do enunciado. Dono: Gonçalo. Orçamento: ~0.6 página(s) (total ≤ 12).
+% Cada resposta fica sob o número da sua pergunta (\q{N.N}). Uma figura ou tabela não é
+% resposta sem a frase que a lê. Números só de tabelas geradas pelo código (\input{...}).
+% Evidência: notebook 13; ecac.balancing; evaluate(extra=) (#69); reports/tables/13*.csv;
+% reports/figures/13.3_smote_2d.png; decisões #61–#63, #68. Célula da 12: #67.
+\section{Balanceamento de classes}\label{sec:13}
+
+Quatro condições na célula final da secção~\ref{sec:12} (engenheiradas $\to$ LDA a 3 $\to$ kNN), no mesmo
+\texttt{evaluate} (tabela~\ref{tab:13.1}): sem tratamento; SMOTE dentro do fold; o \texttt{PriorKNN}, um kNN com os
+votos divididos pelas proporções das classes no treino (muda a decisão e não os dados); e o teto, com as 881
+músicas Q2 e Q4 repostas do \texttt{merge\_original/} e limpas pelas regras da secção~\ref{sec:4}, só no treino e só
+quando nenhum grupo de dev a que estão ligadas está na validação. O SMOTE entra antes da LDA, que é onde
+entram as repostas do teto.
+
+\begin{table}[ht]\centering\footnotesize\renewcommand{\arraystretch}{0.9}
+\tabela{13.1_condicoes}
+\caption{Exp.~5 em dev (CV artist-disjoint).}
+\label{tab:13.1}
+\end{table}
+
+% 13.1 — What proportion of the gap to the ceiling does each remedy recover?
+\q{13.1} No macro F1 não há distância a recuperar: o teto fica ao nível do sem tratamento ($-0{,}004$), e os
+remédios sobem sem se separar (SMOTE $+0{,}022$, a favor em 3 de 5 folds; \texttt{PriorKNN} $+0{,}016$, 4 de 5). As
+repostas mudam as proporções do treino e não as da validação, e mesmo com os votos corrigidos valem $-0{,}002$ (por testar: o Q4 sobrepõe-se nas features, ou a LDA segue as
+repostas). No
+F1 de cada classe rara (não no recall, que sobe só por se prever mais a classe), o SMOTE recupera 96\,\% da distância
+ao teto no Q4 e o \texttt{PriorKNN} 71\,\%; no Q2 o teto fica abaixo e não há fração. Os dois pagam no Q1 e no Q3.
+
+% 13.2 — The two subsampled classes are equally rare and do not behave the same way. Explain the difference, per class and not on the average.
+\q{13.2} O Q2 está separado: no espaço da LDA, 79\,\% das 15 vizinhas de uma música Q2 são Q2 (12\,\% de dev), e os remédios sobem-lhe o recall de 0,86 para 0,91--0,95 com precisão 0,80--0,81. O Q4 sobrepõe-se ao Q3 e
+ao Q1 (28\,\% das vizinhas são Q4, 48\,\% Q3, 24\,\% Q1): o recall sobe de 0,23 para cerca de 0,50, mas a precisão
+fica em 0,36--0,42. Os remédios só trocam erros de lado.
+
+% 13.3 — SMOTE builds its samples with nearest neighbours too. What does that imply for a classifier that then looks for nearest neighbours?
+\q{13.3} Cada sintética combina duas vizinhas que o kNN já tinha: não acrescenta informação, muda os votos e, antes
+da LDA, o espaço. No 1.º fold são 37\,\% do treino, mas 40--50\,\% das vizinhas das músicas Q2 e Q4 de validação
+(6--14\,\% nas Q1 e Q3).  O \texttt{PriorKNN} dá quase o mesmo macro F1
+(0,728 contra 0,734) sem fabricar músicas.
+
+% 13.4 — Resampling applied in the wrong place inflates the result. Demonstrate it.
+\q{13.4} Com a mesma matriz engenheirada, pré-calculada nas duas versões (só isso dá $+0{,}024$ sobre a
+tabela~\ref{tab:13.1}), o SMOTE no dev inteiro antes da CV dá 0,791 contra 0,758 dentro do fold; sem a LDA, 0,737
+contra 0,591. Fixar o $k$ separa as duas partes. A fuga pelo segmento, medida só nas músicas reais, segue o $k$:
+com $k = 1$ vale $+0{,}028$ com e sem a LDA (a outra ponta do segmento decide sozinha), e desaparece com $k$
+grande. O ganho de validar em 528 sintéticas segue o espaço: acertam-se 96--98\,\% delas sem a LDA e 78--81\,\% com
+ela, com qualquer $k$.

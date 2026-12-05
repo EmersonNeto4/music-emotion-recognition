@@ -1,0 +1,23 @@
+feature,grupo,o que mede,como e com que parâmetros,eixo esperado
+tempo_bpm,ritmo,andamento,"estimador de tempo sobre o envelope de ataque (janela de 2048 amostras (92 ms), hop 512, taper de Hann)",arousal
+onset_rate,ritmo,densidade de ataques,"nº de ataques detetados a dividir pela duração do excerto, em s⁻¹",arousal
+pulse_clarity,ritmo,clareza do pulso,"máximo da autocorrelação normalizada do envelope de ataque, entre 30 e 300 BPM; 1 = pulsação perfeitamente regular",arousal
+beat_interval_sd,ritmo,irregularidade da pulsação,"desvio-padrão dos intervalos entre batidas, em s",nenhum
+onset_env_mean,ritmo,força média dos ataques,"média do envelope de ataque (fluxo espectral, janela de 2048 amostras (92 ms), hop 512, taper de Hann)",arousal
+rms_mean,dinâmica,intensidade,"média do RMS por janela (janela de 2048 amostras (92 ms), hop 512, taper de Hann); notas 6.3.2",arousal
+rms_sd,dinâmica,variação da intensidade,desvio-padrão do RMS por janela,arousal
+dynamic_range_db,dinâmica,amplitude dinâmica,"20·log₁₀(p95/p05) do RMS por janela, em dB; separa masterização comprimida de gravações com mais respiração",arousal
+low_energy_rate,dinâmica,proporção de janelas calmas,fração de janelas com RMS abaixo do RMS médio do excerto,valência
+spectral_centroid_mean,timbre,brilho,"média do centroide espectral (janela de 2048 amostras (92 ms), hop 512, taper de Hann), em Hz; notas 6.3.3",arousal
+spectral_centroid_sd,timbre,variação do brilho,"desvio-padrão do centroide espectral, em Hz",arousal
+spectral_rolloff85_mean,timbre,limite superior da energia,"média do spectral edge frequency a 85% (notas 6.3.3), em Hz",arousal
+spectral_flatness_mean,timbre,ruidosidade,"média da planura espectral (média geométrica / média aritmética do espetro); 1 = ruído branco, 0 = tom puro",arousal
+spectral_entropy_mean,timbre,concentração do espetro,"média da entropia de Shannon do espetro normalizado, dividida por log(nº de bins) (notas 6.3.3), em [0, 1]",nenhum
+zcr_mean,timbre,conteúdo de alta frequência,"média da taxa de cruzamentos por zero (janela de 2048 amostras (92 ms), hop 512, taper de Hann); notas 6.3.2",arousal
+mfcc1_mean,timbre,envelope espectral,"média do coeficiente 1 de 4 do MFCC (notas 6.3.4: 26 bandas mel, log, DCT; janela de 2048 amostras (92 ms), hop 512, taper de Hann)",nenhum
+mfcc2_mean,timbre,envelope espectral,"média do coeficiente 2 de 4 do MFCC (notas 6.3.4: 26 bandas mel, log, DCT; janela de 2048 amostras (92 ms), hop 512, taper de Hann)",nenhum
+mfcc3_mean,timbre,envelope espectral,"média do coeficiente 3 de 4 do MFCC (notas 6.3.4: 26 bandas mel, log, DCT; janela de 2048 amostras (92 ms), hop 512, taper de Hann)",nenhum
+mfcc4_mean,timbre,envelope espectral,"média do coeficiente 4 de 4 do MFCC (notas 6.3.4: 26 bandas mel, log, DCT; janela de 2048 amostras (92 ms), hop 512, taper de Hann)",nenhum
+mode_major,harmonia,modo maior ou menor,"1 se o cromagrama médio correlaciona mais com um perfil maior de Krumhansl & Kessler (1982) do que com um menor, nas 12 transposições; 0 caso contrário",valência
+key_strength,harmonia,clareza tonal,a maior dessas 12 × 2 correlações; baixa = tonalidade ambígua,nenhum
+harmonic_ratio,harmonia,peso do harmónico sobre o percussivo,"energia da componente harmónica a dividir pela energia total, depois de separar harmónico de percussivo (HPSS)",valência

@@ -1,0 +1,11 @@
+música,quadrante real,previsão (notebook),confiança (notebook),previsão (aplicação),confiança (aplicação),idêntica,colunas iguais,ficheiros
+A005,Q1,Q1,1.0,Q1,1.0,sim,80/80,ALC
+A011,Q1,Q1,0.8095,Q1,0.8095,sim,80/80,ALC
+A025,Q2,Q1,0.9524,Q1,0.9524,sim,80/80,ALC
+A028,Q2,Q2,0.9524,Q2,0.9524,sim,80/80,ALC
+A003,Q3,Q3,0.9524,Q3,0.9524,sim,80/80,ALC
+A004,Q3,Q3,1.0,Q3,1.0,sim,80/80,ALC
+A001,Q4,Q4,0.5714,Q4,0.5714,sim,80/80,ALC
+A137-153,Q4,Q3,0.5238,Q3,0.5238,sim,80/80,ALC
+MT0000255724,Q3,Q3,0.9524,Q3,0.9524,sim,80/80,AL–
+MT0001810607,Q3,Q1,0.619,Q1,0.619,sim,80/80,AL–

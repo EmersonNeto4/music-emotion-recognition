@@ -1,4 +1,11 @@
-# Python 3.10+. Fixar versões exatas quando o pipeline estabilizar (pip freeze > requirements-lock.txt)
+# Python 3.14. As bibliotecas que o projeto usa. O que se instala é o requirements-lock.txt, gerado a partir daqui
+# com as versões exatas para Windows, macOS e Linux (decisão 44: todos com as mesmas versões das bibliotecas).
+# Nova dependência: acrescentá-la aqui e, no mesmo commit, regenerar o lock (igual em Windows e macOS):
+#   pip install uv
+#   uv pip compile requirements.txt --universal --python-version 3.14 -c requirements-lock.txt -o requirements-lock.txt
+# (o "-c requirements-lock.txt" mantém as versões que já lá estão e só resolve o que for novo). Se a dependência nova
+# pedir uma versão mais recente de um pacote já fixado, o comando falha: tira-se a linha desse pacote do lock e
+# volta-se a correr, para ele ser resolvido de novo.
 numpy
 pandas
 scipy
@@ -12,6 +19,7 @@ nbstripout
 # Áudio (10.1 / 10.2)
 librosa
 soundfile
+joblib            # extração das features em paralelo (vem com o scikit-learn, mas usamo-lo direto)
 
 # Letras (10.1 / 10.2)
 nltk
@@ -20,7 +28,22 @@ nltk
 pillow
 scikit-image
 
-# Representações aprendidas (10.2) — instalar quando os modelos forem disponibilizados
-# torch
-# transformers
-# sentence-transformers
+# Representações aprendidas (10.2): os extratores do professor (references/ECAC_pretrained_extractors/,
+# versões mínimas do requirements.txt dessa pasta). Windows/macOS: o torch do PyPI já é a versão CPU.
+# Linux sem GPU NVIDIA: antes, pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
+torch>=2.1
+torchvision>=0.16
+torchlibrosa==0.1.0          # camadas do espectrograma da CNN14 (áudio)
+sentence-transformers>=2.6
+huggingface_hub>=0.20
+soxr>=0.3                    # reamostragem do áudio para 32 kHz
+tqdm>=4.60
+
+# Ler os slides das teóricas (references/Slides/*.pdf)
+pymupdf
+
+# A aplicação da secção 16 (16_deployment/). Um só ambiente para o projeto e para a app: a 16.3
+# compara as previsões da aplicação com as do notebook 14, e isso só é uma comparação se as duas
+# correrem com as mesmas versões (o README da app avisa que outro scikit-learn muda uma previsão).
+# Proposta do Emerson na revisão do #90.
+streamlit==1.67.0

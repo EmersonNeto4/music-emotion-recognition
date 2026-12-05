@@ -1,0 +1,18 @@
+% Parte da 10.1 do enunciado: capas. Dono: Emerson. Orçamento: ~0.3 página(s) (total ≤ 12).
+% Cada resposta fica sob o número da sua pergunta (\q{N.N}). Uma figura ou tabela não é
+% resposta sem a frase que a lê. Números só de tabelas geradas pelo código (\tabela{...}).
+% Evidência: notebook 10c (PR #53); ecac.covers; reports/tables/10.1_capas_*.csv;
+% reports/figures/10.1_capas_por_quadrante.png; decisão #49.
+\paragraph{Capas.} 27 features em três grupos de Machajdik e Hanbury~\cite{machajdik}~\cite[6.4]{notas}:
+\emph{cor} (8: brilho e saturação em HSV, colorido, proporções de pixels escuros, cinzentos e quentes),
+\emph{textura} (15: cinco descritores da matriz de co-ocorrência e as 10 classes do LBP uniforme) e
+\emph{composição} (4: densidade de arestas, destaque do centro, assimetria). O ``conteúdo'' fica para a
+representação aprendida (10.2). As capas vão de 118 a 1200~px e a escala muda a textura (0,41 desvios-padrão
+entre 512 e 256~px; 0,02 na cor): todas vão para 256~px no lado menor, com a proporção mantida. Ampliar inventa
+textura (1,24 desvios), por isso nas 6 capas de dev mais pequenas a textura fica em falta.
+
+Os dados quase não apoiam os eixos esperados: só o brilho (valência, 0,13, como esperado) e a correlação da
+textura (valência, 0,13, inesperado) ficam associados a um eixo (correlação parcial, Holm a 1\,\%,
+$|\rho| \geq 0{,}1$); nenhuma das 11 de arousal. O maior $\varepsilon^2$ contra o quadrante é 0,040, contra
+0,28 nas letras: as capas separam sobretudo Q2, mais escuras (mediana do brilho 0,41 contra 0,53--0,56) e com
+mais arestas. A capa é do álbum, não da música, e cor e textura não veem o que ela mostra.

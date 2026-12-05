@@ -1,0 +1,4 @@
+pipeline,macro F1,accuracy,hiperparâmetros
+classe maioritária,0.143 ± 0.001,0.400 ± 0.002,—
+"kNN, k = 5 fixo",0.272 ± 0.023,0.399 ± 0.010,"k = 5, euclidean, uniform"
+"kNN, condição (escolhido no fold)",0.289 ± 0.021,0.372 ± 0.020,"{'knn__metric': 'euclidean', 'knn__n_neighbors': 1, 'knn__weights': 'uniform'}"

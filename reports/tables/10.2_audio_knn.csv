@@ -1,0 +1,5 @@
+representação,colunas,macro F1,± (folds),accuracy,± acc,k,distância,pesos,tempo (s)
+engenheiradas (22),22,0.56,0.055,0.673,0.041,3,manhattan,distance,311
+"PANNs (2048), como o modelo o dá",2048,0.674,0.02,0.744,0.038,3,manhattan,distance,340
+"PANNs (2048), padronizado",2048,0.631,0.049,0.725,0.044,3,manhattan,distance,355
+engenheiradas + PANNs (2070),2070,0.647,0.041,0.746,0.03,3,manhattan,distance,358

@@ -1,0 +1,13 @@
+% Secção 1 do enunciado. Dono: Emerson. Orçamento: ~0.15 página(s) (total ≤ 12; revisto no #78).
+% Cada resposta fica sob o número da sua pergunta (\q{N.N}). Uma figura ou tabela não é
+% resposta sem a frase que a lê. Números só de tabelas geradas pelo código (\tabela{...}).
+% Esta secção do enunciado não tem perguntas numeradas: descreve os dados e as regras de partida.
+\section{O dataset}\label{sec:1}
+
+Uma versão danificada de propósito do MERGE Bimodal Complete~\cite{merge,mergedata}: 1323 músicas, cada uma
+com um excerto de áudio de 30~s, a letra, a capa e uma linha de metadados. O alvo é o quadrante do plano
+valência--arousal de Russell~\cite{russell} (Q1--Q4); os valores contínuos (\texttt{av\_values.csv}) nunca
+entram como entrada. Nas 914 músicas de desenvolvimento (dev), subamostradas de propósito, há 366 Q1, 112 Q2,
+347 Q3 e 89 Q4. As 409 de teste foram separadas antes de qualquer análise e só são pontuadas na
+secção~\ref{sec:14}; tudo o que aprende dos dados é ajustado dentro de cada fold, só em dev. O kNN é fixo, e
+cada decisão testa-se mudando só ela.

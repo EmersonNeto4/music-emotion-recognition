@@ -1,0 +1,23 @@
+feature,grupo,o que mede,como,eixo esperado
+n_words,estrutura,comprimento,nº de palavras,arousal
+n_lines,estrutura,comprimento,nº de linhas não vazias,arousal
+n_stanzas,estrutura,nº de secções,blocos separados por linha em branco,nenhum
+line_repetition,estrutura,repetição,1 − linhas distintas / linhas (sem maiúsculas nem pontuação),arousal
+chorus_ratio,estrutura,refrão,proporção de estrofes que são repetição de uma estrofe anterior,arousal
+title_mentions,estrutura,título na letra,vezes que o título-base (`title_base`) aparece no texto,arousal
+mattr,estilo,diversidade lexical,type-token ratio médio em janelas de 50 palavras,valência
+word_length,estilo,complexidade do vocabulário,nº médio de letras por palavra,valência
+exclamations,estilo,ênfase,`!` por linha,arousal
+questions,estilo,interrogação,`?` por linha,valência
+uppercase,estilo,ênfase gráfica,palavras de ≥ 2 letras toda em maiúsculas / palavras,arousal
+interjections,estilo,vocalizações,"interjeições (oh, yeah, hey, la, na…) / palavras",arousal
+backing_vocals,estilo,vozes de fundo,linhas com texto entre parênteses / linhas,arousal
+slang,estilo,registo informal,"contrações e calão (gonna, ain't, fallin'…) / palavras",arousal
+first_person,estilo,foco no eu,pronomes da 1.ª pessoa do singular / palavras,valência
+second_person,estilo,foco no tu,pronomes da 2.ª pessoa / palavras,valência
+valence_mean,semântica,valência das palavras,média da valência de Warriner das palavras cobertas,valência
+arousal_mean,semântica,arousal das palavras,média do arousal de Warriner das palavras cobertas,arousal
+positive_words,semântica,palavras positivas,palavras cobertas com valência ≥ 6 / cobertas,valência
+negative_words,semântica,palavras negativas,palavras cobertas com valência ≤ 4 / cobertas,valência
+intense_words,semântica,palavras intensas,palavras cobertas com arousal ≥ 6 / cobertas,arousal
+negations,semântica,negação,"negações (not, never, n't…) / palavras",valência

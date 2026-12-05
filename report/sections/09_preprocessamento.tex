@@ -1,0 +1,64 @@
+% Secção 9 do enunciado. Dono: Martim. Orçamento: ~0.6 página(s), tecto prometido 0,45 (issue #78; total ≤ 12).
+% Cada resposta fica sob o número da sua pergunta (\q{N.N}). Uma figura ou tabela não é
+% resposta sem a frase que a lê. Números só de tabelas geradas pelo código (\input{...}).
+% Evidência: notebook 09; ecac.preprocessing; reports/tables/9_experiencia2.csv, 9.1_emparelhado.csv,
+% 9.2_escalas.csv, 9.3_ordem.csv, 9.3_duration_por_ordem.csv. Dados crus: #45; a 4.4 não altera nada: #29.
+% O raciocínio completo está em docs/defesa.md, secção 9.
+% Cortada para o orçamento do #78: saíram remissões para o que outras secções já dizem e detalhes
+% que estão no defesa.md. Nenhuma resposta nem nenhum número saiu.
+\section{Efeito do pré-processamento}\label{sec:9}
+
+Exp.~2: o pipeline da secção~\ref{sec:7} com um passo de cada vez, nos mesmos folds (tabela~\ref{tab:9});
+em baixo, cada família de defeitos sobre os dados crus.
+
+\begin{table}[ht]\centering\footnotesize\renewcommand{\arraystretch}{0.9}
+\tabela{9_experiencia2}
+\caption{Exp.~2 em dev (CV artist-disjoint). A 4.3 inclui sempre a 4.2, pela dependência de ordem da 9.3.}
+\label{tab:9}
+\end{table}
+
+% 9.1 — Report the score after each step.
+\q{9.1} Do \texttt{raw} ao \texttt{scaled}, $+0{,}009$ --- menos de um quinto do desvio entre folds do
+ponto de partida. Todas as diferenças (0,007 a 0,021) são menores do que os desvios, e o emparelhado
+confirma: a imputação está à frente em 2 de 5 folds apesar da média positiva, a padronização em 4 de 5.
+\textbf{Nada se separa do ruído}: uma diferença só conta se tiver o mesmo sinal nos 5 folds, e a regra vale também para o nosso resultado. O que é
+\textbf{consistente} está noutra coluna: o desvio desce de forma monótona, 0,054 $\to$ 0,037 $\to$
+0,024 $\to$ 0,015. Compra-se estabilidade, não acerto --- e é a variância das diferenças emparelhadas
+que depois separa as células da grelha da secção~\ref{sec:12}.
+
+% 9.2 — Which step moved the score most? Why is that step decisive for kNN in particular?
+\q{9.2} A padronização ($+0{,}015$, mais do que os outros dois juntos). É decisiva para o kNN porque o
+kNN não ajusta parâmetro nenhum: soma diferenças coluna a coluna, e numa distância euclidiana o peso de
+cada coluna é proporcional à sua variância. Com desvio de 62,9\,s contra 13,0--15,5 anos, \textbf{a
+\texttt{Duration} vale sozinha 87\,\% da distância euclidiana} e as três datas 13\,\% (na manhattan, que
+a grelha escolhe em metade das condições, ficam perto de 60\,\%) --- procuram-se vizinhos pela
+duração da faixa, que é das quatro a que menos tem que ver com emoção. Numa árvore seria indiferente:
+corta cada coluna à sua escala e não soma entre colunas.
+
+% 9.3 — Does the order of the steps matter? Give a case from this dataset where it does.
+\q{9.3} Importa, e o caso está no código: \texttt{fix\_errors} começa por \texttt{sentinels\_to\_na} por
+causa das \textbf{88 sentinelas da \texttt{Duration}}. Sobre a coluna crua, a regra de unidades de 4.3
+daria \textbf{9,999\,s} às sete com \texttt{9999} --- plausível, passaria por valor real e entraria na
+mediana --- e $-60$\,s às vinte e uma com \texttt{-1}. Medido: 730 valores em vez de 642 e o desvio a
+passar de \textbf{63\,s para 961\,s}.
+
+% 9.4 — Repeat the cleaning step once per defect family of 4. Which part of the cleaning paid for itself?
+\q{9.4} Cada família parte do \texttt{raw} e aplica só as suas regras. A que mais se paga é a
+\textbf{4.1, os duplicados}: $+0{,}021$, e o melhor $k$ passa de 1 para 7. A explicação óbvia (a vizinha mais
+próxima é a própria cópia) \textbf{fica como hipótese}, porque o grupo da CV devia pôr as duas cópias no mesmo
+fold. A 4.2 dá $+0{,}012$ e a 4.3, medida face à 4.2 (as suas regras precisam dos sentinelas já em falta),
+$-0{,}015$. Somadas dão $\approx +0{,}018$, mas a limpeza toda dá $-0{,}014$: as regras interagem. A 4.4/4.5
+dá exatamente 0, porque a 4.4 não altera nenhuma célula. Nenhuma destas diferenças se separa do desvio entre
+folds: a 4.1 é a candidata mais forte, não um ganho provado.
+
+% 9.5 — If a step lowered the score, what does that mean, and is it kept anyway?
+\q{9.5} Baixaram o \texttt{cleaned} ($-0{,}014$) e a 4.3. Três explicações, por ordem de crença:
+\textbf{(1)} nada, está dentro do ruído; \textbf{(2)} a limpeza troca valores errados mas distintos por
+valores corretos e iguais, e a mediana não distingue ninguém; \textbf{(3)} os defeitos podem prever o
+alvo, e o mecanismo existe dentro destas quatro colunas: a falta da \texttt{Duration} depende do
+quadrante (37\,\% no Q4 contra 18\,\% no Q2, 4.2.1) e no \texttt{raw} parte dela está escrita como
+\textbf{sentinela} (0, $-1$, 9999), que o kNN lê como um valor; a limpeza passa-as a NA e a mediana
+iguala-as, e esse sinal desaparece. Fica
+na mesma, e a (3) é o melhor argumento a favor: se o \texttt{raw} ganha por ler o estrago, esse ganho não
+existe fora daqui, e a aplicação da secção~\ref{sec:16} recebe músicas fora de catálogo. Onde a média
+desce, o desvio desce sempre.

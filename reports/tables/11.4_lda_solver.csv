@@ -1,0 +1,5 @@
+representação,solver,macro F1,± (folds),accuracy,± acc,k vizinhos,tempo (s)
+engenheiradas,svd (sem regularizar),0.71,0.043,0.766,0.047,9,172
+engenheiradas,eigen + shrinkage (Ledoit–Wolf),0.712,0.072,0.806,0.067,9,142
+aprendidas,svd (sem regularizar),0.644,0.015,0.742,0.021,13,747
+aprendidas,eigen + shrinkage (Ledoit–Wolf),0.709,0.038,0.78,0.038,9,2299

@@ -1,0 +1,4 @@
+comparação,macro F1 (teste),accuracy (teste),k
+classe maioritária (Q1),0.14,0.389,—
+baseline da 7 (dados crus),0.295,0.359,1
+pipeline final,0.758,0.829,21

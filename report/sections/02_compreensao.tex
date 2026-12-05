@@ -1,0 +1,26 @@
+% Secção 2 do enunciado. Dono: Emerson. Orçamento: ~0.3 página(s) (total ≤ 12; revisto no #78).
+% Cada resposta fica sob o número da sua pergunta (\q{N.N}). Uma figura ou tabela não é
+% resposta sem a frase que a lê. Números só de tabelas geradas pelo código (\tabela{...}).
+% Evidência: notebook 01; reports/tables/2.1_colunas.csv, 2.2_ligacoes.csv; decisões #2–#5.
+\section{Compreensão dos dados}\label{sec:2}
+
+% 2.1 — What is each column supposed to contain? Which are measurements, which are identifiers, which are administrative?
+\q{2.1} O \texttt{metadata.csv} tem 27 colunas, e o alvo é \texttt{Quadrant}. São \emph{medições} as datas, a
+\texttt{Duration} da faixa completa e as tags do AllMusic com os seus pesos (humor, género, estilo, tema), que
+são anotação editorial. São \emph{identificadores} os IDs dos ficheiros, do AllMusic e das outras edições,
+\texttt{Artist} e \texttt{Title}. São \emph{administrativas} a recolha, o score da pesquisa (\texttt{Relevance})
+e o excerto (\texttt{Sample}, \texttt{SampleURL}). Lemos tudo como texto, para a inferência de tipos não
+esconder as sentinelas e os formatos errados que a secção~\ref{sec:4} procura.
+
+% 2.2 — Do the four sources join one to one? If not, where does it break, and what follows from that?
+\q{2.2} As quatro fontes (metadados, áudio, letra e capa) não se ligam uma a uma. Áudio e capa ligam-se aos
+metadados por \texttt{Audio\_Song} e a letra por \texttt{Lyric\_Song}: em 89 músicas os dois IDs diferem, e uma
+só chave perderia essas letras. Faltam 109 capas (7--10\,\% de cada quadrante), por isso a capa é um domínio
+com valores em falta. Os 893 ficheiros sem linha nos metadados (as Q2 e Q4 retiradas na subamostragem) não
+entram. A pasta de cada ficheiro (Q1--Q4) é sempre o quadrante: nada que venha do caminho pode ser feature.
+
+% 2.3 — From the documentation alone, before computing anything: which columns are suspected of giving away the target? Record the list.
+\q{2.3} A lista foi registada antes de qualquer cálculo, em \texttt{docs/2.3\_leakage\_suspeitos.md}.
+Certa: \texttt{Arousal} e \texttt{Valence}. Alta: \texttt{Moods}, \texttt{MoodsAll} e os pesos, as tags de onde o
+rótulo foi calculado~\cite{merge}. Média: \texttt{num\_MoodsAll}, \texttt{Themes}, \texttt{Relevance}, a recolha
+e os caminhos. Baixa: \texttt{SampleURL} e as tags de género e estilo, que se associam legitimamente à emoção.
