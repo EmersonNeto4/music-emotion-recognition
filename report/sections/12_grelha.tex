@@ -1,4 +1,4 @@
-% Secção 12 do enunciado. Dono: todos (corre Emerson). Orçamento: ~1.3 página(s) (total ≤ 12).
+% Secção 12 do enunciado. Dono: todos (corre Emerson). Orçamento: ~1.1 página(s) (total ≤ 12; revisto no #78).
 % Cada resposta fica sob o número da sua pergunta (\q{N.N}). Uma figura ou tabela não é
 % resposta sem a frase que a lê. Números só de tabelas geradas pelo código (\input{...}).
 % Evidência: notebook 12; ecac.grid; reports/tables/12*.csv; reports/figures/12.3_score_dimensao.png,
@@ -54,10 +54,9 @@ dimensões.
 
 % 12.5 — Which distance suits each representation, and why?
 \q{12.5} Nenhuma distância é própria de uma representação: o padrão vem do tratamento. Depois do PCA, a grelha
-escolhe a euclidiana em 43 de 60 folds. O PCA é uma rotação seguida de um corte, a euclidiana não muda com a
-rotação, e os eixos do PCA não têm significado para a manhattan. No selected há empate (29 contra 31). As
-engenheiradas preferem a manhattan (12 de 20): são colunas originais, com valores extremos e tags 0/1, e a
-manhattan pesa menos uma diferença grande numa só coluna. O peso \texttt{distance} sai em 110 das 135 escolhas.
+escolhe a euclidiana em 43 de 60 folds: ela não muda com a rotação, e os eixos do PCA não têm significado para a
+manhattan. No selected há empate (29 contra 31); só as engenheiradas, com extremos e tags 0/1, tendem para a
+manhattan (12 de 20), que pesa menos uma diferença grande.
 
 % 12.6 — Repeat the best cell once per domain. Which domain carries the signal?
 \q{12.6} Repetimos as duas LDA que empatam no topo (\#65). Em ambas $\times$ LDA, o áudio transporta o sinal:
@@ -67,13 +66,11 @@ Só com engenheiradas, nenhum domínio chega sozinho: todos ficam abaixo da comb
 (0,595) empatam com os metadados (0,550).
 
 % 12.7 — Report the cost of each cell. At what price is the cheaper option still preferable?
-\q{12.7} O custo mede-se à parte da grelha: um ajuste no treino de um fold, sem cache e sem procura de
-hiperparâmetros, mais a extração por música (\#66). Lido como ordem de grandeza, engenheiradas $\times$ LDA
-ajusta em menos de 1~s e ambas $\times$ LDA em 20--25~s, e a extração dos três modelos custa cerca de 1,35~s por
-música. A versão barata é preferível a qualquer preço enquanto a cara não se separar dela, e aqui não se
-separa: não há ganho medido a pagar. Pagar mais compra alguma coisa sob PCA (aprendidas $\times$ PCA $\times$ 16 ganha às
-engenheiradas em 5 de 5, por cerca de 3 vezes o ajuste mais a extração). Mesmo assim fica abaixo de
-engenheiradas $\times$ LDA, que custa menos do que as duas.
+\q{12.7} Um ajuste no treino de um fold leva menos de 1~s em engenheiradas $\times$ LDA e 20--25~s em ambas
+$\times$ LDA, e extrair os três modelos custa cerca de 1,35~s por música (\#66; as 27 células em
+\texttt{12.7\_custo.csv}). A versão barata é preferível a qualquer preço enquanto a cara não se separar dela, e
+aqui não se separa. Sob PCA, pagar mais compra alguma coisa (a 16 dimensões, as aprendidas ganham às engenheiradas
+em 5 de 5), mas fica abaixo de engenheiradas $\times$ LDA, que custa menos.
 
 \paragraph{A célula levada ao pipeline final} é engenheiradas $\times$ LDA $\times$ 3 (\#67). Fica a de maior
 média, a não ser que uma mais simples ou mais barata não se separe dela: é a ressalva da \#47, anterior à grelha,
