@@ -47,3 +47,6 @@ report/*.fls
 report/*.fdb_latexmk
 report/*.synctex.gz
 report/main.pdf
+
+# Notebooks executados, PDFs e pacote da entrega (tools/entrega.py): levam outputs, não passam pelo git
+entrega/
