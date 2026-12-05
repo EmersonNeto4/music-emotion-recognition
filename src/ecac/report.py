@@ -15,6 +15,8 @@ _LATEX_SPECIAL = {"\\": r"\textbackslash{}", "&": r"\&", "%": r"\%", "$": r"\$",
 _UNICODE_MATH = {"±": r"$\pm$", "→": r"$\to$", "≥": r"$\geq$", "≤": r"$\leq$", "≠": r"$\neq$", "−": r"$-$", "×": r"$\times$",
                  "ρ": r"$\rho$", "ε": r"$\varepsilon$", "²": r"\textsuperscript{2}", "∪": r"$\cup$"}
 _NUMBER = re.compile(r"^-?\d+\.\d+$")
+# Número de secção no início do texto ("4.2 em falta", "4.4/4.5 outliers"): fica com ponto, não é um decimal.
+_SECTION = re.compile(r"(?:^|(?<=/))[1-9]\d?(?:\.\d{1,2})+(?=/|\s+[A-Za-zÀ-ú])")
 
 
 def _cell(value: str, decimals: int) -> str:
@@ -22,7 +24,8 @@ def _cell(value: str, decimals: int) -> str:
     s = str(value)
     if _NUMBER.match(s):
         s = f"{float(s):.{decimals}f}"
-    s = re.sub(r"(?<=\d)\.(?=\d)", ",", s)                       # 0.289 → 0,289 (também em "0.289 ± 0.021")
+    s = _SECTION.sub(lambda m: m.group().replace(".", "\0"), s)
+    s = re.sub(r"(?<=\d)\.(?=\d)", ",", s).replace("\0", ".")    # 0.289 → 0,289 (também em "0.289 ± 0.021")
     s = "".join(_LATEX_SPECIAL.get(ch, ch) for ch in s)
     return "".join(_UNICODE_MATH.get(ch, ch) for ch in s)
 
