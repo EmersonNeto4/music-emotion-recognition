@@ -1,54 +1,105 @@
-# ECAC 2026/27 — Music Emotion Recognition
+# Music Emotion Recognition: feature engineering for a fixed kNN
 
-Projeto de **Engenharia de Características para Aprendizagem Computacional** (LIACD, FCTUC).
-Grupo: Emerson Neto · Gonçalo Bento · Martim Soares.
+Predicting the **emotion quadrant** of a song (Q1–Q4 of Russell's valence–arousal plane) from its
+**audio** (30 s clip), **lyrics**, **album cover** and **metadata**, on a deliberately corrupted version
+of the MERGE Bimodal Complete dataset (1323 songs). The classifier is fixed (**kNN**): the whole project
+is what comes before it (cleaning, representations, feature selection and transformation, balancing),
+with every decision tested as a controlled experiment that changes one thing at a time.
 
-Prever o **quadrante emocional** (Q1–Q4 do plano valência–arousal de Russell) de uma música a
-partir do áudio, letra, capa do álbum e metadados, numa versão propositadamente danificada do
-dataset MERGE Bimodal Complete. O classificador é fixo (**kNN**): o trabalho é tudo o que vem
-antes dele — limpeza, representações, seleção/transformação, balanceamento — testado com
-experiências controladas.
+Group project for **Feature Engineering for Machine Learning (ECAC)**, BSc in Artificial Intelligence and
+Data Science (LIACD), University of Coimbra, 2026/27.
 
-**Entrega:** sábado, 5 de dezembro de 2026, 23:59 (Inforestudante).
+**Result:** on the 409 held-out test songs, macro F1 **0.758** (accuracy 0.829; 95% bootstrap CI
+[0.708, 0.804]) with engineered features → LDA (3 components) → kNN (*k* = 21). The test set was
+split off before any analysis and used once, in section 14.
 
-## Estrutura
+## Authors
 
+- **Emerson Neto** ([@EmersonNeto4](https://github.com/EmersonNeto4))
+- **Gonçalo Bento** ([@bentoagoncalo-lgtm](https://github.com/bentoagoncalo-lgtm))
+- **Martim Soares** ([@martimsoares9](https://github.com/martimsoares9))
+
+### What I did
+
+Each notebook follows one section of the project brief and has an owner (`notebooks/README.md`).
+Mine were:
+
+- `01_data_understanding`, `02_eda`, `03_duplicates`: understanding the corrupted data, exploratory
+  analysis and duplicate detection.
+- `08_baseline_protocol`: the evaluation protocol (grouped cross-validation, everything fitted inside
+  each fold) and the baseline, Experiment 1.
+- `10c_features_cover`: hand-crafted and pretrained (ResNet-50) features from the album covers.
+- `11_selection_transform`: feature selection (filter, wrapper and embedded methods, with the selector
+  inside each fold) and transformation.
+- `12_grid`: the final grid of representations × transformations (Experiments 3 and 4), which I ran
+  for the group.
+- Shared code in `src/ecac/` and the report, together with Gonçalo and Martim.
+
+Gonçalo owned missing values and errors, the clean dataset, cleaning evaluation, lyrics features,
+balancing and interpretation; Martim owned outliers and media checks, preprocessing, audio features,
+the final test and the deployment app.
+
+## Pipeline
+
+```text
+ metadata.csv ─┐
+ audio (mp3) ──┤   cleaning          representations            selection /        fixed
+ lyrics (txt) ─┼─▶ duplicates,  ─▶  hand-crafted + pretrained ─▶ transformation ─▶  kNN  ─▶ Q1..Q4
+ covers (jpg) ─┘   missing,         (CNN14, MiniLM, ResNet-50)   (filters, PCA,
+                   outliers                                       LDA), balancing
+        everything fitted inside each CV fold (src/ecac/evaluation.py) · test set untouched until §14
 ```
-src/ecac/          código partilhado (config, leitura de dados, protocolo de avaliação)
-notebooks/         um notebook por bloco do enunciado (ver notebooks/README.md)
-docs/              lista de leakage de 2.3, registo de decisões
-reports/           figuras e tabelas finais
-data/              dataset local (NÃO versionado)
-artifacts/         matrizes de features e modelos intermédios (NÃO versionado)
+
+A Streamlit app (`16_deployment/`) loads the final model and predicts the quadrant of a new song.
+
+## Stack
+
+Python 3.14 · scikit-learn · imbalanced-learn · pandas · librosa · NLTK · scikit-image / Pillow ·
+PyTorch (pretrained extractors) · sentence-transformers · Streamlit · Jupyter · LaTeX.
+
+## Repository structure
+
+```text
+src/ecac/          shared code: config, data loading, test split, evaluation protocol, features
+notebooks/         one notebook per section of the brief (01–15); map in notebooks/README.md
+16_deployment/     Streamlit app for section 16 (adapted from the course's base app, see Credits)
+reports/           final figures and tables
+report/            the report (LaTeX)
+docs/              decision log, leakage list (2.3), defence notes, README.pt.md (original README)
+references/ECAC_pretrained_extractors/   pretrained feature extractors provided by the course (see Credits)
+tests/             tests of the evaluation protocol and of the deployment app
+data/              local dataset, not versioned (see data/README.md)
 ```
 
-## Começar
+## How to run
 
-Ver [CONTRIBUTING.md](CONTRIBUTING.md) — setup, workflow de git e regras do grupo.
+```bash
+python -m venv .venv               # Python 3.14
+# Windows: .venv\Scripts\activate    macOS / Linux: source .venv/bin/activate
+pip install -r requirements-lock.txt
+pip install -e .                   # makes `import ecac` available to the notebooks
+```
 
-## Regras de ouro do enunciado
+1. **Get the data.** The dataset is not in the repository (CC BY-NC 4.0, several GB of audio). The
+   corrupted version was distributed with the course. Put it in `data/` as described in
+   [data/README.md](data/README.md), or point the `ECAC_DATA` environment variable to it, and check the
+   copy with `python -m ecac.check_data`.
+2. **Run the notebooks in order** (`01` → `15`). The pretrained extractors download their weights
+   (about 520 MB) to `~/.cache/ecac_extractors` on first use.
+3. **Deployment app:** inside `16_deployment/`, run `python student_pipeline.py` once to train and save
+   the model, then `streamlit run app.py --server.address 127.0.0.1` (details in `16_deployment/README.md`).
+4. **Report:** `report/main.tex`, compiled with `latexmk` (see `report/README.md`).
 
-1. `test_songs.csv` é separado antes de tudo. **Nada** é ajustado nele até à secção 14.
-   Qualquer resultado que viole isto anula a secção.
-2. Tudo o que é ajustado aos dados (imputer, scaler, vocabulário, PCA, seleção, SMOTE) é
-   ajustado **dentro** de cada fold → `ecac.evaluation.evaluate`.
-3. Métrica principal: macro F1 (média ± desvio entre folds), com accuracy ao lado.
-4. Cada figura/tabela vem com a frase que a lê. A nota vem do raciocínio, não da accuracy.
+## Credits
 
-## Calendário
-
-| semana | datas | secções |
-|---|---|---|
-| 1 | 5–11 out | 1, 2, 3 |
-| 2 | 12–18 out | 4.1, 4.2, 4.3 |
-| 3 | 19–25 out | 4.4, 4.5, 4.6, 5 |
-| 4 | 26 out–1 nov | 6, 7, 8 |
-| 5 | 2–8 nov | 9, 10.1 |
-| 6 | 9–15 nov | 10.2–10.6, 11 |
-| 7 | 16–22 nov | 12 |
-| 8 | 23–29 nov | 13, 14 |
-| 9 | 30 nov–5 dez | 15, 16, 17 |
-
-Mini-testes: 23 out e 20 nov (TP). Checkpoints nas PL (semanas 1/3/5 ou 2/4/6 a partir de 19 out).
-
-Dados: MERGE (Louro et al., 2024), CC BY-NC 4.0 — https://doi.org/10.5281/zenodo.13939205
+- **Dataset:** MERGE Bimodal Complete (Louro et al., 2024), CC BY-NC 4.0,
+  <https://doi.org/10.5281/zenodo.13939205>. The course used a corrupted version of it for this project.
+  Not redistributed here.
+- **Pretrained extractors** (`references/ECAC_pretrained_extractors/`): written and provided by the ECAC
+  teaching staff and kept unchanged because `src/ecac/pretrained.py` imports them. They wrap
+  CNN14 from PANNs (Kong et al., MIT licence, see `ecac_extractors/PANNS_LICENSE.txt`),
+  `sentence-transformers/all-MiniLM-L6-v2` (Apache 2.0) and torchvision's ResNet-50 (BSD-3-Clause).
+- **Deployment app:** `16_deployment/app.py` and `contract.py` are adapted from the base Streamlit app
+  provided by the teaching staff. `student_pipeline.py` started as a copy of the course's template and
+  was rewritten by the group.
+- Project brief, slides and class notes: ECAC teaching staff, University of Coimbra (not included).
