@@ -1,8 +1,7 @@
 # Secção 16 — a aplicação com o pipeline final integrado
 
-Esta pasta é a **nossa cópia alterada** da aplicação base que o professor deu. A original, tal como foi
-entregue, está em `references/base_app/` e não se edita — serve de prova do que mudámos (é o que a 16.2
-do relatório responde).
+Esta pasta é a **nossa cópia alterada** da aplicação base que o professor deu. A original
+(material da cadeira, não incluído) serve de prova do que mudámos (é o que a 16.2 do relatório responde).
 
 O que a aplicação faz: recebe os metadados de uma música, um mp3, um ficheiro de letra e uma imagem de
 capa, e prevê o **quadrante emocional** (Q1–Q4 do plano valência–arousal de Russell) com a sua

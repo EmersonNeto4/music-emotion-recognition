@@ -1659,7 +1659,7 @@ AllMusic; é a valência verdadeira que os liga. Nenhuma tag de `Genres`/`Styles
 
 ## 16 — Deployment (`16_deployment/`)
 
-A aplicação base chegou a 2026-11-30 (PR #84) e está em `references/base_app/`: Streamlit, não se edita, e a
+A aplicação base chegou a 2026-11-30 (PR #84; material da cadeira, não incluído): Streamlit, não se edita, e a
 cópia que se altera vive em `16_deployment/`. A camada de features por música está em `ecac.serving`.
 Falta correr a página Streamlit de pé: o que está verificado é o caminho que a página usa
 (`contract.predict`), não a página em si.
@@ -1722,7 +1722,7 @@ Sete exigências, todas verificáveis no código dela:
 Duas assinaturas são fixas e o resto do corpo pode mudar: `predict(metadata, audio_path, lyrics_path,
 cover_path)` e `train()` sem argumentos.
 
-Evidência: `references/base_app/student_pipeline.py` e `contract.py`; `references/base_app/README.md`.
+Evidência: `student_pipeline.py`, `contract.py` e o README da aplicação base (material da cadeira, não incluído).
 
 **Uma coisa que já tínhamos feito a pensar nisto.**
 O `ecac.imputation.numeric_part` é uma função com nome e não uma `lambda`, com o comentário «para o pipeline
@@ -1824,7 +1824,7 @@ que não têm coluna irmã que os revele. Ficheiros em falta: as funções de fe
 com `NaN` e o imputer do pipeline enche-as — nunca se devolve um número de colunas diferente, senão o
 `_require_stored_columns` recusa a previsão.
 
-Evidência: `references/base_app/student_pipeline.py` (`metadata_features`, `predict`), `contract.py`
+Evidência: `student_pipeline.py` da aplicação base (material da cadeira, não incluído; `metadata_features`, `predict`), `contract.py`
 (`clean_metadata`, `receipt`), `src/ecac/imputation.py`, decisões 39 e 73.
 
 **Porque é que o `train()` da app não serve como está (liga à 16.3)?**

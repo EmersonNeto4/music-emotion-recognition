@@ -39,7 +39,7 @@ huggingface_hub>=0.20
 soxr>=0.3                    # reamostragem do áudio para 32 kHz
 tqdm>=4.60
 
-# Ler os slides das teóricas (references/Slides/*.pdf)
+# Ler os slides das teóricas (material da cadeira, não incluído)
 pymupdf
 
 # A aplicação da secção 16 (16_deployment/). Um só ambiente para o projeto e para a app: a 16.3
